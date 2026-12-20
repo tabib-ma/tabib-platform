@@ -71,7 +71,7 @@ Règles :
 | DTO | Records `…Request`, `…Response`, `…View` | `BookAppointmentRequest` |
 | Entité JPA (hexagonal) | `…JpaEntity` dans `infrastructure.persistence` | `AppointmentJpaEntity` |
 | Événement | Fait au passé | `AppointmentConfirmed` |
-| Exception | `…Exception` | `SlotUnavailableException` |
+| Exception | `…Exception`, une par service avec un code par cas | `AppointmentException` + `AppointmentErrorCode.SLOT_TAKEN` |
 | Méthode, variable | camelCase, verbe pour les méthodes | `confirmBy(doctorId)` |
 | Constante | UPPER_SNAKE_CASE | `MAX_PAGE_SIZE` |
 | Test unitaire / intégration | `…Test` / `…IT` | `BookingRuleChainTest` |
