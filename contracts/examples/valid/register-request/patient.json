@@ -1,0 +1,8 @@
+{
+  "email": "y.benali@example.ma",
+  "password": "un-long-mot-de-passe",
+  "firstName": "Youssef",
+  "lastName": "Benali",
+  "phone": "+212612345678",
+  "role": "PATIENT"
+}

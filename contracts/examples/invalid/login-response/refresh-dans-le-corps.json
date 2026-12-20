@@ -1,0 +1,6 @@
+{
+  "accessToken": "eyJhbGciOiJSUzI1NiIsImtpZCI6ImsxIn0.e30.sig",
+  "tokenType": "Bearer",
+  "expiresIn": 900,
+  "refreshToken": "opaque"
+}

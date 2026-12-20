@@ -1,0 +1,17 @@
+{
+  "eventId": "aaaaaaaa-0000-4000-8000-000000000030",
+  "eventType": "USER_REGISTERED",
+  "eventVersion": 1,
+  "occurredAt": "2027-01-10T08:00:00Z",
+  "producer": "auth-service",
+  "aggregateId": "55555555-5555-4555-8555-555555555555",
+  "correlationId": "c0ffee00-0000-4000-8000-000000000001",
+  "causationId": null,
+  "payload": {
+    "userId": "55555555-5555-4555-8555-555555555555",
+    "email": "amina.idrissi@example.ma",
+    "displayName": "Amina Idrissi",
+    "role": "SUPERADMIN",
+    "status": "ACTIVE"
+  }
+}
