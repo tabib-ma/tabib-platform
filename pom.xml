@@ -64,6 +64,23 @@
         <artifactId>platform-starter</artifactId>
         <version>${project.version}</version>
       </dependency>
+      <!-- Correctifs de sécurité (Trivy) : versions imposées aux dépendances transitives.
+           À retirer quand Spring Boot / Spring Cloud embarquent eux-mêmes ces versions. -->
+      <dependency>
+        <groupId>at.yawk.lz4</groupId>
+        <artifactId>lz4-java</artifactId>
+        <version>1.11.4</version>
+      </dependency>
+      <dependency>
+        <groupId>org.xerial.snappy</groupId>
+        <artifactId>snappy-java</artifactId>
+        <version>1.1.10.9</version>
+      </dependency>
+      <dependency>
+        <groupId>com.google.guava</groupId>
+        <artifactId>guava</artifactId>
+        <version>33.7.2-jre</version>
+      </dependency>
       <dependency>
         <groupId>com.tngtech.archunit</groupId>
         <artifactId>archunit-junit5</artifactId>
