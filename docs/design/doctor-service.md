@@ -12,16 +12,21 @@ Mêmes packages que le document d'architecture (§6.1) ; les DTO portent le nom 
 ```
 com.teleconsult.doctor
 ├── profile/
-│   ├── web/         DoctorController, MyProfileController, AdminDoctorController
+│   ├── web/         DoctorController, MyProfileController, AdminDoctorController, UpdateProfileRequest, DoctorMe, VerificationRequest
 │   ├── command/     UpdateProfileHandler, VerifyDoctorHandler
 │   ├── query/       SearchDoctorsHandler, DoctorReadRepository, DoctorCard, DoctorProfile, DoctorPage
 │   ├── repository/  DoctorRepository
 │   └── model/       Doctor, VerificationStatus
-├── specialty/       SpecialtyController, SpecialtyService, Specialty
+├── specialty/
+│   ├── web/         SpecialtyController, SpecialtyAdminController, Specialty, SpecialtyRequest
+│   ├── service/     SpecialtyService
+│   ├── repository/  SpecialtyRepository
+│   └── model/       SpecialtyEntity
 ├── schedule/
-│   ├── web/         ScheduleController, SlotsController
+│   ├── web/         ScheduleController, SlotsController, ScheduleRequest, Schedule, AbsenceRequest, Absence, AvailableSlots
 │   ├── service/     ScheduleService, SlotCalculator, ScheduleSnapshotPublisher, DoctorScheduleSnapshotBuilder
-│   └── model/       WeeklySchedule, WeeklySlot, Absence, Slot (record)
+│   ├── repository/  WeeklySlotRepository, AbsenceRepository
+│   └── model/       WeeklySchedule, WeeklySlot, AbsenceEntity, Slot (record)
 ├── events/          UserEventsListener, DoctorEventMapper
 ├── shared/          DoctorErrorCode, DoctorException
 └── config/
@@ -39,7 +44,7 @@ classDiagram
     +String bio
     +String licenseNumber
     +ConsultationMode consultationMode
-    +Set~Specialty~ specialties
+    +Set~SpecialtyEntity~ specialties
     +VerificationStatus status
     +long version
     +updateProfile(UpdateProfileRequest request)
@@ -61,9 +66,9 @@ classDiagram
     +ZoneId timezone
     +int slotDurationMinutes
     +List~WeeklySlot~ weeklySlots
-    +List~Absence~ absences
+    +List~AbsenceEntity~ absences
     +replaceWeek(List~WeeklySlot~ slots)
-    +addAbsence(Absence absence)
+    +addAbsence(AbsenceEntity absence)
   }
   class WeeklySlot {
     <<record>>
@@ -72,14 +77,14 @@ classDiagram
     +LocalTime end
     +overlaps(WeeklySlot other) boolean
   }
-  class Absence {
+  class AbsenceEntity {
     <<entity>>
     +UUID id
     +Instant from
     +Instant to
     +String reason
   }
-  class Specialty {
+  class SpecialtyEntity {
     <<entity>>
     +String code
     +String name
@@ -132,9 +137,9 @@ classDiagram
   class OutboxEventPublisher
 
   Doctor --> VerificationStatus
-  Doctor --> Specialty
+  Doctor --> SpecialtyEntity
   WeeklySchedule --> WeeklySlot
-  WeeklySchedule --> Absence
+  WeeklySchedule --> AbsenceEntity
   VerifyDoctorHandler --> Doctor
   VerifyDoctorHandler --> ScheduleSnapshotPublisher : changement de vérification
   SearchDoctorsHandler --> DoctorReadRepository
@@ -161,6 +166,8 @@ classDiagram
 | CQRS niveau 1 | `UpdateProfileHandler`, `VerifyDoctorHandler` écrivent ; `SearchDoctorsHandler` lit via `DoctorReadRepository` (projections Spring Data → `DoctorCard`) | Lecture sans passer par l'entité ; cache L1/L2 comme au §6.4 du document |
 
 ## Règles
+
+- Quand un DTO et une entité JPA auraient le même nom (`Specialty`, `Absence`), l'entité prend le suffixe `Entity` ; le DTO garde le nom du schéma JSON.
 
 - Un seul publieur d'instantané : `ScheduleSnapshotPublisher`. Il est appelé après **toute** écriture qui change ce que appointment doit savoir (horaire, absence, vérification, désactivation).
 - `Absence.reason` ne quitte jamais le service : absent de l'instantané et de l'événement (contre-exemple `absence-avec-motif`).
