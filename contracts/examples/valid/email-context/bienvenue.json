@@ -1,0 +1,6 @@
+{
+  "template": "welcome",
+  "locale": "fr",
+  "recipient": {"displayName": "Youssef Benali", "email": "y.benali@example.ma"},
+  "appUrl": "https://tabib.ma"
+}

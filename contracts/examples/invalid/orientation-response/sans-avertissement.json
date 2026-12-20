@@ -1,0 +1,7 @@
+{
+  "emergency": false,
+  "specialty": {"code": "CARDIOLOGY", "name": "Cardiologie"},
+  "confidence": "MEDIUM",
+  "explanation": "x",
+  "doctors": []
+}

@@ -30,12 +30,6 @@
       "code": "APPT_OUTSIDE_CONSULTATION_WINDOW",
       "status": 409,
       "when": "Démarrage ou accès visio hors de la fenêtre (10 min avant, 30 min après)"
-    },
-    {
-      "code": "COMMON_IDEMPOTENCY_KEY_REQUIRED",
-      "status": 400,
-      "when": "En-tête Idempotency-Key absent sur POST /api/appointments"
-    },
-    {"code": "COMMON_IDEMPOTENCY_KEY_REUSED", "status": 422, "when": "Même clé avec un corps différent"}
+    }
   ]
 }

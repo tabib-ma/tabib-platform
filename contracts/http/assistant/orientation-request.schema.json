@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/assistant/orientation-request.schema.json",
+  "title": "OrientationRequest",
+  "description": "POST /api/assistant/orientation (PATIENT, 10 par minute). La question n'est jamais stockée ; elle est anonymisée avant tout envoi au LLM.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["question"],
+  "properties": {"question": {"type": "string", "minLength": 10, "maxLength": 1000}}
+}

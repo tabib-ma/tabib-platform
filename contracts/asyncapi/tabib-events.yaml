@@ -1,57 +1,78 @@
 asyncapi: 3.0.0
 info:
   title: Tabib — événements Kafka
-  version: 0.1.0
+  version: 0.2.0
   description: >
     Contrat des événements (ADR-05 à ADR-09, ADR-28). Chaque message suit l'enveloppe
     contracts/events/envelope.schema.json ; le payload ne contient jamais de donnée de santé.
     Ajout de champ : même eventVersion ; tout autre changement : eventVersion + 1.
+    Chaque topic a sa DLQ <topic>.dlq (sauf doctor-schedules, rejouable depuis le début).
 defaultContentType: application/json
 
 channels:
-  appointmentEvents:
-    address: appointment-events
-    description: Clé = appointmentId. Producteur appointment-service (outbox).
-    messages:
-      appointmentEvent:
-        $ref: '#/components/messages/AppointmentEvent'
+  userEvents:
+    address: user-events
+    description: Clé = userId. Producteur auth-service (outbox).
+    messages: {userEvent: {$ref: '#/components/messages/UserEvent'}}
   doctorEvents:
     address: doctor-events
-    description: Clé = doctorId. Producteur doctor-service (outbox).
-    messages:
-      doctorEvent:
-        $ref: '#/components/messages/DoctorEvent'
+    description: Clé = doctorId (code pour SPECIALTY_UPDATED). Producteur doctor-service (outbox).
+    messages: {doctorEvent: {$ref: '#/components/messages/DoctorEvent'}}
   doctorSchedules:
     address: doctor-schedules
     description: Topic compacté (cleanup.policy=compact), clé = doctorId, dernier instantané complet (ADR-28).
-    messages:
-      doctorScheduleSnapshot:
-        $ref: '#/components/messages/DoctorScheduleSnapshot'
+    messages: {doctorScheduleSnapshot: {$ref: '#/components/messages/DoctorScheduleSnapshot'}}
+  appointmentEvents:
+    address: appointment-events
+    description: Clé = appointmentId. Producteur appointment-service (outbox).
+    messages: {appointmentEvent: {$ref: '#/components/messages/AppointmentEvent'}}
 
 operations:
-  publishAppointmentEvents:
+  authPublishesUsers:
     action: send
-    channel: { $ref: '#/channels/appointmentEvents' }
-  consumeDoctorSchedules:
+    channel: {$ref: '#/channels/userEvents'}
+    description: auth-service — USER_REGISTERED, USER_UPDATED, USER_STATUS_CHANGED.
+  doctorConsumesUsers:
     action: receive
-    channel: { $ref: '#/channels/doctorSchedules' }
-    description: appointment-service met à jour doctor_schedules_view ; ignore une version déjà vue.
-  consumeDoctorEvents:
+    channel: {$ref: '#/channels/userEvents'}
+    description: doctor-service — USER_REGISTERED (rôle DOCTOR) crée une fiche PENDING_REVIEW ; USER_STATUS_CHANGED désactive.
+  notificationConsumesUsers:
     action: receive
-    channel: { $ref: '#/channels/doctorEvents' }
-    description: appointment-service traite DOCTOR_DEACTIVATED et DOCTOR_PROFILE_UPDATED.
+    channel: {$ref: '#/channels/userEvents'}
+    description: notification-service — tient l'annuaire recipients ; USER_REGISTERED envoie l'email de bienvenue.
+  doctorPublishesDoctors:
+    action: send
+    channel: {$ref: '#/channels/doctorEvents'}
+  doctorPublishesSchedules:
+    action: send
+    channel: {$ref: '#/channels/doctorSchedules'}
+  appointmentConsumesSchedules:
+    action: receive
+    channel: {$ref: '#/channels/doctorSchedules'}
+    description: appointment-service — met à jour doctor_schedules_view ; ignore une version déjà vue.
+  appointmentConsumesDoctors:
+    action: receive
+    channel: {$ref: '#/channels/doctorEvents'}
+    description: appointment-service — DOCTOR_DEACTIVATED annule les rendez-vous futurs ; DOCTOR_PROFILE_UPDATED met à jour doctor_names_view.
+  appointmentPublishesAppointments:
+    action: send
+    channel: {$ref: '#/channels/appointmentEvents'}
+  appointmentConsumesItsOwnEvents:
+    action: receive
+    channel: {$ref: '#/channels/appointmentEvents'}
+    description: appointment-service — projection appointment_stats_daily.
+  notificationConsumesAppointments:
+    action: receive
+    channel: {$ref: '#/channels/appointmentEvents'}
+    description: notification-service — emails selon contracts/notification/event-mapping.json.
 
 components:
   messages:
-    AppointmentEvent:
-      payload:
-        schemaFormat: application/schema+json;version=draft-2020-12
-        schema: { $ref: '../events/appointment-event.schema.json' }
+    UserEvent:
+      payload: {schemaFormat: application/schema+json;version=draft-2020-12, schema: {$ref: '../events/user-event.schema.json'}}
     DoctorEvent:
-      payload:
-        schemaFormat: application/schema+json;version=draft-2020-12
-        schema: { $ref: '../events/doctor-event.schema.json' }
+      payload: {schemaFormat: application/schema+json;version=draft-2020-12, schema: {$ref: '../events/doctor-event.schema.json'}}
     DoctorScheduleSnapshot:
-      payload:
-        schemaFormat: application/schema+json;version=draft-2020-12
-        schema: { $ref: '../events/doctor-schedule-snapshot.schema.json' }
+      payload: {schemaFormat: application/schema+json;version=draft-2020-12, schema: {$ref: '../events/doctor-schedule-snapshot.schema.json'}}
+    AppointmentEvent:
+      payload: {schemaFormat: application/schema+json;version=draft-2020-12, schema: {$ref: '../events/appointment-event.schema.json'}}
