@@ -3,11 +3,15 @@
   "private": true,
   "description": "Outillage Git du dépôt : hooks lefthook et commitlint",
   "scripts": {
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "contracts": "node scripts/check-contracts.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.0.0",
     "@commitlint/config-conventional": "^19.0.0",
-    "lefthook": "^1.7.0"
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "lefthook": "^1.7.0",
+    "yaml": "^2.9.1"
   }
 }

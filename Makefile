@@ -8,7 +8,7 @@ REPO  ?=
 PROFILE ?= core
 
 .DEFAULT_GOAL := help
-.PHONY: help prereqs setup fmt lint test it qa qa-fast secrets security branch \
+.PHONY: help prereqs setup fmt lint test it qa qa-fast secrets security branch contracts \
         up up-all down logs ps clean protect-main
 
 help: ## Affiche cette aide
@@ -47,12 +47,15 @@ security: ## Dépendances vulnérables et mauvaise config (Trivy), analyse de co
 	docker run --rm -v "$$PWD:/src" aquasec/trivy:latest config /src --severity HIGH,CRITICAL --exit-code 1
 	docker run --rm -v "$$PWD:/src" -w /src semgrep/semgrep:latest semgrep scan --config p/java --config p/typescript --config p/owasp-top-ten --error --metrics=off
 
+contracts: ## Vérifie les contrats JSON (schémas, exemples, contre-exemples)
+	npm run contracts
+
 branch: ## Vérifie le nom de la branche courante
 	@bash scripts/check-branch-name.sh "$$(git rev-parse --abbrev-ref HEAD)"
 
-qa-fast: branch secrets lint test ## Contrôles rapides avant un push (~1-2 min)
+qa-fast: branch secrets contracts lint test ## Contrôles rapides avant un push (~1-2 min)
 
-qa: branch secrets lint it security ## Tous les contrôles du workflow qa, en local
+qa: branch secrets contracts lint it security ## Tous les contrôles du workflow qa, en local
 
 ## --- Plateforme -----------------------------------------------------------
 up: ## Démarre la plateforme (PROFILE=core par défaut)
