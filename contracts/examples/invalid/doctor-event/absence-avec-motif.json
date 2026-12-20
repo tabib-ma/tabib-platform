@@ -1,0 +1,15 @@
+{
+  "eventId": "aaaaaaaa-0000-4000-8000-000000000026",
+  "eventType": "DOCTOR_SCHEDULE_UPDATED",
+  "eventVersion": 1,
+  "occurredAt": "2027-01-10T08:00:00Z",
+  "producer": "doctor-service",
+  "aggregateId": "22222222-2222-4222-8222-222222222222",
+  "correlationId": "c0ffee00-0000-4000-8000-000000000001",
+  "causationId": null,
+  "payload": {
+    "doctorId": "22222222-2222-4222-8222-222222222222",
+    "version": 8,
+    "absenceReason": "Congé maladie"
+  }
+}

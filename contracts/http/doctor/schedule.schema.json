@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/doctor/schedule.schema.json",
+  "title": "Schedule",
+  "description": "Horaire enregistré, avec sa version (celle de l'instantané publié).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["doctorId", "version", "timezone", "slotDurationMinutes", "weeklySlots", "absences"],
+  "properties": {
+    "doctorId": {"type": "string", "format": "uuid"},
+    "version": {"type": "integer", "minimum": 1},
+    "timezone": {"type": "string"},
+    "slotDurationMinutes": {"type": "integer", "minimum": 10, "maximum": 120, "multipleOf": 5},
+    "weeklySlots": {
+      "type": "array",
+      "maxItems": 28,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dayOfWeek", "start", "end"],
+        "properties": {
+          "dayOfWeek": {
+            "enum": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]
+          },
+          "start": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"},
+          "end": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"}
+        }
+      }
+    },
+    "absences": {"type": "array", "items": {"$ref": "absence.schema.json"}}
+  }
+}

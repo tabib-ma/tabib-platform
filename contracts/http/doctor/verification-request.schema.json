@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/doctor/verification-request.schema.json",
+  "title": "VerificationRequest",
+  "description": "PATCH /api/admin/doctors/{id}/verification (ADMIN, mfa=true).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status"],
+  "properties": {
+    "status": {"enum": ["VERIFIED", "REJECTED"]},
+    "comment": {"type": "string", "maxLength": 300}
+  },
+  "if": {"properties": {"status": {"const": "REJECTED"}}},
+  "then": {"required": ["status", "comment"]}
+}

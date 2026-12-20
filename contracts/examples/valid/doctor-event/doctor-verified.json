@@ -1,0 +1,14 @@
+{
+  "eventId": "aaaaaaaa-0000-4000-8000-000000000023",
+  "eventType": "DOCTOR_VERIFIED",
+  "eventVersion": 1,
+  "occurredAt": "2027-01-10T08:00:00Z",
+  "producer": "doctor-service",
+  "aggregateId": "22222222-2222-4222-8222-222222222222",
+  "correlationId": "c0ffee00-0000-4000-8000-000000000001",
+  "causationId": null,
+  "payload": {
+    "doctorId": "22222222-2222-4222-8222-222222222222",
+    "userId": "55555555-5555-4555-8555-555555555555"
+  }
+}

@@ -14,7 +14,7 @@ const files = (dir) =>
   });
 const json = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
-const ajv = new Ajv2020({ strict: true, strictTypes: false, allErrors: true });
+const ajv = new Ajv2020({ strict: true, strictTypes: false, strictRequired: false, allErrors: true });
 addFormats(ajv);
 
 const schemas = files(ROOT).filter((f) => f.endsWith('.schema.json'));
