@@ -29,7 +29,9 @@ class AppointmentStatusTest {
   @ParameterizedTest
   @EnumSource(AppointmentStatus.class)
   void toutLeResteEstInterdit(AppointmentStatus from) {
-    for (AppointmentStatus to : EnumSet.complementOf(EnumSet.copyOf(from.next()))) {
+    EnumSet<AppointmentStatus> forbidden = EnumSet.allOf(AppointmentStatus.class);
+    forbidden.removeAll(from.next());
+    for (AppointmentStatus to : forbidden) {
       assertThatThrownBy(() -> from.transitionTo(to)).isInstanceOf(AppointmentException.class);
     }
   }
