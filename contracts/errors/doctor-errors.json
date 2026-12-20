@@ -1,0 +1,36 @@
+{
+  "service": "doctor-service",
+  "codes": [
+    {"code": "DOC_NOT_FOUND", "status": 404, "when": "Médecin inconnu, ou non VERIFIED pour un appel public"},
+    {
+      "code": "DOC_PROFILE_NOT_FOUND",
+      "status": 404,
+      "when": "Le compte DOCTOR n'a pas encore de fiche (USER_REGISTERED pas encore traité)"
+    },
+    {"code": "DOC_SCHEDULE_OVERLAP", "status": 422, "when": "Deux plages hebdomadaires se chevauchent"},
+    {
+      "code": "DOC_SCHEDULE_INVALID",
+      "status": 422,
+      "when": "Fin avant le début, ou plage plus courte qu'un créneau"
+    },
+    {"code": "DOC_ABSENCE_INVALID", "status": 422, "when": "Absence mal formée ou dans le passé"},
+    {"code": "DOC_SLOTS_RANGE_TOO_LONG", "status": 400, "when": "Intervalle de créneaux supérieur à 14 jours"},
+    {"code": "DOC_SPECIALTY_UNKNOWN", "status": 422, "when": "Code de spécialité inexistant ou inactif"},
+    {"code": "DOC_SPECIALTY_TAKEN", "status": 409, "when": "Code ou nom de spécialité déjà utilisé"},
+    {
+      "code": "DOC_SPECIALTY_IN_USE",
+      "status": 409,
+      "when": "Spécialité utilisée par au moins un médecin : suppression refusée"
+    },
+    {
+      "code": "DOC_ILLEGAL_VERIFICATION",
+      "status": 409,
+      "when": "Transition de vérification impossible depuis l'état actuel"
+    },
+    {
+      "code": "DOC_VERSION_CONFLICT",
+      "status": 409,
+      "when": "Modification concurrente (@Version) : recharger puis réessayer"
+    }
+  ]
+}

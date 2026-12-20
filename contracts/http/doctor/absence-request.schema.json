@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/doctor/absence-request.schema.json",
+  "title": "AbsenceRequest",
+  "description": "POST /api/doctors/me/absences (DOCTOR). Le motif reste privé : jamais publié.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["from", "to"],
+  "properties": {
+    "from": {"type": "string", "format": "date-time", "description": "Instant UTC, ISO 8601"},
+    "to": {"type": "string", "format": "date-time", "description": "Instant UTC, ISO 8601"},
+    "reason": {"type": "string", "maxLength": 200}
+  }
+}

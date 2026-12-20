@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/doctor/doctor-page.schema.json",
+  "title": "DoctorPage",
+  "description": "Page de recherche des médecins.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["content", "page", "size", "totalElements"],
+  "properties": {
+    "content": {"type": "array", "items": {"$ref": "doctor-card.schema.json"}},
+    "page": {"type": "integer", "minimum": 0},
+    "size": {"type": "integer", "minimum": 1, "maximum": 50},
+    "totalElements": {"type": "integer", "minimum": 0}
+  }
+}

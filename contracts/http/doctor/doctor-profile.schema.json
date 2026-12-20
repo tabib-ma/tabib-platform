@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/doctor/doctor-profile.schema.json",
+  "title": "DoctorProfile",
+  "description": "GET /api/doctors/{id} (public). Pas de numéro d'inscription ni de statut interne.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "displayName", "specialties", "consultationMode", "slotDurationMinutes", "bio"],
+  "properties": {
+    "id": {"type": "string", "format": "uuid"},
+    "displayName": {"type": "string"},
+    "specialties": {"type": "array", "items": {"$ref": "specialty.schema.json"}},
+    "consultationMode": {"enum": ["VIDEO", "IN_PERSON", "BOTH"]},
+    "slotDurationMinutes": {"type": "integer", "minimum": 10, "maximum": 120, "multipleOf": 5},
+    "bio": {"type": ["string", "null"], "maxLength": 1000}
+  }
+}

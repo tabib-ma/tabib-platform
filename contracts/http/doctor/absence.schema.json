@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/doctor/absence.schema.json",
+  "title": "Absence",
+  "description": "Absence enregistrée (DELETE /api/doctors/me/absences/{id} pour la retirer).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "from", "to"],
+  "properties": {
+    "id": {"type": "string", "format": "uuid"},
+    "from": {"type": "string", "format": "date-time", "description": "Instant UTC, ISO 8601"},
+    "to": {"type": "string", "format": "date-time", "description": "Instant UTC, ISO 8601"},
+    "reason": {"type": ["string", "null"], "maxLength": 200}
+  }
+}
