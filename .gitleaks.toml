@@ -38,5 +38,8 @@ paths = [
 ]
 regexes = [
   '''\$\{[A-Z0-9_]+\}''',     # placeholders ${DB_PASSWORD}
-  '''changeme|example|dummy'''
+  '''changeme|example|dummy''',
+  # Jetons factices des contrats (contracts/examples/) : jamais de vrais jetons dans les exemples
+  '''eyJhbGciOiJSUzI1NiIsImtpZCI6ImsxIn0\.e30\.sig''',
+  '''mfa\.(x|eyJzdWIiOiI1NSJ9\.sig)''',
 ]
