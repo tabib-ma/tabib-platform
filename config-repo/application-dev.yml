@@ -1,0 +1,10 @@
+logging:
+  level:
+    com.teleconsult: DEBUG
+spring:
+  kafka:
+    bootstrap-servers: kafka:9092
+  mail:
+    host: mailpit
+    port: 1025
+

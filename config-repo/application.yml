@@ -1,0 +1,56 @@
+# Commun à tous les services (ADR-13, ADR-26)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,loggers,refresh
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0
+logging:
+  structured:
+    format:
+      console: ecs
+  level:
+    root: INFO
+    com.teleconsult: INFO
+spring:
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    hikari:
+      connection-timeout: 3000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 20
+        failure-rate-threshold: 50
+        slow-call-duration-threshold: 2s
+        slow-call-rate-threshold: 80
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+  retry:
+    configs:
+      default:
+        max-attempts: 3
+        wait-duration: 200ms
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+        enable-randomized-wait: true
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://discovery-server:8761/eureka}
+# Validation JWT dans chaque service, en plus de la passerelle (ADR-19)
+spring.security.oauth2.resourceserver.jwt.jwk-set-uri: http://auth-service:8080/.well-known/jwks.json
+

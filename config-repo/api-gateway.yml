@@ -1,0 +1,23 @@
+# api-gateway : configuration non secrète. Les secrets viennent d'OpenBao (secret/api-gateway).
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: auth-service
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/auth/**,/api/admin/users/**,/.well-known/**
+            - id: doctor-service
+              uri: lb://doctor-service
+              predicates:
+                - Path=/api/doctors/**,/api/specialties/**,/api/admin/doctors/**
+            - id: appointment-service
+              uri: lb://appointment-service
+              predicates:
+                - Path=/api/appointments/**,/api/admin/appointments/**
+            - id: assistant-service
+              uri: lb://assistant-service
+              predicates:
+                - Path=/api/assistant/**

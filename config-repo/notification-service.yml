@@ -1,0 +1,5 @@
+# notification-service : configuration non secrète. Les secrets viennent d'OpenBao (secret/notification-service).
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/notification_db
+    username: notification_service

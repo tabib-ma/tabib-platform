@@ -1,0 +1,259 @@
+# Plateforme Tabib : docker compose --profile core up -d   (voir Makefile : make up / make up-all)
+name: tabib
+
+services:
+  postgres:
+    image: postgres:17
+    profiles: [core]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+    networks: [data]
+
+  kafka:
+    image: apache/kafka:latest
+    profiles: [core]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    networks: [data]
+
+  kafka-init:
+    image: apache/kafka:latest
+    profiles: [core]
+    depends_on: [kafka]
+    entrypoint: ["/bin/bash", "/init/create-topics.sh"]
+    volumes:
+      - ./kafka/create-topics.sh:/init/create-topics.sh:ro
+    networks: [data]
+
+  valkey:
+    image: valkey/valkey:8
+    profiles: [core]
+    command: ["valkey-server", "--requirepass", "${VALKEY_PASSWORD}"]
+    networks: [data]
+
+  openbao:
+    image: openbao/openbao:latest
+    profiles: [core]
+    environment:
+      BAO_DEV_ROOT_TOKEN_ID: ${OPENBAO_DEV_TOKEN}
+    cap_add: [IPC_LOCK]
+    ports:
+      - "8200:8200"
+    networks: [data]
+
+  mailpit:
+    image: axllent/mailpit:latest
+    profiles: [core]
+    ports:
+      - "8025:8025"
+    networks: [backend]
+
+  config-server:
+    build: ../config-server
+    profiles: [core]
+    environment:
+      CONFIG_GIT_URI: file:///config-repo
+      CONFIG_PASSWORD: ${CONFIG_PASSWORD}
+      SERVER_PORT: "8888"
+    volumes:
+      - ../config-repo:/config-repo:ro
+    depends_on: [openbao]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8888/actuator/health"]
+      interval: 10s
+      retries: 10
+    networks: [backend, data]
+
+  discovery-server:
+    build: ../discovery-server
+    profiles: [core]
+    environment:
+      SERVER_PORT: "8761"
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8761/actuator/health"]
+      interval: 10s
+      retries: 10
+    networks: [backend]
+
+  auth-service:
+    build: ../auth-service
+    profiles: [core]
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      CONFIG_FAIL_FAST: "true"
+      CONFIG_PASSWORD: ${CONFIG_PASSWORD}
+      SPRING_PROFILES_ACTIVE: dev
+      SERVER_PORT: "8080"
+    depends_on:
+      config-server:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks: [backend, data]
+
+  doctor-service:
+    build: ../doctor-service
+    profiles: [core]
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      CONFIG_FAIL_FAST: "true"
+      CONFIG_PASSWORD: ${CONFIG_PASSWORD}
+      SPRING_PROFILES_ACTIVE: dev
+      SERVER_PORT: "8080"
+    depends_on:
+      config-server:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks: [backend, data]
+
+  appointment-service:
+    build: ../appointment-service
+    profiles: [core]
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      CONFIG_FAIL_FAST: "true"
+      CONFIG_PASSWORD: ${CONFIG_PASSWORD}
+      SPRING_PROFILES_ACTIVE: dev
+      SERVER_PORT: "8080"
+    depends_on:
+      config-server:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks: [backend, data]
+
+  notification-service:
+    build: ../notification-service
+    profiles: [core]
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      CONFIG_FAIL_FAST: "true"
+      CONFIG_PASSWORD: ${CONFIG_PASSWORD}
+      SPRING_PROFILES_ACTIVE: dev
+      SERVER_PORT: "8080"
+    depends_on:
+      config-server:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks: [backend, data]
+
+  assistant-service:
+    build: ../assistant-service
+    profiles: [core]
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      CONFIG_FAIL_FAST: "true"
+      CONFIG_PASSWORD: ${CONFIG_PASSWORD}
+      SPRING_PROFILES_ACTIVE: dev
+      SERVER_PORT: "8080"
+    depends_on:
+      config-server:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks: [backend, data]
+
+  api-gateway:
+    build: ../api-gateway
+    profiles: [core]
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      CONFIG_FAIL_FAST: "true"
+      CONFIG_PASSWORD: ${CONFIG_PASSWORD}
+      SPRING_PROFILES_ACTIVE: dev
+      SERVER_PORT: "8080"
+    ports:
+      - "8080:8080"
+    depends_on:
+      config-server:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks: [backend, data]
+
+  frontend:
+    build: ../frontend
+    profiles: [core]
+    ports:
+      - "5173:8080"
+    depends_on: [api-gateway]
+    networks: [edge]
+
+  zipkin:
+    image: openzipkin/zipkin:latest
+    profiles: [observability]
+    ports:
+      - "9411:9411"
+    networks: [backend]
+
+  prometheus:
+    image: prom/prometheus:latest
+    profiles: [observability]
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks: [backend]
+
+  loki:
+    image: grafana/loki:latest
+    profiles: [observability]
+    networks: [backend]
+
+  alloy:
+    image: grafana/alloy:latest
+    profiles: [observability]
+    command: ["run", "/etc/alloy/config.alloy"]
+    volumes:
+      - ./observability/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [backend]
+
+  grafana:
+    image: grafana/grafana:latest
+    profiles: [observability]
+    ports:
+      - "3000:3000"
+    networks: [backend]
+
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:latest
+    profiles: [observability]
+    environment:
+      KAFKA_CLUSTERS_0_NAME: tabib
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+    ports:
+      - "8085:8080"
+    networks: [backend, data]
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: [ai]
+    networks: [backend]
+
+networks:
+  edge:
+  backend:
+  data:
+
+volumes:
+  pgdata:
+

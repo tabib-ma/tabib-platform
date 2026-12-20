@@ -1,0 +1,7 @@
+openapi: 3.1.0
+info:
+  title: Tabib — API assistant
+  version: 0.1.0
+  description: Contrat REST de assistant-service. Toute modification passe par une PR relue par les deux membres.
+paths: {}
+

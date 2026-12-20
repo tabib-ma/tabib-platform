@@ -1,0 +1,25 @@
+// Grafana Alloy : logs JSON des conteneurs -> Loki (ADR-26)
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "tabib" {
+  targets = discovery.docker.containers.targets
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+}
+
+loki.source.docker "tabib" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.tabib.output
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
+

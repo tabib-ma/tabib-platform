@@ -1,0 +1,5 @@
+# doctor-service : configuration non secrète. Les secrets viennent d'OpenBao (secret/doctor-service).
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/doctor_db
+    username: doctor_service

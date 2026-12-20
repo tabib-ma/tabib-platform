@@ -1,0 +1,26 @@
+# Relecteurs obligatoires. Toute PR doit être approuvée par un code owner autre que son auteur.
+# La dernière règle qui correspond à un fichier l'emporte.
+
+# Par défaut : les deux membres
+*                        @bahToureOumarToure @Aubed-a11
+/contracts/              @bahToureOumarToure @Aubed-a11
+
+# Outillage, CI, règles et décisions : responsable seulement
+/.github/                @bahToureOumarToure
+/scripts/                @bahToureOumarToure
+/config/                 @bahToureOumarToure
+/Makefile                @bahToureOumarToure
+/lefthook.yml            @bahToureOumarToure
+/commitlint.config.cjs   @bahToureOumarToure
+/.gitleaks.toml          @bahToureOumarToure
+/pom.xml                 @bahToureOumarToure
+/.mvn/                   @bahToureOumarToure
+/AGENTS.md               @bahToureOumarToure
+/CONTRIBUTING.md         @bahToureOumarToure
+/docs/adr/               @bahToureOumarToure
+/platform-starter/       @bahToureOumarToure
+/config-repo/            @bahToureOumarToure
+
+# Tests verrouillés : contrats exécutables pour les agents IA
+**/src/test/             @bahToureOumarToure
+/frontend/src/test/      @bahToureOumarToure

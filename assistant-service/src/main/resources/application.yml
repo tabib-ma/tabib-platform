@@ -1,0 +1,14 @@
+# Configuration minimale : le reste vient du Config Server (ADR-25, config-repo/assistant-service.yml).
+spring:
+  application:
+    name: assistant-service
+  config:
+    import: "optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}"
+  cloud:
+    config:
+      fail-fast: ${CONFIG_FAIL_FAST:false}   # true dans Docker Compose et en prod
+      username: ${CONFIG_USER:config}
+      password: ${CONFIG_PASSWORD:}
+server:
+  port: ${SERVER_PORT:8085}
+

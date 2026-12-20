@@ -1,0 +1,18 @@
+asyncapi: 3.0.0
+info:
+  title: Tabib — événements Kafka
+  version: 0.1.0
+  description: >
+    Contrat des événements (ADR-05 à ADR-09, ADR-28). Enveloppe standard EventEnvelope ;
+    payload sans donnée de santé ; ajouts de champs seulement, sinon nouvelle eventVersion.
+channels:
+  userEvents:
+    address: user-events
+  doctorEvents:
+    address: doctor-events
+  doctorSchedules:
+    address: doctor-schedules
+    description: Topic compacté, clé = doctorId, dernier instantané des horaires.
+  appointmentEvents:
+    address: appointment-events
+

@@ -1,0 +1,13 @@
+{
+  "name": "tabib-platform-tooling",
+  "private": true,
+  "description": "Outillage Git du dépôt : hooks lefthook et commitlint",
+  "scripts": {
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.0.0",
+    "@commitlint/config-conventional": "^19.0.0",
+    "lefthook": "^1.7.0"
+  }
+}

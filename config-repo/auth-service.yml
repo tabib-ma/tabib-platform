@@ -1,0 +1,5 @@
+# auth-service : configuration non secrète. Les secrets viennent d'OpenBao (secret/auth-service).
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/auth_db
+    username: auth_service

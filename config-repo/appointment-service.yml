@@ -1,0 +1,11 @@
+# appointment-service : configuration non secrète. Les secrets viennent d'OpenBao (secret/appointment-service).
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/appointment_db
+    username: appointment_service
+tabib:
+  appointment:
+    cancellation-deadline: 2h
+    no-show-after: 30m
+    video-window-before: 10m
+    video-window-after: 30m

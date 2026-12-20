@@ -1,0 +1,10 @@
+# assistant-service : configuration non secrète. Les secrets viennent d'OpenBao (secret/assistant-service).
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/assistant_db
+    username: assistant_service
+tabib:
+  assistant:
+    provider: api   # V1 : API externe ; V2 : ollama
+    timeout: 30s
+    max-tokens: 512
