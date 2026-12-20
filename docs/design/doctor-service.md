@@ -7,18 +7,24 @@ Contrats : `contracts/openapi/doctor-service.yaml`, `contracts/http/doctor/`, `c
 
 ## Packages
 
+Mêmes packages que le document d'architecture (§6.1) ; les DTO portent le nom de leur schéma JSON.
+
 ```
 com.teleconsult.doctor
-├── profile    web: DoctorController, MyProfileController, DoctorAdminController
-│              service: DoctorProfileService, DoctorVerificationService, DoctorSearchService
-│              repository: DoctorRepository, DoctorSearchRepository · model: Doctor, VerificationStatus
-├── schedule   web: MyScheduleController, SlotController
-│              service: ScheduleService, SlotGenerator, ScheduleSnapshotPublisher
-│              repository: WeeklySlotRepository, AbsenceRepository · model: WeeklySlot, Absence, Schedule
-├── specialty  web: SpecialtyController, SpecialtyAdminController · service: SpecialtyService
-│              repository: SpecialtyRepository · model: Specialty
-├── events     DoctorEventMapper, UserRegisteredConsumer, UserStatusChangedConsumer
-└── shared     DoctorErrorCode, DoctorException
+├── profile/
+│   ├── web/         DoctorController, MyProfileController, AdminDoctorController
+│   ├── command/     UpdateProfileHandler, VerifyDoctorHandler
+│   ├── query/       SearchDoctorsHandler, DoctorReadRepository, DoctorCard, DoctorProfile, DoctorPage
+│   ├── repository/  DoctorRepository
+│   └── model/       Doctor, VerificationStatus
+├── specialty/       SpecialtyController, SpecialtyService, Specialty
+├── schedule/
+│   ├── web/         ScheduleController, SlotsController
+│   ├── service/     ScheduleService, SlotCalculator, ScheduleSnapshotPublisher, DoctorScheduleSnapshotBuilder
+│   └── model/       WeeklySchedule, WeeklySlot, Absence, Slot (record)
+├── events/          UserEventsListener, DoctorEventMapper
+├── shared/          DoctorErrorCode, DoctorException
+└── config/
 ```
 
 ## Diagramme de classes
@@ -49,7 +55,7 @@ classDiagram
     DEACTIVATED
     +canMoveTo(VerificationStatus target) boolean
   }
-  class Schedule {
+  class WeeklySchedule {
     <<aggregate>>
     +UUID doctorId
     +ZoneId timezone
@@ -79,27 +85,30 @@ classDiagram
     +String name
     +boolean active
   }
-  class DoctorProfileService {
-    +updateMyProfile(UUID userId, UpdateProfileRequest request) DoctorMe
-    +createPendingProfile(UUID userId, String displayName)
+  class UpdateProfileHandler {
+    +handle(UUID userId, UpdateProfileRequest request) DoctorMe
+    +createPending(UUID userId, String displayName)
   }
-  class DoctorVerificationService {
-    +decide(UUID doctorId, VerificationRequest request) DoctorMe
+  class VerifyDoctorHandler {
+    +handle(UUID doctorId, VerificationRequest request) DoctorMe
   }
-  class DoctorSearchService {
+  class SearchDoctorsHandler {
     +search(String specialty, Pageable page) DoctorPage
     +publicProfile(UUID id) DoctorProfile
+  }
+  class DoctorReadRepository {
+    +findCards(String specialty, Pageable page) Page~DoctorCard~
   }
   class ScheduleService {
     +replace(UUID userId, ScheduleRequest request) Schedule
     +addAbsence(UUID userId, AbsenceRequest request) Absence
     +removeAbsence(UUID userId, UUID absenceId)
   }
-  class SlotGenerator {
-    +generate(Schedule schedule, Instant from, Instant to) AvailableSlots
+  class SlotCalculator {
+    +calculate(WeeklySchedule schedule, Instant from, Instant to) AvailableSlots
   }
   class ScheduleSnapshotPublisher {
-    +publish(Doctor doctor, Schedule schedule)
+    +publish(Doctor doctor, WeeklySchedule schedule)
   }
   class DoctorScheduleSnapshot {
     <<record>>
@@ -113,10 +122,10 @@ classDiagram
   }
   class DoctorScheduleSnapshotBuilder {
     +from(Doctor doctor) DoctorScheduleSnapshotBuilder
-    +schedule(Schedule schedule) DoctorScheduleSnapshotBuilder
+    +schedule(WeeklySchedule schedule) DoctorScheduleSnapshotBuilder
     +build() DoctorScheduleSnapshot
   }
-  class UserRegisteredConsumer
+  class UserEventsListener
   class IdempotentEventHandler~T~ {
     <<abstract>>
   }
@@ -124,19 +133,20 @@ classDiagram
 
   Doctor --> VerificationStatus
   Doctor --> Specialty
-  Schedule --> WeeklySlot
-  Schedule --> Absence
-  DoctorVerificationService --> Doctor
-  DoctorVerificationService --> ScheduleSnapshotPublisher : verified change
-  ScheduleService --> Schedule
+  WeeklySchedule --> WeeklySlot
+  WeeklySchedule --> Absence
+  VerifyDoctorHandler --> Doctor
+  VerifyDoctorHandler --> ScheduleSnapshotPublisher : changement de vérification
+  SearchDoctorsHandler --> DoctorReadRepository
+  ScheduleService --> WeeklySchedule
   ScheduleService --> ScheduleSnapshotPublisher
-  SlotGenerator --> Schedule
+  SlotCalculator --> WeeklySchedule
   ScheduleSnapshotPublisher --> DoctorScheduleSnapshotBuilder
   DoctorScheduleSnapshotBuilder --> DoctorScheduleSnapshot
   ScheduleSnapshotPublisher --> OutboxEventPublisher : doctor-schedules
-  DoctorProfileService --> OutboxEventPublisher : DOCTOR_PROFILE_UPDATED
-  UserRegisteredConsumer --|> IdempotentEventHandler
-  UserRegisteredConsumer --> DoctorProfileService
+  UpdateProfileHandler --> OutboxEventPublisher : DOCTOR_PROFILE_UPDATED
+  UserEventsListener --|> IdempotentEventHandler
+  UserEventsListener --> UpdateProfileHandler : profil PENDING_REVIEW
 ```
 
 ## Patterns
@@ -146,9 +156,9 @@ classDiagram
 | Builder | `DoctorScheduleSnapshotBuilder` | L'instantané assemble fiche + horaire + absences ; un seul constructeur lisible, version reprise de `Doctor.version` |
 | State (léger) | `VerificationStatus.canMoveTo()` | PENDING_REVIEW → VERIFIED ou REJECTED ; REJECTED → PENDING_REVIEW après correction ; DEACTIVATED est final |
 | Observer (outbox) | `ScheduleSnapshotPublisher` | Toute modification d'horaire, d'absence ou de vérification republie l'instantané complet (ADR-28) |
-| Template Method | `UserRegisteredConsumer`, `UserStatusChangedConsumer` | Consommateurs idempotents du starter |
-| Strategy | `SlotGenerator` (pur, sans état) | Créneaux = plages hebdomadaires découpées par la durée, moins les absences ; testable sans base |
-| CQRS niveau 1 | `DoctorSearchService` lit `doctor_search_view` | Recherche par spécialité sans jointures ; la vue est mise à jour dans la même transaction que l'écriture |
+| Template Method | `UserEventsListener` | Consommateur idempotent du starter (USER_REGISTERED, USER_STATUS_CHANGED) |
+| Strategy | `SlotCalculator` (pur, sans état) | Créneaux = plages hebdomadaires découpées par la durée, moins les absences ; testable sans base |
+| CQRS niveau 1 | `UpdateProfileHandler`, `VerifyDoctorHandler` écrivent ; `SearchDoctorsHandler` lit via `DoctorReadRepository` (projections Spring Data → `DoctorCard`) | Lecture sans passer par l'entité ; cache L1/L2 comme au §6.4 du document |
 
 ## Règles
 
