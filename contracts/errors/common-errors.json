@@ -18,6 +18,11 @@
     },
     {"code": "COMMON_IDEMPOTENCY_KEY_REUSED", "status": 422, "when": "Même clé avec un corps différent"},
     {
+      "code": "COMMON_IDEMPOTENCY_IN_PROGRESS",
+      "status": 409,
+      "when": "Même clé, première requête encore en cours"
+    },
+    {
       "code": "COMMON_INTERNAL_ERROR",
       "status": 500,
       "when": "Erreur inattendue ; détail seulement dans les logs, avec le correlationId"
