@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/events/appointment-event.schema.json",
+  "title": "AppointmentEvent",
+  "description": "Événements du topic appointment-events (doc §7.7). Clé Kafka = appointmentId. Le motif de consultation n'y figure jamais.",
+  "allOf": [
+    {"$ref": "envelope.schema.json"},
+    {
+      "if": {"properties": {"eventType": {"const": "APPOINTMENT_CREATED"}}},
+      "then": {"properties": {"payload": {"properties": {"status": {"const": "PENDING"}}}}}
+    },
+    {
+      "if": {"properties": {"eventType": {"const": "APPOINTMENT_CONFIRMED"}}},
+      "then": {"properties": {"payload": {"properties": {"status": {"const": "CONFIRMED"}}}}}
+    },
+    {
+      "if": {"properties": {"eventType": {"const": "APPOINTMENT_REJECTED"}}},
+      "then": {"properties": {"payload": {"properties": {"status": {"const": "REJECTED"}}}}}
+    },
+    {
+      "if": {"properties": {"eventType": {"const": "APPOINTMENT_CANCELLED"}}},
+      "then": {"properties": {"payload": {"properties": {"status": {"const": "CANCELLED"}}}}}
+    },
+    {
+      "if": {"properties": {"eventType": {"const": "APPOINTMENT_REMINDER_DUE"}}},
+      "then": {"properties": {"payload": {"properties": {"status": {"const": "CONFIRMED"}}}}}
+    },
+    {
+      "if": {"properties": {"eventType": {"const": "CONSULTATION_STARTED"}}},
+      "then": {"properties": {"payload": {"properties": {"status": {"const": "IN_PROGRESS"}}}}}
+    },
+    {
+      "if": {"properties": {"eventType": {"const": "CONSULTATION_COMPLETED"}}},
+      "then": {"properties": {"payload": {"properties": {"status": {"const": "COMPLETED"}}}}}
+    },
+    {
+      "if": {"properties": {"eventType": {"const": "APPOINTMENT_NO_SHOW"}}},
+      "then": {"properties": {"payload": {"properties": {"status": {"const": "NO_SHOW"}}}}}
+    }
+  ],
+  "properties": {
+    "eventType": {
+      "enum": [
+        "APPOINTMENT_CREATED",
+        "APPOINTMENT_CONFIRMED",
+        "APPOINTMENT_REJECTED",
+        "APPOINTMENT_CANCELLED",
+        "APPOINTMENT_REMINDER_DUE",
+        "CONSULTATION_STARTED",
+        "CONSULTATION_COMPLETED",
+        "APPOINTMENT_NO_SHOW"
+      ]
+    },
+    "eventVersion": {"const": 1},
+    "producer": {"const": "appointment-service"},
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["appointmentId", "patientId", "doctorId", "startAt", "status"],
+      "properties": {
+        "appointmentId": {"type": "string", "format": "uuid"},
+        "patientId": {"type": "string", "format": "uuid"},
+        "doctorId": {"type": "string", "format": "uuid"},
+        "startAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Instant UTC, ISO 8601 (ex. 2027-01-15T09:30:00Z)"
+        },
+        "status": {
+          "enum": ["PENDING", "CONFIRMED", "REJECTED", "CANCELLED", "IN_PROGRESS", "COMPLETED", "NO_SHOW"]
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

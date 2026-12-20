@@ -1,0 +1,17 @@
+{
+  "eventId": "aaaaaaaa-0000-4000-8000-000000000005",
+  "eventType": "APPOINTMENT_REMINDER_DUE",
+  "eventVersion": 1,
+  "occurredAt": "2027-01-10T08:00:00Z",
+  "producer": "appointment-service",
+  "aggregateId": "33333333-3333-4333-8333-333333333333",
+  "correlationId": "c0ffee00-0000-4000-8000-000000000001",
+  "causationId": null,
+  "payload": {
+    "appointmentId": "33333333-3333-4333-8333-333333333333",
+    "patientId": "11111111-1111-4111-8111-111111111111",
+    "doctorId": "22222222-2222-4222-8222-222222222222",
+    "startAt": "2027-01-15T09:30:00Z",
+    "status": "CONFIRMED"
+  }
+}
