@@ -18,7 +18,8 @@ com.teleconsult.notification
 └── infrastructure
     ├── messaging   AppointmentEventsListener, UserEventsListener
     ├── mail        SmtpNotificationSender, ThymeleafTemplateRenderer
-    └── persistence JpaNotificationAdapter, JpaRecipientDirectory
+    ├── persistence JpaNotificationAdapter, JpaRecipientDirectory
+    └── config
 ```
 
 ## Diagramme de classes

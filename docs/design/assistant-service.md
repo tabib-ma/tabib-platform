@@ -9,7 +9,7 @@ V1 : API externe ; V2 : Ollama (ADR-23). Contrats : `contracts/openapi/assistant
 ```
 com.teleconsult.assistant
 ├── domain
-│   ├── model      OrientationRequest, SpecialtySuggestion, Confidence, OrientationOutcome
+│   ├── model      OrientationOutcome (scellée), EmergencyAlert, SpecialtySuggestion, Confidence
 │   ├── policy     MedicalSafetyPolicy, EmergencyKeywords
 │   ├── exception  AssistantErrorCode, AssistantException
 │   └── port       AiAssistantPort, DoctorSearchPort, OrientationLog
@@ -20,7 +20,8 @@ com.teleconsult.assistant
     ├── ai         SpringAiAssistantAdapter (ChatClient), AnonymizingAiAssistant, CachingAiAssistant,
     │              MeteredAiAssistant, DoctorSearchTool (tool calling), Anonymizer, PromptTemplates
     ├── doctor     DoctorHttpClient (@HttpExchange), HttpDoctorSearchAdapter
-    └── persistence JpaOrientationLog
+    ├── persistence JpaOrientationLog
+    └── config     composition des décorateurs, ChatClient, advisors
 ```
 
 ## Diagramme de classes
