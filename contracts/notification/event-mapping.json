@@ -1,0 +1,23 @@
+{
+  "description": "Correspondance événement → modèle et destinataires (doc §8.3). Une ligne notifications par (eventId, destinataire).",
+  "mappings": [
+    {"eventType": "USER_REGISTERED", "template": "welcome", "recipients": ["USER"]},
+    {
+      "eventType": "APPOINTMENT_CREATED",
+      "template": "appointment-requested",
+      "recipients": ["PATIENT", "DOCTOR"]
+    },
+    {"eventType": "APPOINTMENT_CONFIRMED", "template": "appointment-confirmed", "recipients": ["PATIENT"]},
+    {"eventType": "APPOINTMENT_REJECTED", "template": "appointment-rejected", "recipients": ["PATIENT"]},
+    {
+      "eventType": "APPOINTMENT_CANCELLED",
+      "template": "appointment-cancelled",
+      "recipients": ["PATIENT", "DOCTOR"]
+    },
+    {
+      "eventType": "APPOINTMENT_REMINDER_DUE",
+      "template": "appointment-reminder",
+      "recipients": ["PATIENT", "DOCTOR"]
+    }
+  ]
+}

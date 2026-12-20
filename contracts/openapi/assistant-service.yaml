@@ -1,7 +1,46 @@
 openapi: 3.1.0
-info:
-  title: Tabib — API assistant
-  version: 0.1.0
-  description: Contrat REST de assistant-service. Toute modification passe par une PR relue par les deux membres.
-paths: {}
-
+info: {title: Tabib — API assistant-service, version: 0.1.0, description: 'Orientation par IA, sans diagnostic (doc
+    §9). Erreurs : contracts/errors/assistant-errors.json et common-errors.json.'}
+servers:
+- {url: 'http://localhost:8080', description: Passerelle en local}
+security:
+- bearerAuth: []
+paths:
+  /api/assistant/orientation:
+    post:
+      tags: [orientation]
+      operationId: orient
+      summary: Proposer une spécialité et des médecins (PATIENT, 10 par minute)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: ../http/assistant/orientation-request.schema.json}
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema: {$ref: ../http/assistant/orientation-response.schema.json}
+        '400': {$ref: '#/components/responses/Problem'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '422': {$ref: '#/components/responses/Problem'}
+        '429': {$ref: '#/components/responses/Problem'}
+        '503': {$ref: '#/components/responses/Problem'}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT RS256 (ADR-19)}
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: UUID choisi par le client ; même clé et même corps = même réponse (ADR-13).
+      schema: {type: string, format: uuid}
+  responses:
+    Problem:
+      description: Erreur RFC 9457 ; codes dans contracts/errors/
+      content:
+        application/problem+json:
+          schema: {$ref: ../http/problem-detail.schema.json}

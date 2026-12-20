@@ -1,0 +1,11 @@
+{
+  "service": "assistant-service",
+  "codes": [
+    {"code": "ASSIST_QUESTION_INVALID", "status": 422, "when": "Question vide, trop courte ou trop longue"},
+    {
+      "code": "ASSIST_UNAVAILABLE",
+      "status": 503,
+      "when": "LLM indisponible ou disjoncteur ouvert : le front propose la recherche par spécialité"
+    }
+  ]
+}

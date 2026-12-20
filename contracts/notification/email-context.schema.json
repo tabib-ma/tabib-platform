@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/notification/email-context.schema.json",
+  "title": "EmailContext",
+  "description": "Variables données aux modèles Thymeleaf (doc §8.3). Construit depuis l'annuaire local et l'événement. Jamais le motif de consultation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["template", "locale", "recipient", "appUrl"],
+  "properties": {
+    "template": {
+      "enum": [
+        "welcome",
+        "appointment-requested",
+        "appointment-confirmed",
+        "appointment-rejected",
+        "appointment-cancelled",
+        "appointment-reminder"
+      ]
+    },
+    "locale": {"const": "fr"},
+    "recipient": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["displayName", "email"],
+      "properties": {
+        "displayName": {"type": "string"},
+        "email": {"type": "string", "format": "email", "maxLength": 254}
+      }
+    },
+    "appointment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["appointmentId", "startAt", "timezone", "doctorName", "status"],
+      "properties": {
+        "appointmentId": {"type": "string", "format": "uuid"},
+        "startAt": {"type": "string", "format": "date-time", "description": "Instant UTC, ISO 8601"},
+        "timezone": {"type": "string"},
+        "doctorName": {"type": "string"},
+        "status": {
+          "enum": ["PENDING", "CONFIRMED", "REJECTED", "CANCELLED", "IN_PROGRESS", "COMPLETED", "NO_SHOW"]
+        }
+      }
+    },
+    "appUrl": {"type": "string", "format": "uri"}
+  },
+  "if": {"properties": {"template": {"const": "welcome"}}},
+  "then": {"not": {"required": ["appointment"]}},
+  "else": {"required": ["appointment"]}
+}
