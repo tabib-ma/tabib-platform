@@ -1,5 +1,2 @@
-/**
- * AppointmentErrorCode (codes de contracts/errors/appointment-errors.json) et AppointmentException.
- * Java pur.
- */
+/** Exceptions métier du service (SlotUnavailableException…). Java pur. */
 package com.teleconsult.appointment.domain.exception;
