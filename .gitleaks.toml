@@ -1,5 +1,5 @@
 # Configuration gitleaks : règles par défaut + règles propres au projet.
-title = "teleconsultation-platform"
+title = "tabib-platform"
 
 [extend]
 useDefault = true
