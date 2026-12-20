@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/problem-detail.schema.json",
+  "title": "ProblemDetail",
+  "description": "Toute erreur HTTP de la plateforme (RFC 9457 + code, correlationId, timestamp). Aucun détail technique ni donnée de santé.",
+  "type": "object",
+  "required": ["title", "status", "code", "timestamp"],
+  "properties": {
+    "type": {"type": "string"},
+    "title": {"type": "string"},
+    "status": {"type": "integer", "minimum": 400, "maximum": 599},
+    "detail": {"type": "string"},
+    "instance": {"type": "string"},
+    "code": {
+      "type": "string",
+      "pattern": "^[A-Z]+(_[A-Z]+)+$",
+      "description": "Code stable lu par le front (SERVICE_CAUSE)"
+    },
+    "correlationId": {"type": ["string", "null"]},
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Instant UTC, ISO 8601 (ex. 2027-01-15T09:30:00Z)"
+    },
+    "errors": {
+      "type": "array",
+      "description": "Erreurs de validation champ par champ (400)",
+      "items": {
+        "type": "object",
+        "required": ["field", "message"],
+        "properties": {"field": {"type": "string"}, "message": {"type": "string"}}
+      }
+    }
+  }
+}

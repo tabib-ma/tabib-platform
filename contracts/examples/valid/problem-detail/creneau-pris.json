@@ -1,0 +1,9 @@
+{
+  "type": "about:blank",
+  "title": "Conflict",
+  "status": 409,
+  "detail": "Ce créneau vient d'être réservé.",
+  "code": "APPT_SLOT_TAKEN",
+  "correlationId": "c0ffee00-0000-4000-8000-000000000001",
+  "timestamp": "2027-01-10T08:00:00Z"
+}

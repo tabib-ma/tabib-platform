@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/appointment/appointment-detail.schema.json",
+  "title": "AppointmentDetail",
+  "description": "GET /api/appointments/{id} : participant ou ADMIN, lecture auditée. Seul endroit où le motif est rendu.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "patientId",
+    "doctorId",
+    "startAt",
+    "endAt",
+    "status",
+    "createdAt",
+    "reason",
+    "cancelReason"
+  ],
+  "properties": {
+    "id": {"type": "string", "format": "uuid"},
+    "patientId": {"type": "string", "format": "uuid"},
+    "doctorId": {"type": "string", "format": "uuid"},
+    "doctorName": {
+      "type": ["string", "null"],
+      "description": "Depuis doctor_names_view ; null si pas encore projeté"
+    },
+    "startAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Instant UTC, ISO 8601 (ex. 2027-01-15T09:30:00Z)"
+    },
+    "endAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Instant UTC, ISO 8601 (ex. 2027-01-15T09:30:00Z)"
+    },
+    "status": {
+      "enum": ["PENDING", "CONFIRMED", "REJECTED", "CANCELLED", "IN_PROGRESS", "COMPLETED", "NO_SHOW"]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Instant UTC, ISO 8601 (ex. 2027-01-15T09:30:00Z)"
+    },
+    "reason": {"type": ["string", "null"], "maxLength": 500},
+    "cancelReason": {"type": ["string", "null"], "maxLength": 300}
+  }
+}
