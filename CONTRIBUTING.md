@@ -48,7 +48,7 @@ Règles :
 ## 3. Pull requests
 
 - Titre au format Conventional Commits : c'est lui qui devient le message du commit de fusion (squash).
-- Une PR = un sujet. Cible : moins de 400 lignes modifiées (avertissement au-delà, refus au-delà de 800, sauf fichiers générés).
+- Une PR = un sujet. Cible : moins de 400 lignes ajoutées (avertissement au-delà, refus au-delà de 800 ; les suppressions et les fichiers générés ne comptent pas).
 - Le modèle de PR est rempli entièrement (contexte, changements, tests, captures si interface, checklist).
 - Tous les contrôles du workflow `qa` sont verts.
 - Une PR qui modifie `contracts/` doit être relue par les deux membres.

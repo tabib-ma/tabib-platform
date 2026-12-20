@@ -1,6 +1,7 @@
 # Image d'exécution : JRE 25, utilisateur non root (contrôle Trivy de la CI)
 FROM eclipse-temurin:25-jre-alpine
-RUN addgroup -S app && adduser -S app -G app
+# apk upgrade : correctifs de sécurité de l'OS de base (contrôle Trivy de la CI)
+RUN apk upgrade --no-cache && addgroup -S app && adduser -S app -G app
 WORKDIR /app
 COPY target/api-gateway-*.jar app.jar
 USER app

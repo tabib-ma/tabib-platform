@@ -27,17 +27,19 @@ jobs:
     name: conventions
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
 
       - name: Nom de branche
-        run: bash scripts/check-branch-name.sh "${{ github.head_ref || github.ref_name }}"
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: bash scripts/check-branch-name.sh "$BRANCH"
 
       - name: Messages de commit (commits poussés)
         run: |
@@ -60,8 +62,9 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           CHANGED=$(git diff --numstat ${{ github.event.pull_request.base.sha }} ${{ github.event.pull_request.head.sha }} \
-            -- . ':(exclude)**/package-lock.json' ':(exclude)**/generated/**' | awk '{s+=$1+$2} END {print s+0}')
-          echo "Lignes modifiées : $CHANGED"
+            -- . ':(exclude)**/package-lock.json' ':(exclude)**/generated/**' | awk '{s+=$1} END {print s+0}')
+          # Seules les lignes ajoutées comptent : une suppression se relit vite.
+          echo "Lignes ajoutées : $CHANGED"
           if [ "$CHANGED" -gt 800 ]; then echo "::error::PR trop grosse ($CHANGED lignes, max 800). Découpez-la."; exit 1; fi
           if [ "$CHANGED" -gt 400 ]; then echo "::warning::PR de $CHANGED lignes : visez moins de 400."; fi
 
@@ -69,7 +72,7 @@ jobs:
     name: secrets
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
       - name: Gitleaks (tout l'historique)
@@ -81,19 +84,24 @@ jobs:
     name: backend
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
+      - name: Cache de la distribution Maven (wrapper)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - name: Formatage et nommage
         run: ./mvnw -B -ntp spotless:check checkstyle:check
       - name: Tests unitaires, ArchUnit, intégration (Testcontainers) et couverture
         run: ./mvnw -B -ntp verify
       - name: Rapports de tests et de couverture
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: backend-reports
           path: |
@@ -109,8 +117,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -125,11 +133,25 @@ jobs:
     name: security
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+      - name: Cache de la distribution Maven (wrapper)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+      # Trivy lit les pom parents et les BOM : on les télécharge une fois avec Maven (cache),
+      # puis Trivy les lit dans ~/.m2 sans interroger Maven Central (sinon erreur 429).
+      - name: Résoudre les dépendances Maven
+        run: ./mvnw -B -ntp -q package -DskipTests
       - name: Dépendances vulnérables (Maven + npm) — Trivy
         run: |
-          docker run --rm -v "$PWD:/src" aquasec/trivy:latest fs /src \
-            --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+          docker run --rm -v "$PWD:/src" -v "$HOME/.m2:/root/.m2:ro" aquasec/trivy:latest fs /src \
+            --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --offline-scan --exit-code 1
       - name: Dockerfiles et Compose mal configurés — Trivy
         run: |
           docker run --rm -v "$PWD:/src" aquasec/trivy:latest config /src \
@@ -145,14 +167,19 @@ jobs:
     runs-on: ubuntu-latest
     needs: [backend, frontend]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
+      - name: Cache de la distribution Maven (wrapper)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - name: SonarQube (quality gate)
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -173,12 +200,17 @@ jobs:
         service: [api-gateway, discovery-server, config-server, auth-service, doctor-service,
                   appointment-service, notification-service, assistant-service]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
+      - name: Cache de la distribution Maven (wrapper)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - run: ./mvnw -B -ntp -pl ${{ matrix.service }} -am package -DskipTests
       - run: docker build -t ${{ matrix.service }}:pr ${{ matrix.service }}
       - name: Image vulnérable — Trivy

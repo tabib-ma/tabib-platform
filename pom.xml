@@ -38,7 +38,7 @@
     <mapstruct.version>1.6.3</mapstruct.version>
     <jacoco.version>0.8.16</jacoco.version>
     <spotless.version>3.12.0</spotless.version>
-    <google-java-format.version>1.37.0</google-java-format.version>
+    <google-java-format.version>2.0.0</google-java-format.version>
     <checkstyle-plugin.version>3.6.0</checkstyle-plugin.version>
     <checkstyle.version>14.5.0</checkstyle.version>
   </properties>
@@ -63,6 +63,23 @@
         <groupId>com.teleconsult</groupId>
         <artifactId>platform-starter</artifactId>
         <version>${project.version}</version>
+      </dependency>
+      <!-- Correctifs de sécurité (Trivy) : versions imposées aux dépendances transitives.
+           À retirer quand Spring Boot / Spring Cloud embarquent eux-mêmes ces versions. -->
+      <dependency>
+        <groupId>at.yawk.lz4</groupId>
+        <artifactId>lz4-java</artifactId>
+        <version>1.11.4</version>
+      </dependency>
+      <dependency>
+        <groupId>org.xerial.snappy</groupId>
+        <artifactId>snappy-java</artifactId>
+        <version>1.1.10.9</version>
+      </dependency>
+      <dependency>
+        <groupId>com.google.guava</groupId>
+        <artifactId>guava</artifactId>
+        <version>33.7.2-jre</version>
       </dependency>
       <dependency>
         <groupId>com.tngtech.archunit</groupId>
