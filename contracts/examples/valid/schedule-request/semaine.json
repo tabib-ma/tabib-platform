@@ -1,0 +1,5 @@
+{
+  "timezone": "Africa/Casablanca",
+  "slotDurationMinutes": 30,
+  "weeklySlots": [{"dayOfWeek": "MONDAY", "start": "09:00", "end": "12:00"}]
+}

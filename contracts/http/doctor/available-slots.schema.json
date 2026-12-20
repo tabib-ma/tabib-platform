@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/doctor/available-slots.schema.json",
+  "title": "AvailableSlots",
+  "description": "GET /api/doctors/{id}/slots?from=&to= (public, 14 jours max) : créneaux théoriques. Le front retire ceux de booked-slots (appointment).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["doctorId", "slotDurationMinutes", "slots"],
+  "properties": {
+    "doctorId": {"type": "string", "format": "uuid"},
+    "slotDurationMinutes": {"type": "integer", "minimum": 10, "maximum": 120, "multipleOf": 5},
+    "slots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["startAt", "endAt"],
+        "properties": {
+          "startAt": {"type": "string", "format": "date-time", "description": "Instant UTC, ISO 8601"},
+          "endAt": {"type": "string", "format": "date-time", "description": "Instant UTC, ISO 8601"}
+        }
+      }
+    }
+  }
+}

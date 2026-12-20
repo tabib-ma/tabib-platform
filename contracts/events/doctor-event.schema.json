@@ -1,10 +1,66 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://tabib.ma/contracts/events/doctor-event.schema.json",
-  "title": "DoctorEvent (consommés par appointment-service)",
-  "description": "Topic doctor-events. appointment-service consomme DOCTOR_DEACTIVATED (annule les rendez-vous futurs) et DOCTOR_PROFILE_UPDATED (doctor_names_view).",
+  "title": "DoctorEvent",
+  "description": "Topic doctor-events, clé = doctorId (code de spécialité pour SPECIALTY_UPDATED). Doc §6.5. L'instantané des horaires part, lui, dans doctor-schedules.",
   "allOf": [
     {"$ref": "envelope.schema.json"},
+    {
+      "if": {"properties": {"eventType": {"const": "DOCTOR_PROFILE_UPDATED"}}},
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["doctorId", "displayName", "specialtyCodes"],
+            "properties": {
+              "doctorId": {"type": "string", "format": "uuid"},
+              "displayName": {"type": "string", "minLength": 1, "maxLength": 120},
+              "specialtyCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z]+(_[A-Z]+)*$",
+                  "description": "Code stable de spécialité (ex. CARDIOLOGY)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"eventType": {"const": "DOCTOR_SCHEDULE_UPDATED"}}},
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["doctorId", "version"],
+            "properties": {
+              "doctorId": {"type": "string", "format": "uuid"},
+              "version": {"type": "integer", "minimum": 1}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"eventType": {"const": "DOCTOR_VERIFIED"}}},
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["doctorId", "userId"],
+            "properties": {
+              "doctorId": {"type": "string", "format": "uuid"},
+              "userId": {"type": "string", "format": "uuid"}
+            }
+          }
+        }
+      }
+    },
     {
       "if": {"properties": {"eventType": {"const": "DOCTOR_DEACTIVATED"}}},
       "then": {
@@ -19,17 +75,21 @@
       }
     },
     {
-      "if": {"properties": {"eventType": {"const": "DOCTOR_PROFILE_UPDATED"}}},
+      "if": {"properties": {"eventType": {"const": "SPECIALTY_UPDATED"}}},
       "then": {
         "properties": {
           "payload": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["doctorId", "displayName", "specialtyCodes"],
+            "required": ["code", "name", "active"],
             "properties": {
-              "doctorId": {"type": "string", "format": "uuid"},
-              "displayName": {"type": "string", "minLength": 1, "maxLength": 120},
-              "specialtyCodes": {"type": "array", "items": {"type": "string", "pattern": "^[A-Z_]+$"}}
+              "code": {
+                "type": "string",
+                "pattern": "^[A-Z]+(_[A-Z]+)*$",
+                "description": "Code stable de spécialité (ex. CARDIOLOGY)"
+              },
+              "name": {"type": "string"},
+              "active": {"type": "boolean"}
             }
           }
         }

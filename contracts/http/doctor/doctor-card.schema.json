@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/doctor/doctor-card.schema.json",
+  "title": "DoctorCard",
+  "description": "Ligne de recherche (GET /api/doctors?specialty=) : médecins VERIFIED seulement, lu par projection (CQRS).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "displayName", "specialties", "consultationMode", "slotDurationMinutes"],
+  "properties": {
+    "id": {"type": "string", "format": "uuid"},
+    "displayName": {"type": "string"},
+    "specialties": {"type": "array", "items": {"$ref": "specialty.schema.json"}},
+    "consultationMode": {"enum": ["VIDEO", "IN_PERSON", "BOTH"]},
+    "slotDurationMinutes": {"type": "integer", "minimum": 10, "maximum": 120, "multipleOf": 5}
+  }
+}

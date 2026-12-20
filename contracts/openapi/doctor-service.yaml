@@ -1,7 +1,255 @@
 openapi: 3.1.0
-info:
-  title: Tabib — API doctor
-  version: 0.1.0
-  description: Contrat REST de doctor-service. Toute modification passe par une PR relue par les deux membres.
-paths: {}
-
+info: {title: Tabib — API doctor-service, version: 0.1.0, description: 'Catalogue des médecins (doc §6.3). Corps
+    : contracts/http/doctor/. Erreurs : contracts/errors/doctor-errors.json.'}
+servers:
+- {url: 'http://localhost:8080', description: Passerelle en local}
+security:
+- bearerAuth: []
+paths:
+  /api/doctors:
+    get:
+      tags: [recherche]
+      operationId: searchDoctors
+      summary: Rechercher des médecins VERIFIED (public)
+      parameters:
+      - {name: specialty, in: query, required: false, schema: {type: string}}
+      - {name: page, in: query, required: false, schema: {type: integer, minimum: 0}}
+      - {name: size, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 100}}
+      security: []
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema: {$ref: ../http/doctor/doctor-page.schema.json}
+        '400': {$ref: '#/components/responses/Problem'}
+  /api/doctors/{id}:
+    get:
+      tags: [recherche]
+      operationId: getDoctor
+      summary: Fiche publique (public)
+      parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      security: []
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema: {$ref: ../http/doctor/doctor-profile.schema.json}
+        '404': {$ref: '#/components/responses/Problem'}
+  /api/doctors/{id}/slots:
+    get:
+      tags: [recherche]
+      operationId: getSlots
+      summary: Créneaux théoriques (14 jours max) (public)
+      parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: from, in: query, required: true, schema: {type: string, format: date-time}}
+      - {name: to, in: query, required: true, schema: {type: string, format: date-time}}
+      security: []
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema: {$ref: ../http/doctor/available-slots.schema.json}
+        '400': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+  /api/doctors/{id}/schedule:
+    get:
+      tags: [interne]
+      operationId: getSchedule
+      summary: Horaire complet, pour le dépannage (interne)
+      parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema: {$ref: ../http/doctor/schedule.schema.json}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+  /api/doctors/me:
+    put:
+      tags: [médecin]
+      operationId: updateMyProfile
+      summary: Mettre à jour sa fiche (DOCTOR)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: ../http/doctor/update-profile-request.schema.json}
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema: {$ref: ../http/doctor/doctor-me.schema.json}
+        '400': {$ref: '#/components/responses/Problem'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+        '422': {$ref: '#/components/responses/Problem'}
+  /api/doctors/me/schedule:
+    put:
+      tags: [médecin]
+      operationId: replaceMySchedule
+      summary: Remplacer son horaire (DOCTOR)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: ../http/doctor/schedule-request.schema.json}
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema: {$ref: ../http/doctor/schedule.schema.json}
+        '400': {$ref: '#/components/responses/Problem'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+        '422': {$ref: '#/components/responses/Problem'}
+  /api/doctors/me/absences:
+    post:
+      tags: [médecin]
+      operationId: addAbsence
+      summary: Déclarer une absence (DOCTOR)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: ../http/doctor/absence-request.schema.json}
+      responses:
+        '201':
+          description: Succès
+          content:
+            application/json:
+              schema: {$ref: ../http/doctor/absence.schema.json}
+        '400': {$ref: '#/components/responses/Problem'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '422': {$ref: '#/components/responses/Problem'}
+  /api/doctors/me/absences/{absenceId}:
+    delete:
+      tags: [médecin]
+      operationId: removeAbsence
+      summary: Retirer une absence (DOCTOR)
+      parameters:
+      - {name: absenceId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '204': {description: 'Succès, sans corps'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+  /api/specialties:
+    get:
+      tags: [spécialités]
+      operationId: listSpecialties
+      summary: Référentiel des spécialités (ETag) (public)
+      security: []
+      responses:
+        '200':
+          description: Liste (tableau de Specialty)
+          content:
+            application/json:
+              schema: {$ref: ../http/doctor/specialty.schema.json}
+  /api/admin/specialties:
+    post:
+      tags: [administration]
+      operationId: createSpecialty
+      summary: Créer une spécialité (ADMIN, mfa=true)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: ../http/doctor/specialty-request.schema.json}
+      responses:
+        '201':
+          description: Succès
+          content:
+            application/json:
+              schema: {$ref: ../http/doctor/specialty.schema.json}
+        '400': {$ref: '#/components/responses/Problem'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /api/admin/specialties/{code}:
+    put:
+      tags: [administration]
+      operationId: updateSpecialty
+      summary: Modifier une spécialité (ADMIN, mfa=true)
+      parameters:
+      - {name: code, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: ../http/doctor/specialty-request.schema.json}
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema: {$ref: ../http/doctor/specialty.schema.json}
+        '400': {$ref: '#/components/responses/Problem'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+    delete:
+      tags: [administration]
+      operationId: deleteSpecialty
+      summary: Supprimer une spécialité inutilisée (ADMIN, mfa=true)
+      parameters:
+      - {name: code, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '204': {description: 'Succès, sans corps'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /api/admin/doctors/{id}/verification:
+    patch:
+      tags: [administration]
+      operationId: verifyDoctor
+      summary: Valider ou refuser un médecin (ADMIN, mfa=true)
+      parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: ../http/doctor/verification-request.schema.json}
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema: {$ref: ../http/doctor/doctor-me.schema.json}
+        '400': {$ref: '#/components/responses/Problem'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT RS256 (ADR-19)}
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: UUID choisi par le client ; même clé et même corps = même réponse (ADR-13).
+      schema: {type: string, format: uuid}
+  responses:
+    Problem:
+      description: Erreur RFC 9457 ; codes dans contracts/errors/
+      content:
+        application/problem+json:
+          schema: {$ref: ../http/problem-detail.schema.json}
