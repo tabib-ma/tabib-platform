@@ -126,10 +126,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+      # Trivy lit les pom parents et les BOM : on les télécharge une fois avec Maven (cache),
+      # puis Trivy les lit dans ~/.m2 sans interroger Maven Central (sinon erreur 429).
+      - name: Résoudre les dépendances Maven
+        run: ./mvnw -B -ntp -q package -DskipTests
       - name: Dépendances vulnérables (Maven + npm) — Trivy
         run: |
-          docker run --rm -v "$PWD:/src" aquasec/trivy:latest fs /src \
-            --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+          docker run --rm -v "$PWD:/src" -v "$HOME/.m2:/root/.m2:ro" aquasec/trivy:latest fs /src \
+            --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --offline-scan --exit-code 1
       - name: Dockerfiles et Compose mal configurés — Trivy
         run: |
           docker run --rm -v "$PWD:/src" aquasec/trivy:latest config /src \
