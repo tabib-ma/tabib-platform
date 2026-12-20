@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/appointment/reject-appointment-request.schema.json",
+  "title": "RejectAppointmentRequest",
+  "description": "PATCH /api/appointments/{id}/reject (DOCTOR, mfa=true). Motif obligatoire.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reason"],
+  "properties": {"reason": {"type": "string", "minLength": 3, "maxLength": 300}}
+}
