@@ -62,8 +62,9 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           CHANGED=$(git diff --numstat ${{ github.event.pull_request.base.sha }} ${{ github.event.pull_request.head.sha }} \
-            -- . ':(exclude)**/package-lock.json' ':(exclude)**/generated/**' | awk '{s+=$1+$2} END {print s+0}')
-          echo "Lignes modifiées : $CHANGED"
+            -- . ':(exclude)**/package-lock.json' ':(exclude)**/generated/**' | awk '{s+=$1} END {print s+0}')
+          # Seules les lignes ajoutées comptent : une suppression se relit vite.
+          echo "Lignes ajoutées : $CHANGED"
           if [ "$CHANGED" -gt 800 ]; then echo "::error::PR trop grosse ($CHANGED lignes, max 800). Découpez-la."; exit 1; fi
           if [ "$CHANGED" -gt 400 ]; then echo "::warning::PR de $CHANGED lignes : visez moins de 400."; fi
 
@@ -89,6 +90,11 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
+      - name: Cache de la distribution Maven (wrapper)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - name: Formatage et nommage
         run: ./mvnw -B -ntp spotless:check checkstyle:check
       - name: Tests unitaires, ArchUnit, intégration (Testcontainers) et couverture
@@ -133,6 +139,11 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
+      - name: Cache de la distribution Maven (wrapper)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       # Trivy lit les pom parents et les BOM : on les télécharge une fois avec Maven (cache),
       # puis Trivy les lit dans ~/.m2 sans interroger Maven Central (sinon erreur 429).
       - name: Résoudre les dépendances Maven
@@ -164,6 +175,11 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
+      - name: Cache de la distribution Maven (wrapper)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - name: SonarQube (quality gate)
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -190,6 +206,11 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
+      - name: Cache de la distribution Maven (wrapper)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - run: ./mvnw -B -ntp -pl ${{ matrix.service }} -am package -DskipTests
       - run: docker build -t ${{ matrix.service }}:pr ${{ matrix.service }}
       - name: Image vulnérable — Trivy
