@@ -6,6 +6,9 @@ pre-commit:
   commands:
     secrets:
       run: gitleaks git --pre-commit --staged --redact --verbose
+    contracts:
+      glob: "contracts/**"
+      run: npm run contracts
     java-format:
       glob: "*.java"
       run: ./mvnw -q -B spotless:check

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/events/envelope.schema.json",
+  "title": "EventEnvelope",
+  "description": "Enveloppe commune à tous les événements Kafka (ADR-07). Le payload ne contient jamais de donnée de santé.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "eventType", "eventVersion", "occurredAt", "producer", "aggregateId", "payload"],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Identifiant unique : clé d'idempotence côté consommateur (ADR-09)"
+    },
+    "eventType": {"type": "string", "pattern": "^[A-Z]+(_[A-Z]+)*$"},
+    "eventVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Ajout de champ : même version ; tout autre changement : version + 1"
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Instant UTC, ISO 8601 (ex. 2027-01-15T09:30:00Z)"
+    },
+    "producer": {
+      "enum": [
+        "auth-service",
+        "doctor-service",
+        "appointment-service",
+        "notification-service",
+        "assistant-service"
+      ]
+    },
+    "aggregateId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Clé Kafka : garantit l'ordre par agrégat"
+    },
+    "correlationId": {"type": ["string", "null"], "description": "X-Correlation-Id de la requête d'origine"},
+    "causationId": {"type": ["string", "null"], "description": "eventId de l'événement qui a causé celui-ci"},
+    "payload": {"type": "object"}
+  }
+}

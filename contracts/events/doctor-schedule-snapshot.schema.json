@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/events/doctor-schedule-snapshot.schema.json",
+  "title": "DoctorScheduleSnapshot",
+  "description": "Topic compacté doctor-schedules (ADR-28). Clé = doctorId. Instantané complet ; le consommateur ignore une version <= à celle qu'il a déjà.",
+  "allOf": [{"$ref": "envelope.schema.json"}],
+  "unevaluatedProperties": false,
+  "properties": {
+    "eventType": {"const": "DOCTOR_SCHEDULE_SNAPSHOT"},
+    "eventVersion": {"const": 1},
+    "producer": {"const": "doctor-service"},
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "doctorId",
+        "version",
+        "verified",
+        "slotDurationMinutes",
+        "timezone",
+        "weeklySlots",
+        "absences"
+      ],
+      "properties": {
+        "doctorId": {"type": "string", "format": "uuid"},
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Colonne version de doctors, strictement croissante"
+        },
+        "verified": {"type": "boolean", "description": "Faux : aucune réservation possible"},
+        "slotDurationMinutes": {"type": "integer", "minimum": 10, "maximum": 120, "multipleOf": 5},
+        "timezone": {
+          "type": "string",
+          "description": "Fuseau IANA des plages hebdomadaires",
+          "examples": ["Africa/Casablanca"]
+        },
+        "weeklySlots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["dayOfWeek", "start", "end"],
+            "properties": {
+              "dayOfWeek": {
+                "enum": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]
+              },
+              "start": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"},
+              "end": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"}
+            }
+          }
+        },
+        "absences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to"],
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Instant UTC, ISO 8601 (ex. 2027-01-15T09:30:00Z)"
+              },
+              "to": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Instant UTC, ISO 8601 (ex. 2027-01-15T09:30:00Z)"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

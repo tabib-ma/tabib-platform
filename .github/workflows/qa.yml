@@ -36,6 +36,9 @@ jobs:
           cache: npm
       - run: npm ci
 
+      - name: Contrats JSON (schémas, exemples, contre-exemples)
+        run: npm run contracts
+
       - name: Nom de branche
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
