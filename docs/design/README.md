@@ -7,7 +7,7 @@ les noms des DTO reprennent les titres des schémas JSON, les codes d'erreur ceu
 | --- | --- | --- |
 | [platform-starter](platform-starter.md) | Bibliothèque technique | Template Method, Chain of Responsibility, Decorator |
 | [gateway, discovery, config](infrastructure.md) | Spring Cloud | Chain of Responsibility, Strategy |
-| [auth-service](auth-service.md) | En couches | Strategy, Factory Method, State, Template Method, Proxy |
+| [auth-service](auth-service.md) | En couches | Strategy, Builder, State, Factory Method, Proxy |
 | [doctor-service](doctor-service.md) | En couches + CQRS niveau 1 | Builder, Strategy, Observer (outbox), Adapter |
 | [appointment-service](appointment-service.md) | Hexagonal | State, Chain of Responsibility, Command, Strategy, Decorator, Adapter |
 | [notification-service](notification-service.md) | Hexagonal léger | Template Method, Strategy, Factory Method, Adapter |

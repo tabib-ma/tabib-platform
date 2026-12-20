@@ -7,18 +7,29 @@ Contrats : `contracts/openapi/auth-service.yaml`, `contracts/http/auth/`, `contr
 
 ## Packages
 
+Mêmes packages que le document d'architecture (§5.1) ; les DTO portent le nom de leur schéma JSON.
+
 ```
 com.teleconsult.auth
-├── account   web: AccountController, AdminUserController · service: RegistrationService, UserAdminService
-│             repository: UserRepository · model: User, Role, AccountStatus
-├── login     web: SessionController · service: LoginService, LoginAttemptGuard, RefreshTokenService
-│             repository: RefreshTokenRepository, LoginAttemptRepository · model: RefreshToken, LoginAttempt
-├── mfa       web: MfaController · service: MfaEnrollmentService, SecondFactorVerifier, TotpVerifier, RecoveryCodeVerifier
-│             repository: MfaSecretRepository, RecoveryCodeRepository · model: MfaSecret, RecoveryCode
-├── keys      web: JwksController · service: JwtIssuer, SigningKeyService, KeyRotationJob, MfaTokenService
-│             repository: SigningKeyRepository · model: SigningKey, KeyState
-├── events    UserEventMapper (EventMapper du starter)
-└── shared    AuthErrorCode, AuthException, SecretCipher, OpenBaoTransitCipher, PasswordPolicy
+├── account/
+│   ├── web/         AccountController, AdminUserController, RegisterRequest, UserProfile, UserPage, UserStatusRequest
+│   ├── service/     RegistrationService, AccountAdminService, PasswordPolicy
+│   ├── repository/  UserRepository
+│   └── model/       User, Role, AccountStatus
+├── login/
+│   ├── web/         LoginController, LoginRequest, LoginResponse (TokenResponse | MfaChallenge)
+│   ├── service/     LoginService, RefreshTokenService, LoginAttemptService
+│   └── repository/  RefreshTokenRepository, LoginAttemptRepository
+├── mfa/
+│   ├── web/         MfaController (setup, confirm, verify), MfaSetupResponse, MfaConfirmRequest/Response, MfaVerifyRequest
+│   ├── service/     MfaEnrollmentService, SecondFactorVerifier, TotpVerifier, RecoveryCodeVerifier, MfaTokenService
+│   └── repository/  MfaSecretRepository, RecoveryCodeRepository
+├── keys/
+│   ├── web/         JwksController (/.well-known/jwks.json), Jwks
+│   └── service/     SigningKeyService, KeyRotationJob, JwtIssuer
+├── events/          UserEventMapper (EventMapper du starter)
+├── shared/          AuthErrorCode, AuthException, SecretCipher, OpenBaoTransitCipher
+└── config/          SecurityConfig, OpenBaoConfig, OutboxConfig
 ```
 
 ## Diagramme de classes
@@ -80,7 +91,7 @@ classDiagram
     +login(LoginRequest request) LoginResponse
     +verifyMfa(MfaVerifyRequest request) TokenResponse
   }
-  class LoginAttemptGuard {
+  class LoginAttemptService {
     +checkNotLocked(String email)
     +recordFailure(String email)
     +reset(String email)
@@ -98,7 +109,9 @@ classDiagram
     +revokeFamily(UUID familyId)
   }
   class JwtIssuer {
-    +accessToken(User user, boolean mfa) String
+    +forUser(User user) JwtIssuer
+    +withMfa(boolean mfa) JwtIssuer
+    +sign() String
   }
   class MfaTokenService {
     +issue(User user) String
@@ -143,7 +156,7 @@ classDiagram
   RegistrationService --> PasswordPolicy
   RegistrationService --> OutboxEventPublisher : USER_REGISTERED
   RegistrationService --> UserEventMapper
-  LoginService --> LoginAttemptGuard
+  LoginService --> LoginAttemptService
   LoginService --> SecondFactorVerifier
   LoginService --> JwtIssuer
   LoginService --> RefreshTokenService
@@ -165,7 +178,8 @@ classDiagram
 | --- | --- | --- |
 | Strategy | `SecondFactorVerifier` : `TotpVerifier`, `RecoveryCodeVerifier` | `LoginService` choisit le vérificateur qui `supports()` la requête ; ajouter WebAuthn plus tard = une classe de plus |
 | State | `KeyState.next()` : ACTIVE → VERIFY_ONLY → RETIRED | Une clé ne revient jamais en arrière ; la rotation ne fait qu'appeler `next()` |
-| Factory Method | `JwtIssuer.accessToken()`, `MfaTokenService.issue()` | Un seul endroit construit les claims du contrat `jwt-claims.schema.json` |
+| Builder | `JwtIssuer` (`forUser().withMfa().sign()`) | Un seul endroit construit les claims du contrat `jwt-claims.schema.json` (doc §5.6) |
+| Factory Method | `MfaTokenService.issue()` | Jeton court (5 min) qui ne vaut que pour `/api/auth/mfa/verify` |
 | Proxy / Adapter | `OpenBaoTransitCipher` derrière `SecretCipher` | Le secret TOTP et le téléphone sont chiffrés par OpenBao ; les tests utilisent un faux chiffreur |
 | Sealed type | `LoginResponse` = `TokenResponse` ou `MfaChallenge` | Miroir exact du `oneOf` du contrat ; le compilateur force à traiter les deux cas |
 

@@ -6,7 +6,7 @@ Peu de code : surtout de la configuration (`config-repo/`). Les classes ci-desso
 
 ```
 com.teleconsult.gateway
-├── filter      CorrelationIdGlobalFilter, SecurityHeadersGlobalFilter, StripInternalHeadersFilter
+├── filter      CorrelationIdFilter, SecurityHeadersFilter, StripSensitiveHeadersFilter
 ├── security    GatewaySecurityConfig, JwksCache, MfaRouteRule
 ├── ratelimit   UserOrIpKeyResolver
 └── error       GatewayErrorHandler
@@ -18,9 +18,9 @@ classDiagram
     <<interface>>
     +filter(ServerWebExchange exchange, GatewayFilterChain chain) Mono~Void~
   }
-  class CorrelationIdGlobalFilter
-  class StripInternalHeadersFilter
-  class SecurityHeadersGlobalFilter
+  class CorrelationIdFilter
+  class StripSensitiveHeadersFilter
+  class SecurityHeadersFilter
   class GatewaySecurityConfig {
     +securityWebFilterChain(ServerHttpSecurity http) SecurityWebFilterChain
   }
@@ -40,9 +40,9 @@ classDiagram
     +handle(ServerWebExchange exchange, Throwable error) Mono~Void~
   }
 
-  CorrelationIdGlobalFilter ..|> GlobalFilter
-  StripInternalHeadersFilter ..|> GlobalFilter
-  SecurityHeadersGlobalFilter ..|> GlobalFilter
+  CorrelationIdFilter ..|> GlobalFilter
+  StripSensitiveHeadersFilter ..|> GlobalFilter
+  SecurityHeadersFilter ..|> GlobalFilter
   GatewaySecurityConfig --> JwksCache
   GatewaySecurityConfig --> MfaRouteRule
   UserOrIpKeyResolver ..|> KeyResolver
@@ -50,13 +50,13 @@ classDiagram
 
 | Pattern | Classe | Pourquoi |
 | --- | --- | --- |
-| Chain of Responsibility | `GlobalFilter` ordonnés (corrélation → nettoyage → sécurité → rate limit → route) | Un aspect par filtre ; l'ordre est explicite (`@Order`) |
+| Chain of Responsibility | `GlobalFilter` ordonnés comme au §4.2 du document : corrélation → en-têtes de sécurité → JWT → rate limit → nettoyage → route → timeout et disjoncteur | Un aspect par filtre ; l'ordre est explicite (`@Order`) |
 | Strategy | `KeyResolver` : `UserOrIpKeyResolver` | Clé de quota = utilisateur s'il est connecté, sinon IP |
 | Proxy | La passerelle elle-même | Point d'entrée unique ; les services ne sont pas exposés (ADR-12) |
 | Cache | `JwksCache` | Clés publiques en mémoire, rechargées si un `kid` est inconnu (rotation, ADR-19) |
 
 Règles : la passerelle ne contient **aucune** logique métier et ne lit aucun corps de requête.
-`StripInternalHeadersFilter` retire tout en-tête `X-Internal-*` venu de l'extérieur.
+`StripSensitiveHeadersFilter` retire les en-têtes internes envoyés par le client.
 `GatewayErrorHandler` renvoie les codes `COMMON_*` de `contracts/errors/common-errors.json`.
 
 ## discovery-server

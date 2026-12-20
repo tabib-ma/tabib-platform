@@ -5,16 +5,21 @@ Chaque service l'ajoute en dépendance ; l'auto-configuration branche les brique
 
 ## Packages
 
+Mêmes packages que le document d'architecture (§3.1) :
+
 ```
 com.teleconsult.platform
-├── events        EventEnvelope, EventEnvelopeFactory, OutboxEventPublisher, OutboxRelay, EventMapper
+├── events        EventEnvelope, EventMetadata, EventEnvelopeFactory
+├── outbox        OutboxEventPublisher, EventMapper, OutboxRecord, OutboxRepository, KafkaOutboxRelay
 ├── consumer      IdempotentEventHandler, ProcessedEventRepository, DeadLetterRouter
+├── idempotency   IdempotencyFilter, IdempotencyKeyRepository
+├── correlation   CorrelationIdFilter (HTTP), propagation Kafka et clients REST
 ├── errors        ErrorCode, PlatformException, DomainException, TechnicalException, GlobalExceptionHandler
-├── web           CorrelationIdFilter, IdempotencyKeyFilter, IdempotencyStore
-├── security      JwtAuthenticationConverter, CurrentUser, MfaRequired
-├── audit         AuditLog, JdbcAuditLog, Audited
-├── time          ClockConfiguration
-└── autoconfigure PlatformAutoConfiguration
+├── security      configuration resource server, JwksCache, CurrentUser
+├── resilience    configurations Resilience4j par défaut
+├── cache         CacheManager L1 Caffeine + L2 Valkey
+├── audit         AuditLog (port) + implémentation JPA
+└── autoconfigure PlatformAutoConfiguration (propriétés platform.*)
 ```
 
 ## Diagramme de classes
@@ -45,7 +50,7 @@ classDiagram
   class OutboxEventPublisher {
     +publish(EventMapper~E~ mapper, E event)
   }
-  class OutboxRelay {
+  class KafkaOutboxRelay {
     +relay()
   }
   class OutboxRecord {
@@ -91,11 +96,12 @@ classDiagram
     +handleUnexpected(Exception e) ProblemDetail
   }
   class CorrelationIdFilter
-  class IdempotencyKeyFilter
-  class IdempotencyStore {
+  class IdempotencyFilter
+  class IdempotencyKeyRepository {
     <<interface>>
-    +find(String key) Optional~StoredResponse~
-    +save(String key, String bodyHash, StoredResponse response)
+    +find(String key, UUID userId) Optional~IdempotencyKey~
+    +start(String key, UUID userId, String requestHash)
+    +complete(String key, int status, String body)
   }
   class CurrentUser {
     <<record>>
@@ -112,13 +118,13 @@ classDiagram
   OutboxEventPublisher --> EventEnvelopeFactory
   OutboxEventPublisher --> EventMapper
   OutboxEventPublisher --> OutboxRecord : INSERT même transaction
-  OutboxRelay --> OutboxRecord : FOR UPDATE SKIP LOCKED
+  KafkaOutboxRelay --> OutboxRecord : FOR UPDATE SKIP LOCKED
   IdempotentEventHandler --> ProcessedEventRepository
   PlatformException --> ErrorCode
   DomainException --|> PlatformException
   TechnicalException --|> PlatformException
   GlobalExceptionHandler ..> PlatformException
-  IdempotencyKeyFilter --> IdempotencyStore
+  IdempotencyFilter --> IdempotencyKeyRepository
 ```
 
 ## Patterns
@@ -127,12 +133,13 @@ classDiagram
 | --- | --- | --- |
 | Template Method | `IdempotentEventHandler.handle()` | Ignorer un doublon, traiter, marquer : même squelette pour tous les consommateurs ; chaque service écrit seulement `doHandle()` |
 | Strategy | `EventMapper<E>` | Chaque service dit comment transformer **ses** événements de domaine en payload JSON du contrat, sans que le starter les connaisse |
-| Observer (découplé) | `OutboxEventPublisher` → `OutboxRelay` → Kafka | Le domaine publie sans connaître Kafka ; l'outbox garantit « écrit en base = publié un jour » (ADR-08) |
-| Chain of Responsibility | Filtres servlet : `CorrelationIdFilter` → `IdempotencyKeyFilter` → sécurité | Chaque filtre traite un seul aspect et passe la main |
+| Observer (découplé) | `OutboxEventPublisher` → `KafkaOutboxRelay` → Kafka | Le domaine publie sans connaître Kafka ; l'outbox garantit « écrit en base = publié un jour » (ADR-08) |
+| Chain of Responsibility | Filtres servlet : `CorrelationIdFilter` → sécurité → `IdempotencyFilter` | Chaque filtre traite un seul aspect et passe la main |
 | Singleton (Spring) | Tous les beans | Géré par le conteneur ; jamais de singleton fait main |
 
 ## Règles
 
 - Le starter ne dépend d'aucun service. Un service ne modifie jamais le starter dans sa propre PR.
 - `ErrorCode`, `DomainException`, `EventEnvelope` sont du Java pur : le domaine des services peut les utiliser sans enfreindre la règle de pureté.
+- `IdempotencyFilter` : même clé et même corps → réponse rejouée ; corps différent → `COMMON_IDEMPOTENCY_KEY_REUSED` (422) ; requête encore en cours → `COMMON_IDEMPOTENCY_IN_PROGRESS` (409). Réponses gardées 24 h.
 - `GlobalExceptionHandler` journalise une seule fois : `WARN` pour les 4xx, `ERROR` avec la pile pour les 5xx. Jamais de corps de requête dans un log.
