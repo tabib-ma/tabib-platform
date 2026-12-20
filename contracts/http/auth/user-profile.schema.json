@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/auth/user-profile.schema.json",
+  "title": "UserProfile",
+  "description": "GET /api/auth/me et lignes de GET /api/admin/users. Pas de téléphone, pas de hash.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "email", "firstName", "lastName", "roles", "status", "mfaEnabled", "createdAt"],
+  "properties": {
+    "id": {"type": "string", "format": "uuid"},
+    "email": {"type": "string", "format": "email", "maxLength": 254},
+    "firstName": {"type": "string", "minLength": 1, "maxLength": 80},
+    "lastName": {"type": "string", "minLength": 1, "maxLength": 80},
+    "roles": {"type": "array", "items": {"enum": ["PATIENT", "DOCTOR", "ADMIN"]}},
+    "status": {"enum": ["ACTIVE", "DISABLED"]},
+    "mfaEnabled": {"type": "boolean"},
+    "createdAt": {"type": "string", "format": "date-time", "description": "Instant UTC, ISO 8601"}
+  }
+}

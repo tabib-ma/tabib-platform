@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/auth/login-response.schema.json",
+  "title": "LoginResponse",
+  "description": "Soit les jetons, soit un mfaToken (5 min) à échanger sur /api/auth/mfa/verify.",
+  "oneOf": [
+    {"$ref": "token-response.schema.json"},
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mfaRequired", "mfaToken"],
+      "properties": {"mfaRequired": {"const": true}, "mfaToken": {"type": "string", "minLength": 20}}
+    }
+  ]
+}

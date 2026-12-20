@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/auth/mfa-verify-request.schema.json",
+  "title": "MfaVerifyRequest",
+  "description": "POST /api/auth/mfa/verify : code TOTP ou code de secours, pas les deux.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mfaToken", "code"],
+      "properties": {"mfaToken": {"type": "string"}, "code": {"type": "string", "pattern": "^[0-9]{6}$"}}
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mfaToken", "recoveryCode"],
+      "properties": {
+        "mfaToken": {"type": "string"},
+        "recoveryCode": {"type": "string", "pattern": "^[a-z0-9]{4}-[a-z0-9]{4}$"}
+      }
+    }
+  ]
+}

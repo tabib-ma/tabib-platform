@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/auth/jwks.schema.json",
+  "title": "Jwks",
+  "description": "GET /.well-known/jwks.json : clés publiques ACTIVE et VERIFY_ONLY. Jamais de partie privée.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["keys"],
+  "properties": {
+    "keys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kty", "kid", "use", "alg", "n", "e"],
+        "properties": {
+          "kty": {"const": "RSA"},
+          "kid": {"type": "string", "minLength": 8},
+          "use": {"const": "sig"},
+          "alg": {"const": "RS256"},
+          "n": {"type": "string", "minLength": 300},
+          "e": {"type": "string"}
+        }
+      }
+    }
+  }
+}

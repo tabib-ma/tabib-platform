@@ -1,0 +1,11 @@
+{
+  "id": "55555555-5555-4555-8555-555555555555",
+  "email": "amina.idrissi@example.ma",
+  "firstName": "Amina",
+  "lastName": "Idrissi",
+  "roles": ["DOCTOR"],
+  "status": "ACTIVE",
+  "mfaEnabled": true,
+  "createdAt": "2027-01-02T10:00:00Z",
+  "passwordHash": "$2a$12$x"
+}

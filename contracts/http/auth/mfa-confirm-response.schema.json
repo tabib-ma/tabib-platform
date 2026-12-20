@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/auth/mfa-confirm-response.schema.json",
+  "title": "MfaConfirmResponse",
+  "description": "10 codes de secours, montrés une seule fois (stockés en BCrypt).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["recoveryCodes"],
+  "properties": {
+    "recoveryCodes": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z0-9]{4}-[a-z0-9]{4}$"}
+    }
+  }
+}
