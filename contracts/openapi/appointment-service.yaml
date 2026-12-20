@@ -1,7 +1,247 @@
 openapi: 3.1.0
 info:
-  title: Tabib — API appointment
+  title: Tabib — API appointment-service
   version: 0.1.0
-  description: Contrat REST de appointment-service. Toute modification passe par une PR relue par les deux membres.
-paths: {}
+  description: >
+    Contrat REST de appointment-service (doc §7.6). Les corps sont décrits par les schémas JSON
+    de contracts/http/appointment/. Toute erreur renvoie un ProblemDetail avec un code de
+    contracts/errors/appointment-errors.json. Toute modification passe par une PR relue par les deux membres.
+servers:
+  - url: http://localhost:8080
+    description: Passerelle en local
+security:
+  - bearerAuth: []
+tags:
+  - name: rendez-vous
+  - name: téléconsultation
+  - name: administration
 
+paths:
+  /api/appointments:
+    post:
+      tags: [rendez-vous]
+      operationId: bookAppointment
+      summary: Réserver un créneau (PATIENT)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../http/appointment/book-appointment-request.schema.json'
+      responses:
+        '201':
+          description: Rendez-vous créé en PENDING. Location pointe vers la ressource.
+          headers:
+            Location:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                $ref: '../http/appointment/appointment-detail.schema.json'
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+
+  /api/appointments/me:
+    get:
+      tags: [rendez-vous]
+      operationId: getMyAppointments
+      summary: Mes rendez-vous (PATIENT ou DOCTOR)
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [PENDING, CONFIRMED, REJECTED, CANCELLED, IN_PROGRESS, COMPLETED, NO_SHOW] } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Page de rendez-vous, sans motif
+          content:
+            application/json:
+              schema:
+                $ref: '../http/appointment/appointment-page.schema.json'
+        '401': { $ref: '#/components/responses/Problem' }
+
+  /api/appointments/{id}:
+    parameters:
+      - $ref: '#/components/parameters/AppointmentId'
+    get:
+      tags: [rendez-vous]
+      operationId: getAppointment
+      summary: Détail d'un rendez-vous (participant ou ADMIN, lecture auditée)
+      responses:
+        '200':
+          description: Détail, motif compris
+          content:
+            application/json:
+              schema:
+                $ref: '../http/appointment/appointment-detail.schema.json'
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /api/appointments/{id}/confirm:
+    parameters:
+      - $ref: '#/components/parameters/AppointmentId'
+    patch:
+      tags: [rendez-vous]
+      operationId: confirmAppointment
+      summary: Confirmer (DOCTOR concerné, jeton avec mfa=true)
+      responses:
+        '200': { $ref: '#/components/responses/Detail' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /api/appointments/{id}/reject:
+    parameters:
+      - $ref: '#/components/parameters/AppointmentId'
+    patch:
+      tags: [rendez-vous]
+      operationId: rejectAppointment
+      summary: Refuser avec un motif (DOCTOR concerné, mfa=true)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../http/appointment/reject-appointment-request.schema.json'
+      responses:
+        '200': { $ref: '#/components/responses/Detail' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+
+  /api/appointments/{id}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/AppointmentId'
+    patch:
+      tags: [rendez-vous]
+      operationId: cancelAppointment
+      summary: Annuler (patient ou médecin du rendez-vous)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '../http/appointment/cancel-appointment-request.schema.json'
+      responses:
+        '200': { $ref: '#/components/responses/Detail' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /api/doctors/{doctorId}/booked-slots:
+    get:
+      tags: [rendez-vous]
+      operationId: getBookedSlots
+      summary: Créneaux déjà pris d'un médecin (public, sans identité du patient)
+      security: []
+      parameters:
+        - { name: doctorId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: from, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date-time } }
+      responses:
+        '200':
+          description: Créneaux PENDING, CONFIRMED ou IN_PROGRESS
+          content:
+            application/json:
+              schema:
+                $ref: '../http/appointment/booked-slots.schema.json'
+        '400': { $ref: '#/components/responses/Problem' }
+
+  /api/appointments/{id}/consultation/start:
+    parameters:
+      - $ref: '#/components/parameters/AppointmentId'
+    post:
+      tags: [téléconsultation]
+      operationId: startConsultation
+      summary: Démarrer la téléconsultation (DOCTOR concerné, 10 min avant à 30 min après)
+      responses:
+        '200':
+          description: Salle créée
+          content:
+            application/json:
+              schema:
+                $ref: '../http/appointment/consultation-join.schema.json'
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /api/appointments/{id}/consultation/join:
+    parameters:
+      - $ref: '#/components/parameters/AppointmentId'
+    get:
+      tags: [téléconsultation]
+      operationId: joinConsultation
+      summary: URL de la salle (participant, consultation démarrée)
+      responses:
+        '200':
+          description: URL Jitsi
+          content:
+            application/json:
+              schema:
+                $ref: '../http/appointment/consultation-join.schema.json'
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /api/appointments/{id}/consultation/end:
+    parameters:
+      - $ref: '#/components/parameters/AppointmentId'
+    post:
+      tags: [téléconsultation]
+      operationId: endConsultation
+      summary: Terminer la téléconsultation (DOCTOR concerné)
+      responses:
+        '200': { $ref: '#/components/responses/Detail' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /api/admin/appointments/stats:
+    get:
+      tags: [administration]
+      operationId: getAppointmentStats
+      summary: Statistiques journalières (ADMIN)
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Compteurs par jour et par statut
+          content:
+            application/json:
+              schema:
+                $ref: '../http/appointment/appointment-stats.schema.json'
+        '403': { $ref: '#/components/responses/Problem' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT RS256 (ADR-19)
+  parameters:
+    AppointmentId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: UUID choisi par le front ; même clé et même corps = même réponse, sans second rendez-vous (ADR-13).
+      schema: { type: string, format: uuid }
+  responses:
+    Detail:
+      description: Rendez-vous après la transition
+      content:
+        application/json:
+          schema:
+            $ref: '../http/appointment/appointment-detail.schema.json'
+    Problem:
+      description: Erreur (RFC 9457), voir contracts/errors/appointment-errors.json
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../http/problem-detail.schema.json'

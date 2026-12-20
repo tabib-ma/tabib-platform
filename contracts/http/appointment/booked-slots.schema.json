@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/appointment/booked-slots.schema.json",
+  "title": "BookedSlots",
+  "description": "GET /api/doctors/{id}/booked-slots?from=&to= (public) : créneaux PENDING, CONFIRMED ou IN_PROGRESS, sans identité du patient.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["doctorId", "slots"],
+  "properties": {
+    "doctorId": {"type": "string", "format": "uuid"},
+    "slots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["startAt", "endAt"],
+        "properties": {
+          "startAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Instant UTC, ISO 8601 (ex. 2027-01-15T09:30:00Z)"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Instant UTC, ISO 8601 (ex. 2027-01-15T09:30:00Z)"
+          }
+        }
+      }
+    }
+  }
+}

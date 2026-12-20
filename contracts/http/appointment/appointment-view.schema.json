@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/appointment/appointment-view.schema.json",
+  "title": "AppointmentView",
+  "description": "Élément de liste (GET /api/appointments/me). Pas de motif.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "patientId", "doctorId", "startAt", "endAt", "status", "createdAt"],
+  "properties": {
+    "id": {"type": "string", "format": "uuid"},
+    "patientId": {"type": "string", "format": "uuid"},
+    "doctorId": {"type": "string", "format": "uuid"},
+    "doctorName": {
+      "type": ["string", "null"],
+      "description": "Depuis doctor_names_view ; null si pas encore projeté"
+    },
+    "startAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Instant UTC, ISO 8601 (ex. 2027-01-15T09:30:00Z)"
+    },
+    "endAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Instant UTC, ISO 8601 (ex. 2027-01-15T09:30:00Z)"
+    },
+    "status": {
+      "enum": ["PENDING", "CONFIRMED", "REJECTED", "CANCELLED", "IN_PROGRESS", "COMPLETED", "NO_SHOW"]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Instant UTC, ISO 8601 (ex. 2027-01-15T09:30:00Z)"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/appointment/consultation-join.schema.json",
+  "title": "ConsultationJoin",
+  "description": "GET /api/appointments/{id}/consultation/join : URL Jitsi rendue aux deux participants, dans la fenêtre autorisée seulement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["roomUrl", "availableUntil"],
+  "properties": {
+    "roomUrl": {"type": "string", "format": "uri", "pattern": "^https://meet\\.jit\\.si/[0-9a-f-]{36}$"},
+    "availableUntil": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Instant UTC, ISO 8601 (ex. 2027-01-15T09:30:00Z)"
+    }
+  }
+}

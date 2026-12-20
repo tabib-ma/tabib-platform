@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/appointment/book-appointment-request.schema.json",
+  "title": "BookAppointmentRequest",
+  "description": "POST /api/appointments (PATIENT). En-tête Idempotency-Key obligatoire. endAt est calculé avec la durée de créneau du médecin.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["doctorId", "startAt"],
+  "properties": {
+    "doctorId": {"type": "string", "format": "uuid"},
+    "startAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Instant UTC, ISO 8601 (ex. 2027-01-15T09:30:00Z)"
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Donnée de santé : chiffrée au repos (OpenBao Transit), jamais dans un log ni un événement"
+    }
+  }
+}
