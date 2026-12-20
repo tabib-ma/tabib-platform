@@ -19,14 +19,18 @@ com.teleconsult.auth
 ├── login/
 │   ├── web/         LoginController, LoginRequest, LoginResponse (TokenResponse | MfaChallenge)
 │   ├── service/     LoginService, RefreshTokenService, LoginAttemptService
-│   └── repository/  RefreshTokenRepository, LoginAttemptRepository
+│   ├── repository/  RefreshTokenRepository, LoginAttemptRepository
+│   └── model/       RefreshToken, LoginAttempt
 ├── mfa/
 │   ├── web/         MfaController (setup, confirm, verify), MfaSetupResponse, MfaConfirmRequest/Response, MfaVerifyRequest
 │   ├── service/     MfaEnrollmentService, SecondFactorVerifier, TotpVerifier, RecoveryCodeVerifier, MfaTokenService
-│   └── repository/  MfaSecretRepository, RecoveryCodeRepository
+│   ├── repository/  MfaSecretRepository, RecoveryCodeRepository
+│   └── model/       MfaSecret, RecoveryCode
 ├── keys/
 │   ├── web/         JwksController (/.well-known/jwks.json), Jwks
-│   └── service/     SigningKeyService, KeyRotationJob, JwtIssuer
+│   ├── service/     SigningKeyService, KeyRotationJob, JwtIssuer
+│   ├── repository/  SigningKeyRepository
+│   └── model/       SigningKey, KeyState
 ├── events/          UserEventMapper (EventMapper du starter)
 ├── shared/          AuthErrorCode, AuthException, SecretCipher, OpenBaoTransitCipher
 └── config/          SecurityConfig, OpenBaoConfig, OutboxConfig
