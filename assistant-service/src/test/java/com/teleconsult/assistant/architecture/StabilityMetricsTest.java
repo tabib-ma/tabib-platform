@@ -123,10 +123,8 @@ class StabilityMetricsTest {
   private static List<JavaClass> classesOf(String component) {
     return classes.stream()
         .filter(c -> !"package-info".equals(c.getSimpleName()))
-        .filter(
-            c ->
-                c.getPackageName().equals(component)
-                    || c.getPackageName().startsWith(component + "."))
+        .filter(c ->
+            c.getPackageName().equals(component) || c.getPackageName().startsWith(component + "."))
         .toList();
   }
 

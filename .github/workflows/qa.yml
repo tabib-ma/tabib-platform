@@ -90,7 +90,7 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
       - name: Formatage et nommage
-        run: ./mvnw -B -ntp -e spotless:check checkstyle:check
+        run: ./mvnw -B -ntp spotless:check checkstyle:check
       - name: Tests unitaires, ArchUnit, intégration (Testcontainers) et couverture
         run: ./mvnw -B -ntp verify
       - name: Rapports de tests et de couverture

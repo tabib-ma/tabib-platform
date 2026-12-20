@@ -12,12 +12,8 @@ public class ConfigServerSecurity {
 
   @Bean
   SecurityFilterChain configServerFilterChain(HttpSecurity http) throws Exception {
-    return http.authorizeHttpRequests(
-            auth ->
-                auth.requestMatchers("/actuator/health/**")
-                    .permitAll()
-                    .anyRequest()
-                    .authenticated())
+    return http.authorizeHttpRequests(auth ->
+            auth.requestMatchers("/actuator/health/**").permitAll().anyRequest().authenticated())
         .httpBasic(Customizer.withDefaults())
         .build();
   }
