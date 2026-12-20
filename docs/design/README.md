@@ -12,7 +12,7 @@ les noms des DTO reprennent les titres des schémas JSON, les codes d'erreur ceu
 | [appointment-service](appointment-service.md) | Hexagonal | State, Chain of Responsibility, Command, Strategy, Decorator, Adapter |
 | [notification-service](notification-service.md) | Hexagonal léger | Template Method, Strategy, Factory Method, Adapter |
 | [assistant-service](assistant-service.md) | Hexagonal léger | Decorator, Chain of Responsibility, Adapter, Strategy |
-| [frontend](frontend.md) | React par fonctionnalité | Proxy (client HTTP), Observer (React Query), Container/Presenter |
+| [frontend](frontend.md) | React par fonctionnalité | Facade + Proxy (`apiFetch`), Observer (TanStack Query), Provider, Guard, Adapter |
 
 ## Règles communes à toutes les fiches
 

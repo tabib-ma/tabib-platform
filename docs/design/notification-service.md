@@ -14,9 +14,9 @@ com.teleconsult.notification
 │   ├── exception  NotificationErrorCode, NotificationException
 │   └── port       NotificationSender, TemplateRenderer, RecipientDirectory, NotificationRepository
 ├── application
-│   └── command    NotifyParticipantsHandler, RecipientProjectionHandler, NotificationPlanFactory
+│   └── command    NotifyParticipantsHandler, RecipientProjectionHandler, TemplateFactory
 └── infrastructure
-    ├── messaging   AppointmentEventsConsumer, UserEventsConsumer
+    ├── messaging   AppointmentEventsListener, UserEventsListener
     ├── mail        SmtpNotificationSender, ThymeleafTemplateRenderer
     └── persistence JpaNotificationAdapter, JpaRecipientDirectory
 ```
@@ -52,7 +52,7 @@ classDiagram
   class EmailContext {
     <<record>>
   }
-  class NotificationPlanFactory {
+  class TemplateFactory {
     +planFor(String eventType) NotificationPlan
   }
   class NotificationPlan {
@@ -90,15 +90,15 @@ classDiagram
   class ThymeleafTemplateRenderer {
     <<adapter>>
   }
-  class AppointmentEventsConsumer
-  class UserEventsConsumer
+  class AppointmentEventsListener
+  class UserEventsListener
   class IdempotentEventHandler~T~ {
     <<abstract>>
   }
 
   Notification --> NotificationStatus
-  NotifyParticipantsHandler --> NotificationPlanFactory
-  NotificationPlanFactory --> NotificationPlan
+  NotifyParticipantsHandler --> TemplateFactory
+  TemplateFactory --> NotificationPlan
   NotifyParticipantsHandler --> RecipientDirectory
   NotifyParticipantsHandler --> TemplateRenderer
   NotifyParticipantsHandler --> NotificationSender
@@ -106,10 +106,10 @@ classDiagram
   RecipientProjectionHandler --> RecipientDirectory
   SmtpNotificationSender ..|> NotificationSender
   ThymeleafTemplateRenderer ..|> TemplateRenderer
-  AppointmentEventsConsumer --|> IdempotentEventHandler
-  UserEventsConsumer --|> IdempotentEventHandler
-  AppointmentEventsConsumer --> NotifyParticipantsHandler
-  UserEventsConsumer --> RecipientProjectionHandler
+  AppointmentEventsListener --|> IdempotentEventHandler
+  UserEventsListener --|> IdempotentEventHandler
+  AppointmentEventsListener --> NotifyParticipantsHandler
+  UserEventsListener --> RecipientProjectionHandler
   TemplateRenderer ..> EmailContext
 ```
 
@@ -117,8 +117,8 @@ classDiagram
 
 | Pattern | Classe | Pourquoi |
 | --- | --- | --- |
-| Template Method | `AppointmentEventsConsumer`, `UserEventsConsumer` | Idempotence par `eventId` (starter) |
-| Factory Method | `NotificationPlanFactory.planFor()` | Lit `event-mapping.json` : type d'événement → modèle et destinataires |
+| Template Method | `AppointmentEventsListener`, `UserEventsListener` | Idempotence par `eventId` (starter) |
+| Factory Method | `TemplateFactory.planFor()` | Lit `event-mapping.json` : type d'événement → modèle et destinataires |
 | Strategy | `NotificationSender` (SMTP aujourd'hui, SMS plus tard) | Changer de canal = un nouvel adaptateur |
 | Adapter | `SmtpNotificationSender` (Mailpit en dev, Brevo en prod), `ThymeleafTemplateRenderer` | Le domaine ignore SMTP et Thymeleaf |
 | Projection | `RecipientDirectory` alimenté par `user-events` | Aucun appel à auth-service pour connaître un email |
@@ -126,5 +126,5 @@ classDiagram
 ## Règles
 
 - Une seule ligne `notifications` par (eventId, destinataire) : un événement rejoué n'envoie pas deux emails.
-- Échec SMTP : retry exponentiel 3 fois, puis `FAILED` ; l'événement part en DLQ seulement si l'erreur n'est pas liée au destinataire.
+- Échec SMTP : 3 tentatives avec backoff, puis `FAILED`. L'événement part en DLQ seulement si le traitement lui-même échoue (destinataire introuvable, message illisible), comme au §8.4 du document.
 - `EmailContext` ne contient jamais le motif (contre-exemple `motif-dans-email`).

@@ -7,30 +7,34 @@ Contrats : `contracts/openapi/appointment-service.yaml`, `contracts/http/appoint
 
 ## Packages
 
+Mêmes packages que le document d'architecture (§7.1) ; les DTO portent le nom de leur schéma JSON.
+
 ```
 com.teleconsult.appointment
-├── domain
-│   ├── model        Appointment, AppointmentStatus, TimeSlot, Consultation, CancellationPolicy,
-│   │                NoticePeriodCancellationPolicy, ConsultationWindow
+├── domain                Java pur, aucune annotation
+│   ├── model        Appointment, Consultation, TimeSlot, AppointmentStatus (State),
+│   │                CancellationPolicy (Strategy), NoticePeriodCancellationPolicy, ConsultationWindow
 │   ├── event        AppointmentEvent (scellée) + 8 records
 │   ├── exception    AppointmentErrorCode, AppointmentException
 │   └── port         AppointmentRepository, AppointmentEventPublisher, DoctorAvailabilityPort,
-│                    VideoRoomPort, ClockPort
+│                    VideoRoomPort, ClockPort   (interfaces seulement)
 ├── application
-│   ├── command      BookAppointmentCommand/Handler, ConfirmAppointmentHandler, RejectAppointmentHandler,
-│   │                CancelAppointmentHandler, StartConsultationHandler, EndConsultationHandler
+│   ├── command      BookAppointmentCommand + Handler, ConfirmAppointmentHandler, RejectAppointmentHandler,
+│   │   │            CancelAppointmentHandler, StartConsultationHandler, EndConsultationHandler, MarkNoShowHandler
 │   │   └── booking  BookingRule, BookingRuleChain, DoctorAvailableRule, PatientNoOverlapRule
-│   ├── query        AppointmentQueryHandler, AppointmentReadRepository (port de lecture), vues
+│   ├── query        GetMyAppointmentsQuery + Handler, GetAppointmentQuery + Handler, GetBookedSlotsQuery + Handler,
+│   │                GetStatsQuery + Handler, AppointmentReadRepository (port de lecture)
 │   └── scheduler    ReminderScheduler, NoShowScheduler
 └── infrastructure
-    ├── web          AppointmentController, ConsultationController, AdminStatsController, DTO records, WebMapper
-    ├── persistence  AppointmentJpaEntity, SpringDataAppointmentRepository, JpaAppointmentAdapter,
-    │                JpaAppointmentReadAdapter, AuditingAppointmentRepository, ReasonCipher
-    ├── messaging    OutboxAppointmentEventPublisher, AppointmentEventMapper, DoctorEventsConsumer,
-    │                StatsProjectionConsumer
-    ├── doctor       DoctorScheduleProjection, DoctorSchedulesConsumer, ProjectionDoctorAvailabilityAdapter
+    ├── web          AppointmentController, ConsultationController, AdminStatsController,
+    │                BookAppointmentRequest, AppointmentDetail, AppointmentView, AppointmentPage, …, WebMapper
+    ├── persistence  AppointmentJpaEntity, ConsultationJpaEntity, SpringData repos, JpaAppointmentRepositoryAdapter,
+    │                JpaAppointmentReadAdapter, AuditingAppointmentRepository, PersistenceMapper, ReasonCipher
+    ├── messaging    OutboxAppointmentEventPublisher, AppointmentEventMapper, DoctorEventsListener,
+    │                AppointmentStatsProjection
+    ├── doctor       DoctorScheduleProjection (consomme doctor-schedules), ProjectionDoctorAvailabilityAdapter
     ├── video        JitsiVideoRoomAdapter
-    └── config       BeanConfig (composition des handlers et décorateurs), SystemClockAdapter
+    └── config       composition des handlers et des décorateurs, SystemClockAdapter
 ```
 
 ## Diagramme : domaine et application
@@ -117,10 +121,11 @@ classDiagram
   class CancelAppointmentHandler {
     +handle(CancelAppointmentCommand command)
   }
-  class AppointmentQueryHandler {
-    +mine(UUID userId, AppointmentStatus status, int page, int size) AppointmentPage
-    +detail(UUID id, CurrentUser user) AppointmentDetail
-    +bookedSlots(UUID doctorId, Instant from, Instant to) BookedSlots
+  class GetMyAppointmentsHandler {
+    +handle(GetMyAppointmentsQuery query) AppointmentPage
+  }
+  class GetAppointmentHandler {
+    +handle(GetAppointmentQuery query) AppointmentDetail
   }
   class AppointmentReadRepository {
     <<port>>
@@ -140,7 +145,8 @@ classDiagram
   DoctorAvailableRule --> DoctorAvailabilityPort
   CancelAppointmentHandler --> AppointmentRepository
   CancelAppointmentHandler --> CancellationPolicy
-  AppointmentQueryHandler --> AppointmentReadRepository
+  GetMyAppointmentsHandler --> AppointmentReadRepository
+  GetAppointmentHandler --> AppointmentReadRepository
 ```
 
 ## Diagramme : adaptateurs
@@ -150,7 +156,7 @@ classDiagram
   class AppointmentRepository {
     <<port>>
   }
-  class JpaAppointmentAdapter {
+  class JpaAppointmentRepositoryAdapter {
     <<adapter>>
   }
   class AuditingAppointmentRepository {
@@ -174,9 +180,9 @@ classDiagram
     <<adapter>>
   }
   class DoctorScheduleProjection {
-    +apply(DoctorScheduleSnapshot snapshot) boolean
+    +onSnapshot(EventEnvelope~DoctorScheduleSnapshot~ envelope)
+    +find(UUID doctorId) Optional~DoctorAvailability~
   }
-  class DoctorSchedulesConsumer
   class VideoRoomPort {
     <<port>>
   }
@@ -188,15 +194,14 @@ classDiagram
     <<mapstruct>>
   }
 
-  JpaAppointmentAdapter ..|> AppointmentRepository
+  JpaAppointmentRepositoryAdapter ..|> AppointmentRepository
   AuditingAppointmentRepository ..|> AppointmentRepository
-  AuditingAppointmentRepository --> JpaAppointmentAdapter : délègue
-  JpaAppointmentAdapter --> ReasonCipher
+  AuditingAppointmentRepository --> JpaAppointmentRepositoryAdapter : délègue
+  JpaAppointmentRepositoryAdapter --> ReasonCipher
   OutboxAppointmentEventPublisher ..|> AppointmentEventPublisher
   OutboxAppointmentEventPublisher --> AppointmentEventMapper
   ProjectionDoctorAvailabilityAdapter ..|> DoctorAvailabilityPort
-  ProjectionDoctorAvailabilityAdapter --> DoctorScheduleProjection
-  DoctorSchedulesConsumer --> DoctorScheduleProjection : version plus récente seulement
+  ProjectionDoctorAvailabilityAdapter --> DoctorScheduleProjection : lit doctor_schedules_view
   JitsiVideoRoomAdapter ..|> VideoRoomPort
   AppointmentController --> WebMapper
 ```
@@ -207,22 +212,24 @@ classDiagram
 | --- | --- | --- |
 | State | `AppointmentStatus.transitionTo()` | Une seule table de transitions ; toute transition interdite lève `APPT_ILLEGAL_TRANSITION` |
 | Chain of Responsibility | `BookingRuleChain` → `DoctorAvailableRule` → `PatientNoOverlapRule` | Chaque règle qui demande un port est une classe testable seule ; ajouter une règle ne touche pas au handler |
-| Command | `BookAppointmentCommand` + `BookAppointmentHandler` (une commande = un handler) | Le contrôleur traduit le DTO en commande ; pas de Mediator (ADR-14) |
+| Command | `BookAppointmentCommand` + `BookAppointmentHandler`, `GetMyAppointmentsQuery` + son handler… (un message = un handler) | Le contrôleur traduit le DTO en commande ou requête ; pas de Mediator (ADR-14) |
 | Strategy | `CancellationPolicy` | Délai d'annulation réglable sans toucher à l'agrégat |
 | Decorator | `AuditingAppointmentRepository` | L'audit des lectures du motif s'ajoute sans modifier l'adaptateur JPA (ADR-22) |
-| Adapter | `JpaAppointmentAdapter`, `OutboxAppointmentEventPublisher`, `ProjectionDoctorAvailabilityAdapter`, `JitsiVideoRoomAdapter` | Le domaine ne voit que des ports |
+| Adapter | `JpaAppointmentRepositoryAdapter`, `OutboxAppointmentEventPublisher`, `ProjectionDoctorAvailabilityAdapter`, `JitsiVideoRoomAdapter` | Le domaine ne voit que des ports |
 | Factory Method | `Appointment.book()` / `restore()` | Création avec invariants et événement, ou reconstruction sans événement |
-| Observer | Événements via outbox ; `StatsProjectionConsumer` met à jour `appointment_stats_daily` | Les autres services réagissent sans être appelés |
+| Observer | Événements via outbox ; `AppointmentStatsProjection` met à jour `appointment_stats_daily` | Les autres services réagissent sans être appelés |
 
 ## Flux de réservation
 
 1. `AppointmentController` reçoit `BookAppointmentRequest` + `Idempotency-Key`, construit `BookAppointmentCommand` avec `patientId` = `CurrentUser.id` (jamais le corps).
 2. `BookAppointmentHandler` : `BookingRuleChain.check()` (projection locale : vérifié, plage, absence, alignement ; pas de chevauchement patient).
 3. `Appointment.book()` → `AppointmentRepository.save()` → `AppointmentEventPublisher.publish(pullEvents())`, dans **une** transaction.
-4. L'index unique partiel `uq_doctor_slot_active` tranche la course entre deux patients → `APPT_SLOT_TAKEN`.
+4. L'index unique partiel `uq_doctor_slot_active` tranche la course entre deux patients : l'adaptateur JPA traduit la violation en `AppointmentException(SLOT_TAKEN)` → 409 `APPT_SLOT_TAKEN`.
+5. `DoctorScheduleProjection` ignore tout instantané dont la `version` n'est pas plus récente que celle déjà connue (ADR-28).
 
 ## Règles
 
 - `domain.port` ne contient que des interfaces (A = 1, test de stabilité).
 - `application` ne dépend jamais d'`infrastructure` ; `AppointmentReadRepository` est un port de lecture qui renvoie des vues (records), jamais l'agrégat.
-- Le motif est chiffré par `ReasonCipher` (OpenBao Transit), lu seulement par `detail()` et audité.
+- Le motif est chiffré par `ReasonCipher` (OpenBao Transit), rendu seulement par `GetAppointmentHandler` et audité par `AuditingAppointmentRepository`.
+- Une seule classe d'exception, `AppointmentException`, avec un `AppointmentErrorCode` par cas : les codes sont ceux de `contracts/errors/appointment-errors.json` (test `ContractConformityTest`).

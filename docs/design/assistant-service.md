@@ -16,10 +16,10 @@ com.teleconsult.assistant
 ├── application
 │   └── command    OrientPatientHandler
 └── infrastructure
-    ├── web        AssistantController, DTO records
-    ├── ai         SpringAiAssistantAdapter, AnonymizingAiAssistant, CachingAiAssistant, MeteredAiAssistant,
-    │              Anonymizer, PromptTemplates
-    ├── doctor     DoctorServiceClient (@HttpExchange), HttpDoctorSearchAdapter
+    ├── web        AssistantController, OrientationRequest, OrientationResponse
+    ├── ai         SpringAiAssistantAdapter (ChatClient), AnonymizingAiAssistant, CachingAiAssistant,
+    │              MeteredAiAssistant, DoctorSearchTool (tool calling), Anonymizer, PromptTemplates
+    ├── doctor     DoctorHttpClient (@HttpExchange), HttpDoctorSearchAdapter
     └── persistence JpaOrientationLog
 ```
 
@@ -84,6 +84,10 @@ classDiagram
   class HttpDoctorSearchAdapter {
     <<adapter>>
   }
+  class DoctorSearchTool {
+    <<tool>>
+    +doctorsFor(String specialtyCode) List~DoctorCard~
+  }
 
   EmergencyAlert ..|> OrientationOutcome
   SpecialtySuggestion ..|> OrientationOutcome
@@ -101,6 +105,8 @@ classDiagram
   CachingAiAssistant --> SpringAiAssistantAdapter
   AnonymizingAiAssistant --> Anonymizer
   HttpDoctorSearchAdapter ..|> DoctorSearchPort
+  SpringAiAssistantAdapter --> DoctorSearchTool
+  DoctorSearchTool --> DoctorSearchPort
 ```
 
 ## Patterns
@@ -111,6 +117,7 @@ classDiagram
 | Adapter | `SpringAiAssistantAdapter` (V1 API, V2 Ollama), `HttpDoctorSearchAdapter` | Passer de l'API à Ollama = changer la configuration, pas le domaine |
 | Chain of Responsibility (garde-fous) | `MedicalSafetyPolicy.screen()` avant, `sanitize()` après | L'urgence court-circuite le LLM ; la réponse est filtrée (spécialité connue, aucune formule de diagnostic) |
 | Sealed type | `OrientationOutcome` = `EmergencyAlert` ou `SpecialtySuggestion` | Miroir du `oneOf` du contrat |
+| Tool calling | `DoctorSearchTool` | Le modèle peut vérifier qu'une spécialité a des médecins VERIFIED (doc §9.2) ; la liste finale est remplie par `OrientPatientHandler` via `DoctorSearchPort`, pour ne jamais dépendre du modèle |
 | Strategy | `PromptTemplates` par fournisseur | Le prompt peut différer entre l'API et le modèle local |
 
 ## Règles
