@@ -1,5 +1,7 @@
 package com.teleconsult.appointment.domain.model;
 
+import static com.teleconsult.appointment.domain.model.AppointmentFixtures.SLOT;
+import static com.teleconsult.appointment.domain.model.AppointmentFixtures.START;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -9,9 +11,6 @@ import org.junit.jupiter.api.Test;
 
 /** Créneau, politique d'annulation et fenêtre de téléconsultation. */
 class TimeAndPolicyTest {
-
-  private static final Instant START = Instant.parse("2027-01-15T09:30:00Z");
-  private static final TimeSlot SLOT = TimeSlot.of(START, Duration.ofMinutes(30));
 
   @Test
   void unCreneauDoitFinirApresSonDebut() {
