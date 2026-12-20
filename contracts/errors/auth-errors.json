@@ -1,0 +1,24 @@
+{
+  "service": "auth-service",
+  "codes": [
+    {
+      "code": "AUTH_INVALID_CREDENTIALS",
+      "status": 401,
+      "when": "Email ou mot de passe faux, compte inconnu ou désactivé (même message)"
+    },
+    {"code": "AUTH_ACCOUNT_LOCKED", "status": 429, "when": "5 échecs en 15 min : connexion bloquée 15 min"},
+    {"code": "AUTH_EMAIL_TAKEN", "status": 409, "when": "Email déjà inscrit"},
+    {"code": "AUTH_WEAK_PASSWORD", "status": 422, "when": "Mot de passe hors politique"},
+    {"code": "AUTH_MFA_INVALID_CODE", "status": 401, "when": "Code TOTP ou de secours faux ou déjà utilisé"},
+    {"code": "AUTH_MFA_TOKEN_EXPIRED", "status": 401, "when": "mfaToken expiré (5 min)"},
+    {"code": "AUTH_MFA_ALREADY_ENABLED", "status": 409, "when": "MFA déjà active"},
+    {"code": "AUTH_REFRESH_INVALID", "status": 401, "when": "Refresh token absent, expiré ou révoqué"},
+    {
+      "code": "AUTH_REFRESH_REUSED",
+      "status": 401,
+      "when": "Réutilisation d'un ancien refresh token : toute la famille est révoquée"
+    },
+    {"code": "AUTH_USER_NOT_FOUND", "status": 404, "when": "Utilisateur inconnu (admin)"},
+    {"code": "AUTH_CANNOT_DISABLE_SELF", "status": 409, "when": "Un admin ne se désactive pas lui-même"}
+  ]
+}

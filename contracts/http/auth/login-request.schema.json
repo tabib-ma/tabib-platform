@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/auth/login-request.schema.json",
+  "title": "LoginRequest",
+  "description": "POST /api/auth/login. Toute erreur renvoie le même message : « Identifiants incorrects ».",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["email", "password"],
+  "properties": {
+    "email": {"type": "string", "format": "email", "maxLength": 254},
+    "password": {"type": "string", "minLength": 1, "maxLength": 128, "writeOnly": true}
+  }
+}

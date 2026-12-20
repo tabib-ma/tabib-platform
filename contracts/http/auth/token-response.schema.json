@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/auth/token-response.schema.json",
+  "title": "TokenResponse",
+  "description": "Le refresh token part en cookie HttpOnly; Secure; SameSite=Strict; Path=/api/auth/refresh, jamais dans le corps.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["accessToken", "tokenType", "expiresIn"],
+  "properties": {
+    "accessToken": {"type": "string", "minLength": 20},
+    "tokenType": {"const": "Bearer"},
+    "expiresIn": {"const": 900}
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/auth/user-page.schema.json",
+  "title": "UserPage",
+  "description": "GET /api/admin/users?role=&status=&page=&size= (ADMIN).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["content", "page", "size", "totalElements"],
+  "properties": {
+    "content": {"type": "array", "items": {"$ref": "user-profile.schema.json"}},
+    "page": {"type": "integer", "minimum": 0},
+    "size": {"type": "integer", "minimum": 1, "maximum": 100},
+    "totalElements": {"type": "integer", "minimum": 0}
+  }
+}

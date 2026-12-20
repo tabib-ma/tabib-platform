@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/auth/mfa-setup-response.schema.json",
+  "title": "MfaSetupResponse",
+  "description": "POST /api/auth/mfa/setup : QR code et clé pour la saisie manuelle.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["qrCodePngBase64", "manualEntryKey"],
+  "properties": {
+    "qrCodePngBase64": {"type": "string", "contentEncoding": "base64", "minLength": 100},
+    "manualEntryKey": {"type": "string", "pattern": "^[A-Z2-7]{32}$"}
+  }
+}
