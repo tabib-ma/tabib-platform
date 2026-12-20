@@ -27,14 +27,14 @@ class ArchitectureRulesTest {
           .resideInAnyPackage("..repository..", "..model..")
           .should()
           .dependOnClassesThat()
-          .resideInAnyPackage("..web..", "..service..")
-          .because("web -> service -> repository -> model, jamais l'inverse");
+          .resideInAnyPackage("..web..", "..service..", "..command..", "..query..")
+          .because("web -> service, command ou query -> repository -> model, jamais l'inverse");
 
   @ArchTest
   static final ArchRule SERVICE_SANS_WEB =
       noClasses()
           .that()
-          .resideInAPackage("..service..")
+          .resideInAnyPackage("..service..", "..command..", "..query..")
           .should()
           .dependOnClassesThat()
           .resideInAPackage("..web..");

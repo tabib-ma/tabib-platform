@@ -78,10 +78,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-      - name: Gitleaks (tout l'historique)
+      # Tout l'historique de la branche testée (HEAD), pas celui des autres branches :
+      # chaque branche est jugée avec sa propre configuration .gitleaks.toml.
+      - name: Gitleaks (tout l'historique de la branche)
         run: |
           docker run --rm -v "$PWD:/repo" -w /repo zricethezav/gitleaks:latest \
-            git --config /repo/.gitleaks.toml --redact --verbose --exit-code 1 /repo
+            git --config /repo/.gitleaks.toml --log-opts="HEAD" --redact --verbose --exit-code 1 /repo
 
   backend:
     name: backend

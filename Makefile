@@ -39,8 +39,8 @@ test: ## Tests unitaires + ArchUnit + tests du front
 it: ## Tests d'intégration (Testcontainers) + couverture JaCoCo
 	$(MVN) verify
 
-secrets: ## Cherche des secrets dans tout l'historique (gitleaks)
-	gitleaks git --redact --verbose --exit-code 1 .
+secrets: ## Cherche des secrets dans tout l'historique de la branche (gitleaks)
+	gitleaks git --log-opts="HEAD" --redact --verbose --exit-code 1 .
 
 security: ## Dépendances vulnérables et mauvaise config (Trivy), analyse de code (Semgrep)
 	docker run --rm -v "$$PWD:/src" aquasec/trivy:latest fs /src --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
