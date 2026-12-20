@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/auth/mfa-confirm-request.schema.json",
+  "title": "MfaConfirmRequest",
+  "description": "POST /api/auth/mfa/confirm : premier code pour activer la MFA.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["code"],
+  "properties": {"code": {"type": "string", "pattern": "^[0-9]{6}$"}}
+}

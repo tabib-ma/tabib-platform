@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/auth/user-status-request.schema.json",
+  "title": "UserStatusRequest",
+  "description": "PATCH /api/admin/users/{id}/status (ADMIN) ; publie USER_STATUS_CHANGED.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status"],
+  "properties": {"status": {"enum": ["ACTIVE", "DISABLED"]}}
+}
