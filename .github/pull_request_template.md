@@ -1,26 +1,38 @@
-<!-- Titre de la PR : format Conventional Commits, ex. feat(appointment): ajouter la contrainte unique sur le créneau -->
+<!-- Titre : Conventional Commits, ex. feat(appointment): ajouter la contrainte unique sur le créneau -->
+<!-- Les deux lignes suivantes sont lues par la CI (docs/workflow/niveaux-de-rigueur.md). -->
+Niveau : N?
+Verrou : <sha du commit test(...) — obligatoire en N2 et N3, supprimer la ligne en N1>
+
+Refs #<numéro de l'issue de la fiche>
 
 ## Contexte
-<!-- Pourquoi ce changement ? Lien vers l'issue : Refs #123 -->
+<!-- Identifiant de la tâche (ex. AP-03) et ce qu'elle apporte. -->
 
-## Changements
-<!-- Liste courte de ce qui change. -->
+## Contrats concernés
+<!-- Chemins exacts : contracts/http/…, contracts/events/…, contracts/errors/… -->
 
 ## ADR concernées
-<!-- Ex. ADR-08 (outbox), ADR-13 (résilience). Une PR qui s'écarte d'une ADR doit d'abord modifier l'ADR. -->
+<!-- Ex. ADR-08 (outbox). Une PR qui s'écarte d'une ADR doit d'abord modifier l'ADR. -->
+
+## Rapport de l'Agent Dev
+<!-- Coller le rapport au format de docs/workflow/agents.md, sans le raccourcir. -->
+
+## Rapport de l'Agent Revue et suites (N2, N3)
+<!-- Chaque constat bloquant : corrigé (commit) ou réfuté (raison). -->
 
 ## Comment tester
-<!-- Étapes pour vérifier, commandes, données. -->
+<!-- Commandes et données. -->
 
 ## Captures (si interface)
 
 ## Checklist
-- [ ] Le titre et les commits respectent Conventional Commits avec scope
-- [ ] La branche respecte `<type>/<scope>-<description>`
-- [ ] Les règles de nommage (CONTRIBUTING.md §4) sont respectées
-- [ ] Tests ajoutés ou mis à jour ; tous les contrôles `qa` sont verts
+- [ ] Fiche complète, niveau et verrou indiqués ci-dessus
+- [ ] Chaque critère d'acceptation est prouvé par un test nommé dans le rapport
+- [ ] Chaque classe d'échange cite son contrat ; tests de conformité présents
+- [ ] Aucun test existant ni contrat modifié après le verrou (`make locked-tests LOCK=<sha>`)
+- [ ] `make qa-fast` vert en local ; `make it` vert sur le module (N2, N3)
+- [ ] Titre, commits et branche conformes à `CONTRIBUTING.md`
 - [ ] Aucun secret, aucune donnée de santé réelle, aucun `.env`
-- [ ] Aucune donnée de santé dans les logs, les événements ou le cache
-- [ ] Contrats (`contracts/`) mis à jour si l'API ou un événement change — relu par les deux membres
+- [ ] Aucune donnée de santé dans les logs, les événements, le cache ou les emails
 - [ ] Migrations Flyway ajoutées si le schéma change
-- [ ] Documentation ou ADR mise à jour si nécessaire
+- [ ] Fiche de conception ou ADR mise à jour si nécessaire
