@@ -50,6 +50,9 @@ security: ## Dépendances vulnérables et mauvaise config (Trivy), analyse de co
 contracts: ## Vérifie les contrats JSON (schémas, exemples, contre-exemples)
 	npm run contracts
 
+locked-tests: ## Vérifie qu'aucun test verrouillé ni contrat n'a changé (make locked-tests LOCK=<sha>)
+	@bash scripts/check-locked-tests.sh "$(LOCK)"
+
 branch: ## Vérifie le nom de la branche courante
 	@bash scripts/check-branch-name.sh "$$(git rev-parse --abbrev-ref HEAD)"
 

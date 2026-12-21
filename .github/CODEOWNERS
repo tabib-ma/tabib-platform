@@ -16,6 +16,8 @@
 /pom.xml                 @omarbahtoure
 /.mvn/                   @omarbahtoure
 /AGENTS.md               @omarbahtoure
+/CLAUDE.md               @omarbahtoure
+/docs/workflow/          @omarbahtoure
 /CONTRIBUTING.md         @omarbahtoure
 /docs/adr/               @omarbahtoure
 /platform-starter/       @omarbahtoure
