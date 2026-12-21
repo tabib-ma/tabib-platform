@@ -1,0 +1,14 @@
+{
+  "template": "appointment-confirmed",
+  "locale": "fr",
+  "recipient": {"displayName": "Youssef Benali", "email": "y.benali@example.ma"},
+  "appointment": {
+    "appointmentId": "33333333-3333-4333-8333-333333333333",
+    "startAt": "2027-01-15T09:30:00Z",
+    "timezone": "Africa/Casablanca",
+    "doctorName": "Dr Amina Idrissi",
+    "status": "CONFIRMED",
+    "reason": "Douleurs thoraciques"
+  },
+  "appUrl": "https://tabib.ma/rendez-vous/33333333-3333-4333-8333-333333333333"
+}

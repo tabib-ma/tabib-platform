@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/assistant/orientation-response.schema.json",
+  "title": "OrientationResponse",
+  "description": "Soit une alerte d'urgence (sans appel au LLM, MedicalSafetyPolicy), soit une spécialité proposée et des médecins VERIFIED. Jamais de diagnostic.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["emergency", "message", "emergencyNumber", "disclaimer"],
+      "properties": {
+        "emergency": {"const": true},
+        "message": {"type": "string", "maxLength": 300},
+        "emergencyNumber": {"const": "141", "description": "SAMU (Maroc)"},
+        "disclaimer": {"const": "Cette orientation n'est pas un avis médical."}
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["emergency", "specialty", "confidence", "explanation", "doctors", "disclaimer"],
+      "properties": {
+        "emergency": {"const": false},
+        "specialty": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "name"],
+          "properties": {
+            "code": {"type": "string", "pattern": "^[A-Z]+(_[A-Z]+)*$"},
+            "name": {"type": "string"}
+          }
+        },
+        "confidence": {"enum": ["LOW", "MEDIUM", "HIGH"]},
+        "explanation": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Pourquoi cette spécialité ; pas de diagnostic"
+        },
+        "doctors": {"type": "array", "maxItems": 5, "items": {"$ref": "../doctor/doctor-card.schema.json"}},
+        "disclaimer": {"const": "Cette orientation n'est pas un avis médical."}
+      }
+    }
+  ]
+}

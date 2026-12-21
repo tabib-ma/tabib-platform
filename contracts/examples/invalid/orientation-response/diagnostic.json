@@ -1,0 +1,9 @@
+{
+  "emergency": false,
+  "specialty": {"code": "CARDIOLOGY", "name": "Cardiologie"},
+  "confidence": "HIGH",
+  "explanation": "x",
+  "doctors": [],
+  "disclaimer": "Cette orientation n'est pas un avis médical.",
+  "diagnosis": "Arythmie"
+}
