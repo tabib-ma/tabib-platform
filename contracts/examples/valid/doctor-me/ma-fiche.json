@@ -1,0 +1,11 @@
+{
+  "id": "22222222-2222-4222-8222-222222222222",
+  "displayName": "Dr Amina Idrissi",
+  "specialties": [{"code": "CARDIOLOGY", "name": "Cardiologie"}],
+  "consultationMode": "VIDEO",
+  "slotDurationMinutes": 30,
+  "bio": null,
+  "licenseNumber": "CNOM-12345",
+  "verificationStatus": "VERIFIED",
+  "version": 3
+}

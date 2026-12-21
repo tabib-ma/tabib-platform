@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/doctor/doctor-me.schema.json",
+  "title": "DoctorMe",
+  "description": "Réponse de PUT /api/doctors/me : la fiche complète, vue par le médecin lui-même.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "displayName",
+    "specialties",
+    "consultationMode",
+    "slotDurationMinutes",
+    "bio",
+    "licenseNumber",
+    "verificationStatus",
+    "version"
+  ],
+  "properties": {
+    "id": {"type": "string", "format": "uuid"},
+    "displayName": {"type": "string"},
+    "specialties": {"type": "array", "items": {"$ref": "specialty.schema.json"}},
+    "consultationMode": {"enum": ["VIDEO", "IN_PERSON", "BOTH"]},
+    "slotDurationMinutes": {"type": "integer", "minimum": 10, "maximum": 120, "multipleOf": 5},
+    "bio": {"type": ["string", "null"], "maxLength": 1000},
+    "licenseNumber": {"type": "string", "pattern": "^[A-Z0-9-]{4,30}$"},
+    "verificationStatus": {"enum": ["PENDING_REVIEW", "VERIFIED", "REJECTED", "DEACTIVATED"]},
+    "version": {"type": "integer", "minimum": 0}
+  }
+}

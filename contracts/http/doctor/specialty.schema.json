@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/doctor/specialty.schema.json",
+  "title": "Specialty",
+  "description": "Élément de GET /api/specialties (public, ETag, cache 1 h).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["code", "name"],
+  "properties": {
+    "code": {
+      "type": "string",
+      "pattern": "^[A-Z]+(_[A-Z]+)*$",
+      "description": "Code stable de spécialité (ex. CARDIOLOGY)"
+    },
+    "name": {"type": "string", "minLength": 2, "maxLength": 80}
+  }
+}
