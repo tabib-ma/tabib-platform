@@ -48,10 +48,10 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             FROM="${{ github.event.pull_request.base.sha }}"; TO="${{ github.event.pull_request.head.sha }}"
-          elif [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
-            FROM="$(git merge-base origin/main HEAD)"; TO="${{ github.sha }}"
           else
-            FROM="${{ github.event.before }}"; TO="${{ github.sha }}"
+            # Sur un push, seuls les commits propres à la branche : ceux déjà sur main
+            # (titres de squash suffixés par « (#NN) ») ont été vérifiés par leur PR.
+            FROM="$(git merge-base origin/main HEAD)"; TO="${{ github.sha }}"
           fi
           npx commitlint --from "$FROM" --to "$TO" --verbose
 
