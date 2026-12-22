@@ -1,6 +1,6 @@
 # Intégration, contrats et infrastructure
 
-Comment les morceaux écrits en parallèle se rejoignent sans casser `main`.
+Comment les morceaux écrits en parallèle se rejoignent sans casser `dev`, et comment `main` reste stable.
 
 ## 1. Les contrats
 
@@ -21,21 +21,24 @@ Règles qui ne bougent pas :
 
 ## 2. Ordre de fusion
 
-1. **Une PR à la fois, base `main`.** Jamais de PR dont la base est une autre branche.
+1. **Une PR à la fois, base `dev`.** Jamais de PR dont la base est une branche de tâche. Seule la PR de livraison vise `main`.
 2. **Les dépendances d'abord**, dans l'ordre de `backlog.md`. Une PR dont une dépendance n'est pas
    fusionnée attend, même verte.
 3. **Contrats avant code.** Une PR `feat(contracts)` passe avant toute PR qui l'utilise.
-4. **Branche à jour.** Si `main` a avancé, le pilote fusionne `origin/main` dans sa branche
+4. **Branche à jour.** Si `dev` a avancé, le pilote fusionne `origin/dev` dans sa branche
    (pas de rebase d'une branche publiée, pas de force-push), relance `make qa-fast`, pousse.
-5. **Squash and merge** par Oumar ; la branche est supprimée automatiquement.
+5. **Squash and merge** dans `dev` par Oumar ; la branche est supprimée automatiquement.
+6. **Livraison** : quand `dev` est verte et que le parcours prévu marche, Oumar ouvre la PR
+   `dev → main` et la fusionne avec un **commit de fusion**, puis pose un tag (`guide-responsable.md`).
+   `main` n'est jamais réécrite ni corrigée directement : une démo se fait sur `main` ou sur un tag.
 
 ## 3. Après chaque fusion
 
 | Qui | Quoi |
 | --- | --- |
 | Oumar | Si un service a changé : `make up`, vérifier que tous les conteneurs sont sains (`make ps`). Mettre à jour le statut dans `backlog.md`. Fermer l'issue. |
-| Chaque pilote dont une branche est ouverte | `git fetch && git merge origin/main` sur sa branche, puis `make qa-fast`. |
-| Si `main` est rouge | Tout s'arrête. La PR fautive est annulée (`git revert` par PR) ou corrigée en priorité par son auteur. |
+| Chaque pilote dont une branche est ouverte | `git fetch && git merge origin/dev` sur sa branche, puis `make qa-fast`. |
+| Si `dev` est rouge | Tout s'arrête. La PR fautive est annulée (`git revert` par PR) ou corrigée en priorité par son auteur. |
 
 Une fois par semaine, et avant chaque démo, Oumar lance le parcours de bout en bout (E2E-01 dès qu'il existe).
 
@@ -67,6 +70,6 @@ puis on nettoie ; gitleaks bloque déjà ces commits en local et en CI.
 ## 6. CI et règles de branche
 
 - `.github/`, `scripts/`, `lefthook.yml`, `commitlint.config.cjs`, `Makefile` : Oumar seul, par PR `ci(...)`.
-- Les six contrôles exigés sur `main` ne se contournent pas. La case « bypass » ne couvre que la revue.
+- Les six contrôles exigés sur `dev` et `main` ne se contournent pas. La case « bypass » ne couvre que la revue.
 - Un contrôle qui échoue à tort se corrige dans une PR `fix(ci)` dédiée, jamais en le désactivant
   dans la PR d'une fonctionnalité.

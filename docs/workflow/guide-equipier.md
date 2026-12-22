@@ -17,7 +17,7 @@ secrets, ni le code des services d'Oumar. Si vous en avez besoin, demandez-le.
 git clone https://github.com/tabib-ma/tabib-platform.git && cd tabib-platform
 make prereqs     # Java 25, Node 22, Docker, gitleaks…
 make setup       # hooks Git (commitlint, lefthook)
-make qa-fast     # doit être vert sur main
+make qa-fast     # doit être vert sur dev
 ```
 
 ## Pour chaque tâche
@@ -26,7 +26,7 @@ make qa-fast     # doit être vert sur main
 2. **Écrire la fiche** : issue « Tâche », modèle de [fiche-tache.md](fiche-tache.md). Remplissez tout :
    contrats par chemin exact, classes de `docs/design/<service>.md`, critères Étant donné / Quand / Alors,
    hors périmètre. Mettez le niveau du backlog ; demandez à Oumar en cas de doute.
-3. **Créer la branche** : `git switch main && git pull && git switch -c feat/doctor-do03-horaires`.
+3. **Créer la branche** : `git switch dev && git pull && git switch -c feat/doctor-do03-horaires`.
 4. **N2 : faire écrire les tests** par un Agent Tests (brief de [agents.md](agents.md)). Relisez-les :
    chaque critère a un test, rien de plus. Corrigez, puis verrouillez :
    `git commit -m "test(doctor): verrouiller les tests de DO-03"` et notez le SHA dans l'issue.
@@ -36,10 +36,10 @@ make qa-fast     # doit être vert sur main
    Relisez le diff : seuls les dossiers de la fiche doivent avoir changé.
 7. **N2 : faire relire** par un Agent Revue, **dans une nouvelle session**. Faites corriger chaque
    constat bloquant par l'Agent Dev, ou expliquez par écrit pourquoi il est faux.
-8. **Pousser et ouvrir la PR** vers `main` avec le modèle : `Niveau`, `Verrou`, `Refs #`, rapport de
+8. **Pousser et ouvrir la PR** vers `dev` avec le modèle : `Niveau`, `Verrou`, `Refs #`, rapport de
    l'Agent Dev, rapport de l'Agent Revue et ses suites.
 9. **Suivre la revue d'Oumar** : chaque changement demandé repasse par les étapes 5 à 7.
-10. **Après la fusion** : mettez à jour vos autres branches avec `git merge origin/main`.
+10. **Après la fusion** : mettez à jour vos autres branches avec `git merge origin/dev`.
 
 ## Ce que vous donnez à l'agent
 

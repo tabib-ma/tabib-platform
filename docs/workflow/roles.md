@@ -13,7 +13,7 @@ répondre de son résultat.
 | **Agent Dev** | Implémente la fiche jusqu'à ce que les tests verrouillés passent. Ne touche ni aux tests ni aux contrats. |
 | **Agent Revue** | Relit la PR avec la grille `revue.md`, dans une session neuve. Ne corrige rien, il signale. |
 
-Un agent n'a **aucun droit** sur GitHub : il ne pousse pas sur `main`, ne fusionne pas, ne change
+Un agent n'a **aucun droit** sur GitHub : il ne pousse ni sur `dev` ni sur `main`, ne fusionne pas, ne change
 ni les règles ni les secrets. L'humain qui le pilote répond de tout ce qu'il produit.
 
 ## Matrice par domaine
@@ -38,7 +38,8 @@ R = réalise et répond du résultat · V = valide (relit, peut refuser) · C = 
 | **docker-compose, observabilité, données de démo** (`infrastructure/`) | V | R | Agent Dev exécute |
 | **Sécurité** (JWT, MFA, rôles, données de santé) | R | C | — |
 | **Intégration** : mise à jour des branches, ordre de fusion | R | C | — |
-| **Fusion dans `main`** | R (seul) | — | — (interdit) |
+| **Fusion dans `dev`** | R (seul) | — | — (interdit) |
+| **Livraison `dev → main` et tags** | R (seul) | I | — (interdit) |
 | **Tests de bout en bout et démo finale** | R | C | Agent Dev exécute |
 
 ## Ce que chacun doit garantir
@@ -47,7 +48,7 @@ R = réalise et répond du résultat · V = valide (relit, peut refuser) · C = 
 - chaque contrat est cohérent, versionné et vérifié (`npm run contracts`) ;
 - chaque fiche N2 ou N3 a ses tests relus et verrouillés **avant** que l'Agent Dev commence ;
 - rien n'est fusionné sans CI verte, rapport d'agent complet, revue agent et revue humaine ;
-- `main` reste toujours démarrable (`make up`) et vert.
+- `dev` redevient verte dans l'heure si elle casse ; `main` est toujours démarrable (`make up`), verte et taguée.
 
 **Aubed garantit** que :
 - ses fiches sont complètes avant de lancer un agent (contrats cités, critères d'acceptation, hors périmètre) ;

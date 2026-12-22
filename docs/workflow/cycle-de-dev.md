@@ -27,7 +27,7 @@ et l'étape 6 est facultative.
 | | |
 | --- | --- |
 | **Qui** | Le pilote (l'humain qui pilote les agents sur cette tâche). |
-| **Quoi** | `git switch main && git pull && git switch -c <type>/<scope>-<id>-<description>` |
+| **Quoi** | `git switch dev && git pull && git switch -c <type>/<scope>-<id>-<description>` |
 | **Exemple** | `feat/appointment-ap03-reservation` |
 | **Porte** | `make branch` vert. Une branche vit trois jours au plus. |
 
@@ -76,7 +76,7 @@ le responsable le corrige dans un **nouveau** verrou et l'Agent Dev reprend à l
 | | |
 | --- | --- |
 | **Qui** | Agent Revue, dans une session qui n'a **jamais** vu l'implémentation. |
-| **Quoi** | Brief « Agent Revue » de `agents.md` : fiche + contrats + diff (`git diff origin/main...HEAD`). Il applique la grille de `revue.md` et rend une liste de constats classés. |
+| **Quoi** | Brief « Agent Revue » de `agents.md` : fiche + contrats + diff (`git diff origin/dev...HEAD`). Il applique la grille de `revue.md` et rend une liste de constats classés. |
 | **Ensuite** | Chaque constat bloquant est corrigé par l'Agent Dev (retour à l'étape 4, nouveaux commits) ou réfuté par écrit par le pilote. |
 | **Porte** | Zéro constat bloquant ouvert. |
 
@@ -85,7 +85,7 @@ le responsable le corrige dans un **nouveau** verrou et l'Agent Dev reprend à l
 | | |
 | --- | --- |
 | **Qui** | Le pilote. |
-| **Quoi** | `git push -u origin <branche>`, puis PR vers `main` avec le modèle rempli. |
+| **Quoi** | `git push -u origin <branche>`, puis PR vers `dev` avec le modèle rempli. |
 | **Contenu obligatoire** | `Niveau : N?`, `Verrou : <sha>` (N2, N3), `Refs #<issue>`, le rapport de l'Agent Dev, le rapport de l'Agent Revue et ses suites. |
 | **Porte** | CI verte, y compris le contrôle du verrou. |
 
@@ -103,8 +103,8 @@ le responsable le corrige dans un **nouveau** verrou et l'Agent Dev reprend à l
 | | |
 | --- | --- |
 | **Qui** | Oumar, seul. |
-| **Quoi** | Mettre la branche à jour avec `main` si elle est en retard, attendre la CI verte, **Squash and merge**. Vérifier ensuite que `main` démarre (`make up`) si un service a changé. Fermer l'issue, cocher la tâche dans `backlog.md`. |
-| **Porte** | `main` vert et démarrable. |
+| **Quoi** | Mettre la branche à jour avec `dev` si elle est en retard, attendre la CI verte, **Squash and merge**. Vérifier ensuite que `dev` démarre (`make up`) si un service a changé. Fermer l'issue, cocher la tâche dans `backlog.md`. |
+| **Porte** | `dev` vert et démarrable. La livraison vers `main` suit `integration-infra.md` §2. |
 
 ---
 
@@ -118,7 +118,7 @@ Une tâche est finie quand **toutes** ces conditions sont vraies :
 - [ ] Les migrations Flyway sont présentes si le schéma change.
 - [ ] Aucune donnée de santé dans les logs, événements, cache, emails ou listes.
 - [ ] La fiche de conception et, si besoin, l'ADR sont à jour.
-- [ ] La PR est fusionnée en squash, `main` est vert et démarre.
+- [ ] La PR est fusionnée en squash dans `dev`, `dev` est vert et démarre.
 
 ## Quand quelque chose bloque
 
