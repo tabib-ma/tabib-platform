@@ -21,6 +21,8 @@ Branche : `feat/infra-inr-demarrage`
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche IN-R — Faire démarrer discovery-server, config-server et le profil docker-compose core.
 
 Lis d'abord : AGENTS.md, CONTRIBUTING.md, docs/design/infrastructure.md, docker-compose.yml,
@@ -49,6 +51,8 @@ Branche : `feat/doctor-do01-specialites` · Dépend de : rien (le starter arrive
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche DO-01 — Gérer les spécialités médicales.
 
 Lis d'abord : AGENTS.md, CONTRIBUTING.md §4, docs/design/README.md, docs/design/doctor-service.md
@@ -79,6 +83,8 @@ Branche : `feat/frontend-fe01-socle`
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests (Vitest), avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche FE-01 — Socle du front : client API généré, authentification, routes par rôle.
 
 Lis d'abord : AGENTS.md, docs/design/frontend.md, frontend/ (structure existante),
@@ -108,6 +114,8 @@ Branche : `feat/doctor-do02-profil` · Dépend de : ST-R2 (consommateur idempote
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche DO-02 — Créer le profil médecin depuis l'événement utilisateur et le mettre à jour.
 
 Lis d'abord : AGENTS.md, docs/design/doctor-service.md (packages profile/ et events/),
@@ -139,6 +147,8 @@ Branche : `feat/doctor-do03-horaires` · Dépend de : DO-02.
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche DO-03 — Horaire hebdomadaire et absences du médecin.
 
 Lis d'abord : AGENTS.md, docs/design/doctor-service.md (package schedule/),
@@ -168,6 +178,8 @@ Branche : `feat/frontend-fe03-connexion` · Dépend de : FE-01.
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests (Vitest), avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche FE-03 — Inscription et connexion.
 
 Lis d'abord : AGENTS.md, docs/design/frontend.md (features/auth), contracts/openapi/auth-service.yaml
@@ -193,6 +205,8 @@ Branche : `feat/doctor-do04-recherche` · Dépend de : DO-02.
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche DO-04 — Recherche de médecins et fiche publique.
 
 Lis d'abord : AGENTS.md, docs/design/doctor-service.md (profile/query/),
@@ -219,6 +233,8 @@ Branche : `feat/doctor-do05-creneaux` · Dépend de : DO-03.
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche DO-05 — Créneaux disponibles d'un médecin.
 
 Lis d'abord : AGENTS.md, docs/design/doctor-service.md (SlotCalculator, Slot),
@@ -249,6 +265,8 @@ Branche : `feat/doctor-do06-publication-horaires` · Dépend de : DO-03 et ST-R2
 
 ```text
 Rôle : Agent Tests. Applique AGENTS.md. Tu écris UNIQUEMENT des tests. Niveau N3.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche DO-06 — Publier l'instantané d'horaire d'un médecin sur le topic compacté doctor-schedules (ADR-28).
 
 Lis d'abord : AGENTS.md, docs/design/doctor-service.md (ScheduleSnapshotPublisher,
@@ -277,6 +295,8 @@ Noms de classes : ceux de docs/design/doctor-service.md. Rends le rapport « Age
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N3. Verrou : <sha>.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche DO-06 — Publication des horaires (ADR-28). Tests verrouillés : <chemins>.
 Lis les mêmes fichiers que l'Agent Tests, plus les tests verrouillés.
 Objectif : faire passer les tests verrouillés sans les modifier.
@@ -302,6 +322,8 @@ Branche : `feat/frontend-fe04-reservation` · Dépend de : FE-01 (les API peuven
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests (Vitest), avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche FE-04 — Parcours patient : recherche, fiche médecin, créneaux, réservation.
 
 Lis d'abord : AGENTS.md, docs/design/frontend.md (features/doctors, features/appointments),
@@ -327,6 +349,8 @@ Branche : `feat/notification-nor1-ecoute` · Dépend de : ST-R2, AU-R, AP-03 (c�
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche NO-R1 — Connaître les destinataires et créer les notifications à partir des événements.
 
 Lis d'abord : AGENTS.md, docs/design/notification-service.md, contracts/events/user-event.schema.json,
@@ -356,6 +380,8 @@ Branche : `feat/frontend-fe05-historique` · Dépend de : FE-04.
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests (Vitest), avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche FE-05 — Mes rendez-vous, annulation, rejoindre la consultation.
 
 Lis d'abord : AGENTS.md, docs/design/frontend.md (features/appointments),
@@ -380,6 +406,8 @@ Branche : `feat/frontend-fe08-assistant` · Dépend de : FE-01.
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests (Vitest), avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche FE-08 — Écran de l'assistant d'orientation.
 
 Lis d'abord : AGENTS.md, docs/design/frontend.md (features/assistant),
@@ -406,6 +434,8 @@ Branche : `feat/notification-nor2-emails` · Dépend de : NO-R1.
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche NO-R2 — Gabarits et envoi des emails.
 
 Lis d'abord : AGENTS.md, docs/design/notification-service.md, contracts/notification/email-context.schema.json,
@@ -431,6 +461,8 @@ Branche : `feat/frontend-fe06-espace-medecin` · Dépend de : FE-01.
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests (Vitest), avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche FE-06 — Espace médecin.
 
 Lis d'abord : AGENTS.md, docs/design/frontend.md (features/doctor-space),
@@ -455,6 +487,8 @@ Branche : `feat/frontend-fe07-espace-admin` · Dépend de : FE-01.
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests (Vitest), avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche FE-07 — Espace administrateur.
 
 Lis d'abord : AGENTS.md, docs/design/frontend.md (features/admin),
@@ -479,6 +513,8 @@ Branche : `docs/infra-in06-demo`
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche IN-06 — Données de démo et README de lancement.
 
 Lis d'abord : AGENTS.md, README.md, Makefile, docker-compose.yml, contracts/openapi/*.yaml.
