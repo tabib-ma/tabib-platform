@@ -185,7 +185,7 @@ paths:
       operationId: updateSpecialty
       summary: Modifier une spécialité (ADMIN, mfa=true)
       parameters:
-      - {name: code, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: code, in: path, required: true, schema: {type: string, pattern: '^[A-Z]+(_[A-Z]+)*$'}}
       requestBody:
         required: true
         content:
@@ -207,7 +207,7 @@ paths:
       operationId: deleteSpecialty
       summary: Supprimer une spécialité inutilisée (ADMIN, mfa=true)
       parameters:
-      - {name: code, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: code, in: path, required: true, schema: {type: string, pattern: '^[A-Z]+(_[A-Z]+)*$'}}
       responses:
         '204': {description: 'Succès, sans corps'}
         '401': {$ref: '#/components/responses/Problem'}
