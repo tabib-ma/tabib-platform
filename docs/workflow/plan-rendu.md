@@ -47,9 +47,11 @@ contrats existent déjà ; c'est un argument.
 | --- | --- | --- | --- |
 | ST-R1 | ST-05 outil de conformité + ST-03 erreurs et corrélation | N1 | O |
 | ST-R2 | ST-01 outbox et relais + ST-02 consommateur idempotent | N1 (tests d'intégration obligatoires) | O |
+| ST-R3 | Sécurité commune (JWT, `CurrentUser`) et exigence MFA réglable (`tabib.security.mfa-required`, `false` en dev) | N1 (tests de sécurité obligatoires) | O |
 | AU-R | AU-01 inscription + AU-02 clés, JWT, JWKS + AU-03 connexion (sans MFA) | N3 | O |
 | GW-R | GW-01 routes, JWT, rôles + GW-02 corrélation et CORS | N1 | O |
 | AU-06 | Administration des comptes | N1 | O |
+| DO-07 | Vérification d'un médecin (dans doctor-service, en accord avec Aubed) | N1 | O |
 | AP-R1 | AP-01 persistance + AP-02 projection des horaires | N1 | O |
 | AP-03 | Réserver | N3 | O |
 | AP-R2 | AP-04 confirmer, refuser, annuler + AP-05 lectures | N1 | O |
@@ -57,7 +59,7 @@ contrats existent déjà ; c'est un argument.
 | AS-R1 | Garde-fou d'urgence `MedicalSafetyPolicy` | N3 | O |
 | AS-R2 | Orientation par le LLM, anonymisation, contrôle des codes, recherche de médecins | N1 | O |
 | IN-R | IN-01 discovery + IN-02 config-server + IN-04 compose `core` | N1 | A |
-| DO-01 … DO-07 | Comme le backlog ; DO-06 reste N3 (tests relus par O) | N1, DO-06 N3 | A |
+| DO-01 … DO-06 | Comme le backlog ; DO-06 reste N3 (tests relus par O) | N1, DO-06 N3 | A |
 | NO-R | NO-01 + NO-02 + NO-03 en deux PR | N1 | A |
 | FE-01, FE-03 … FE-09 | Comme le backlog, sans MSW ; FE-01 relu par O | N1 | A |
 | IN-06 | Données de démo, README | N1 | A |
@@ -69,7 +71,7 @@ contrats existent déjà ; c'est un argument.
 
 | Oumar | Aubed |
 | --- | --- |
-| ST-R1, puis ST-R2 | IN-R : `make up` démarre l'infrastructure, discovery et config |
+| ST-R1, puis ST-R2 et ST-R3 | IN-R : `make up` démarre l'infrastructure, discovery et config |
 | AU-R (N3) | DO-01 spécialités, DO-02 profil, DO-03 horaires et absences |
 | GW-R | FE-01 socle, FE-03 écrans de connexion (connexion seule) |
 
@@ -144,6 +146,8 @@ appel au LLM (le port `AiAssistantPort` est un double qui échoue s'il est appel
 banale passe ; la réponse d'urgence valide le schéma.
 
 ## 7. Les fiches du mardi
+
+Les prompts complets, dans l'ordre, sont dans [prompts/](prompts/README.md).
 
 Chaque fiche se colle dans une issue « Tâche » et se complète avec le modèle de `fiche-tache.md`.
 
