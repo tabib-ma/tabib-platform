@@ -8,3 +8,7 @@ spring:
     host: mailpit
     port: 1025
 
+tabib:
+  security:
+    # Rendu : MFA coupé (docs/workflow/plan-rendu.md). Jamais false en prod.
+    mfa-required: false
