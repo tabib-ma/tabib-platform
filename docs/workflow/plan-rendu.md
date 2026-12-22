@@ -1,6 +1,6 @@
 # Plan de rendu en 4 jours
 
-Ce plan **remplace le calendrier de `backlog.md`** jusqu'au rendu du vendredi 25 décembre. Les
+Ce plan **remplace le calendrier de `backlog.md`** jusqu'au rendu au professeur, **vendredi 25 décembre à 9 h 30**. Les
 identifiants de tâche restent ceux du backlog. Le cadre (`cycle-de-dev.md`) s'applique, avec les
 allègements de la section 3.
 
@@ -39,7 +39,7 @@ contrats existent déjà ; c'est un argument.
 | Agents en parallèle | 2 à 3 par personne, un dossier par tâche : `git worktree add ../tabib-<id> -b <branche>` |
 | Fusions | 3 fenêtres par jour : **12 h, 17 h, 22 h**. Après chaque fenêtre, chacun fait `git merge origin/dev`. Le soir, si le parcours du jour marche : livraison `dev → main` et tag `v0.<jour>` |
 | Fin de journée | Le parcours du jour marche sur `make up`, sinon le lendemain matin sert à finir |
-| Gel du code | Vendredi 12 h : seulement des corrections dans `dev`, puis livraison dans `main` et tag `v1.0` |
+| Gel du code | **Jeudi 18 h** : plus de fonctionnalité, seulement des corrections dans `dev` ; livraison dans `main` et tag `v1.0` jeudi à 22 h au plus tard |
 
 ## 4. Les tâches regroupées pour le rendu
 
@@ -65,49 +65,56 @@ contrats existent déjà ; c'est un argument.
 | IN-06 | Données de démo, README | N1 | A |
 | E2E-01 | Parcours complet | N1 | O |
 
-## 5. Jour par jour
+## 5. Jour par jour (3 jours : rendu vendredi 9 h 30)
 
 ### Mardi 22 — le socle
 
 | Oumar | Aubed |
 | --- | --- |
-| ST-R1, puis ST-R2 et ST-R3 | IN-R : `make up` démarre l'infrastructure, discovery et config |
-| AU-R (N3) | DO-01 spécialités, DO-02 profil, DO-03 horaires et absences |
-| GW-R | FE-01 socle, FE-03 écrans de connexion (connexion seule) |
+| ST-R1, ST-R2 et ST-R3 en parallèle | IN-R, DO-01 et FE-01 en parallèle |
+| AU-R (N3) | DO-02 profil, DO-03 horaires et absences |
+| GW-R | FE-03 écrans de connexion |
 
 **Critère du soir :** inscription et connexion depuis le front, à travers la gateway ; un médecin
-saisit ses horaires.
+saisit ses horaires. Livraison `v0.1`.
 
 ### Mercredi 23 — la réservation
 
 | Oumar | Aubed |
 | --- | --- |
-| AP-R1 | DO-04 recherche, DO-05 créneaux |
-| AP-03 (N3) | DO-06 publication des horaires (N3, tests relus par Oumar **avant midi**) |
-| AP-R2 | FE-04 patient : recherche, fiche, créneaux, réservation |
+| AP-R1, puis AP-03 (N3) | DO-04 recherche, DO-05 créneaux |
+| AP-R2 | DO-06 publication des horaires (N3, tests relus par Oumar **avant midi**) |
+| DO-07 vérification d'un médecin (la recherche n'affiche que les médecins vérifiés) | FE-04 patient : recherche, fiche, créneaux, réservation ; FE-08 assistant (sur le contrat) |
 
-**Critère du soir :** un patient réserve, le médecin confirme ; deux réservations simultanées du
-même créneau donnent un seul rendez-vous.
+**Critère du soir :** un médecin vérifié apparaît dans la recherche ; un patient réserve, le médecin
+confirme ; deux réservations simultanées du même créneau donnent un seul rendez-vous. Livraison `v0.2`.
 
-### Jeudi 24 — l'assistant et le reste du parcours
-
-| Oumar | Aubed |
-| --- | --- |
-| AS-R1 (N3), puis AS-R2 | NO-R : emails de réservation, confirmation, refus, annulation (Mailpit) |
-| AP-06 téléconsultation | FE-05 patient : historique, annulation, rejoindre ; FE-08 assistant |
-| AU-06 administration des comptes, DO-07 avec Aubed | FE-06 espace médecin, FE-07 espace admin |
-
-**Critère du soir :** le parcours de la section 1 marche entièrement sur `make up`.
-Ce qui ne marche pas à 22 h est coupé.
-
-### Vendredi 25 — rendre
+### Jeudi 24 — l'assistant, le reste du parcours, puis gel
 
 | Heure | Oumar | Aubed |
 | --- | --- | --- |
-| 8 h – 12 h | E2E-01, corrections bloquantes | IN-06 données de démo, README de lancement |
-| 12 h | **Gel du code** | |
-| 12 h – 16 h | Tag `v1.0`, répétition de la démo | Captures, rapport, diapos |
-| 16 h | Rendu | |
+| 8 h – 18 h | AS-R1 (N3), puis AS-R2 ; AP-06 téléconsultation ; AU-06 seulement s'il reste du temps | NO-R1 puis NO-R2 (emails) ; FE-05 historique et rejoindre ; FE-06 espace médecin ; FE-07 espace admin |
+| **18 h** | **Gel du code** : plus de fonctionnalité | |
+| 18 h – 21 h | Parcours complet à la main sur `make up` (E2E-01 réduit à une liste d'étapes vérifiées), corrections bloquantes | IN-06 données de démo et README de lancement |
+| 22 h | Livraison `dev → main`, tag `v1.0` | Captures d'écran pour le rapport |
+
+### Vendredi 25 — rendu à 9 h 30
+
+| Heure | Action |
+| --- | --- |
+| 7 h 30 | `git switch main && git pull`, `make up`, `make demo-data`, répétition complète de la démo |
+| 9 h 30 | Rendu et démonstration, sur le tag `v1.0` |
+
+Aucun commit le vendredi matin.
+
+### Si on prend du retard : ce qu'on coupe, dans cet ordre
+
+1. AU-06 administration des comptes (et la partie « comptes » de FE-07).
+2. FE-07 réduit à la vérification des médecins et aux chiffres.
+3. NO-R2 : les notifications restent enregistrées, sans envoi d'email.
+4. AS-R2 : l'assistant garde la détection d'urgence et propose la recherche par spécialité.
+
+On ne coupe jamais : inscription et connexion, réservation sans doublon, confirmation, téléconsultation.
 
 ## 6. L'assistant IA simplifié (AS-R1, AS-R2)
 
