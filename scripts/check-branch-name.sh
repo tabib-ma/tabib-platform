@@ -3,7 +3,7 @@
 set -euo pipefail
 branch="${1:?usage: check-branch-name.sh <branche>}"
 
-case "$branch" in main|HEAD) exit 0 ;; esac
+case "$branch" in main|dev|HEAD) exit 0 ;; esac
 
 types='feat|fix|refactor|test|docs|ci|chore|perf'
 scopes='gateway|discovery|config|auth|doctor|appointment|notification|assistant|starter|frontend|infra|contracts|docs|ci'

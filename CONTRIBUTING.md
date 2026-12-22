@@ -1,10 +1,23 @@
 # Règles de contribution — obligatoires
 
-Ces règles sont vérifiées automatiquement : en local à chaque commit et à chaque push (lefthook), puis sur GitHub à chaque push (workflow `qa`). Un push qui ne les respecte pas est refusé. Seul le responsable des fusions fusionne dans `main`.
+Ces règles sont vérifiées automatiquement : en local à chaque commit et à chaque push (lefthook), puis sur GitHub à chaque push (workflow `qa`). Un push qui ne les respecte pas est refusé. Seul le responsable des fusions fusionne dans `dev` et dans `main`.
 
 ## 1. Branches
 
-Une branche par sujet, courte (quelques jours au plus), créée depuis `main` à jour.
+Deux branches permanentes, protégées :
+
+| Branche | Rôle | Reçoit | Fusion |
+| --- | --- | --- | --- |
+| `dev` | Intégration (branche par défaut). Peut être instable quelques heures. | Les PR des branches de tâche | **Squash and merge** |
+| `main` | Version stable, démontrable, taguée (`v0.1`, `v1.0`…). | Uniquement la PR de livraison `dev → main` | **Create a merge commit** |
+
+```
+feat/… ─┐
+fix/…  ─┼─ PR (squash) ─▶ dev ─ PR de livraison (commit de fusion) ─▶ main ─▶ tag
+docs/… ─┘
+```
+
+Une branche par sujet, courte (quelques jours au plus), créée depuis `dev` à jour.
 
 ```
 <type>/<scope>-<description-en-kebab-case>
@@ -25,7 +38,7 @@ Scopes autorisés : `gateway`, `discovery`, `config` (config-server et config-re
 
 Exemples : `feat/appointment-reservation-idempotente`, `fix/auth-rotation-refresh-token`, `ci/qa-trivy-images`.
 
-Interdit : pousser directement sur `main`, noms en majuscules, espaces, accents.
+Interdit : pousser directement sur `dev` ou `main`, ouvrir une PR vers `main` depuis une autre branche que `dev`, noms en majuscules, espaces, accents.
 
 ## 2. Commits — Conventional Commits
 
