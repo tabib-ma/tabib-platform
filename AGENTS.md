@@ -42,6 +42,8 @@ Si une information manque, tu t'arrêtes et tu la demandes. Tu n'inventes rien.
 - Écrire le test avant le code (rouge, vert, nettoyage) pour toute règle métier non couverte par le verrou.
 - Lancer `make qa-fast` avant de rendre ; tous les contrôles doivent être verts.
 - Commits au format Conventional Commits avec scope, sujet en minuscules, 72 caractères au plus.
+- Commiter avec l'identité Git déjà configurée sur le poste (`git config user.name` et `user.email`),
+  sans la changer ; aucune ligne « Co-authored-by » ni « Generated with » dans les commits et les PR.
 - Les DTO sont des records ; les entités JPA ne sortent jamais de la persistance.
 - Les événements utilisent `EventEnvelope` et passent par l'outbox.
 - Rendre le rapport au format de `docs/workflow/agents.md`, y compris ce qui n'a pas été fait.

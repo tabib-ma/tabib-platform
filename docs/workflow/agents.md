@@ -44,6 +44,8 @@ l'agent ne devine pas : il demande.
 
 ```text
 Rôle : Agent Tests. Tu appliques AGENTS.md. Tu écris UNIQUEMENT des fichiers de test.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 
 Tâche : <ID> — <titre>     Niveau : <N2|N3>     Service : <service>
 Fiche : <coller le texte complet de l'issue>
@@ -81,6 +83,8 @@ Rends le rapport « Agent Tests » de docs/workflow/agents.md.
 
 ```text
 Rôle : Agent Dev. Tu appliques AGENTS.md.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 
 Tâche : <ID> — <titre>     Niveau : <N1|N2|N3>     Service : <service>
 Branche : <branche>     Verrou : <sha> (N2, N3)
