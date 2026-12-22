@@ -6,9 +6,9 @@ ouverte dans le dossier de travail de la tâche. Les PR visent `dev`.
 | Jour | Tâches (en parallèle sur une ligne) |
 | --- | --- |
 | Mardi | 1. ST-R1 → 2. ST-R2 · ST-R3 → 3. AU-R (N3) → 4. GW-R |
-| Mercredi | 5. AP-R1 → 6. AP-03 (N3) → 7. AP-R2 ; relire les tests de DO-06 avant midi |
-| Jeudi | 8. AS-R1 (N3) · AP-06 → 9. AS-R2 · AU-06 · DO-07 |
-| Vendredi | 10. E2E-01 |
+| Mercredi | 5. AP-R1 → 6. AP-03 (N3) → 7. AP-R2 · DO-07 ; relire les tests de DO-06 avant midi |
+| Jeudi (avant 18 h) | 8. AS-R1 (N3) · AP-06 → 9. AS-R2 · AU-06 (si le temps le permet) |
+| Jeudi (après le gel de 18 h) | 10. E2E-01 (vérification manuelle du parcours si le script n'est pas prêt) |
 
 **Décision du rendu (MFA coupé).** Les contrats marquent certaines routes « mfa=true » (actions ADMIN,
 confirmation et refus par le médecin). Pour le rendu, cette exigence est **réglable** :
@@ -454,7 +454,7 @@ Classes : AdminDoctorController, VerificationRequest, VerifyDoctorHandler, Docto
 Périmètre : doctor-service/. Rends le rapport « Agent Dev ».
 ```
 
-## 10. E2E-01 — Parcours complet (N1, vendredi matin)
+## 10. E2E-01 — Parcours complet (N1, jeudi après le gel)
 
 Branche : `test/appointment-e2e01-parcours`
 

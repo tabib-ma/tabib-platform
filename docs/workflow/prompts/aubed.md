@@ -9,9 +9,9 @@ et un dossier chacune). On ne passe à la ligne suivante que lorsque les dépend
 | Jour | Tâches (en parallèle sur une ligne) |
 | --- | --- |
 | Mardi | 1. IN-R · DO-01 · FE-01 → 2. DO-02 · DO-03 · FE-03 |
-| Mercredi | 3. DO-04 · DO-05 → 4. DO-06 (N3) · FE-04 |
-| Jeudi | 5. NO-R1 · FE-05 · FE-08 → 6. NO-R2 · FE-06 · FE-07 |
-| Vendredi | 7. IN-06 |
+| Mercredi | 3. DO-04 · DO-05 → 4. DO-06 (N3) · FE-04 · FE-08 |
+| Jeudi (avant 18 h) | 5. NO-R1 · FE-05 · FE-06 → 6. NO-R2 · FE-07 |
+| Jeudi (après le gel de 18 h) | 7. IN-06 |
 
 ---
 
@@ -473,7 +473,7 @@ Périmètre : frontend/src/features/admin/.
 Rends le rapport « Agent Dev ».
 ```
 
-## 17. IN-06 — Données de démo et README de lancement (N1, vendredi matin)
+## 17. IN-06 — Données de démo et README de lancement (N1, jeudi après le gel)
 
 Branche : `docs/infra-in06-demo`
 
