@@ -13,7 +13,7 @@ Ces règles sont obligatoires. Celles qui peuvent l'être sont vérifiées par l
 3. **Une tâche = une fiche = une branche = une PR.** Pas de travail sans fiche, pas de PR à plusieurs sujets.
 4. **Un agent ne se relit jamais lui-même.** La revue est faite par un autre agent, dans une
    autre session, puis par un humain.
-5. **Seul le responsable fusionne.** Rien n'entre dans `main` sans CI verte et revue humaine.
+5. **Seul le responsable fusionne.** Rien n'entre dans `dev` sans CI verte et revue humaine ; `main` ne reçoit que des livraisons stables depuis `dev`.
 
 ## Ordre de lecture
 

@@ -3,14 +3,16 @@
 # (docs/workflow/cycle-de-dev.md, étape 3). Les nouveaux fichiers de test restent permis.
 #
 # usage : check-locked-tests.sh <sha-du-verrou> [<tête>] [<base>]
-#   <tête> : HEAD par défaut ; <base> : origin/main par défaut.
-# Seuls les commits propres à la branche sont examinés : les tests venus de main
+#   <tête> : HEAD par défaut ; <base> : origin/dev si elle existe, sinon origin/main.
+# Seuls les commits propres à la branche sont examinés : les tests venus de la base
 # lors d'une mise à jour ne comptent pas.
 set -euo pipefail
 
 lock="${1:?usage: check-locked-tests.sh <sha-du-verrou> [<tête>] [<base>]}"
 head="${2:-HEAD}"
-base="${3:-origin/main}"
+default_base=origin/main
+git rev-parse -q --verify origin/dev >/dev/null && default_base=origin/dev
+base="${3:-$default_base}"
 
 git cat-file -e "${lock}^{commit}" 2>/dev/null || { echo "Verrou introuvable : $lock"; exit 1; }
 git merge-base --is-ancestor "$lock" "$head" || { echo "Le verrou $lock n'est pas un ancêtre de $head."; exit 1; }

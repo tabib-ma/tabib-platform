@@ -31,8 +31,8 @@ pre-push:
       run: bash scripts/check-branch-name.sh "$(git rev-parse --abbrev-ref HEAD)"
     no-direct-main:
       run: >-
-        test "$(git rev-parse --abbrev-ref HEAD)" != "main" ||
-        (echo "Push direct sur main interdit, ouvrez une PR." && exit 1)
+        case "$(git rev-parse --abbrev-ref HEAD)" in main|dev)
+        echo "Push direct sur main ou dev interdit, ouvrez une PR." && exit 1;; esac
     backend-tests:
       run: ./mvnw -q -B test        # unitaires + ArchUnit (rapides, sans Testcontainers)
     front-tests:

@@ -31,7 +31,7 @@ et Claude Code lit aussi `CLAUDE.md`.
 | Extraits des ADR citées et de la section du document d'architecture | Oui | Oui | Oui |
 | Le code existant des packages touchés | Signatures seulement | Oui | Oui (via le diff) |
 | Les tests verrouillés (chemins) et le SHA du verrou | — | Oui | Oui |
-| Le diff `git diff origin/main...HEAD` | — | — | Oui |
+| Le diff `git diff origin/dev...HEAD` | — | — | Oui |
 | `docs/workflow/revue.md` | — | — | Oui |
 
 Le texte des ADR et le document d'architecture sont sur claude.ai, que l'agent ne lit pas. Le
@@ -126,7 +126,7 @@ Pack de contexte :
 - AGENTS.md, CONTRIBUTING.md §4, docs/workflow/revue.md
 - docs/design/<service>.md
 - <chemin de chaque contrat cité> et leurs exemples valid/invalid
-- Le diff : <coller la sortie de git diff origin/main...HEAD, ou le chemin du fichier>
+- Le diff : <coller la sortie de git diff origin/dev...HEAD, ou le chemin du fichier>
 
 Extraits (ADR et architecture) :
 <coller les paragraphes>
