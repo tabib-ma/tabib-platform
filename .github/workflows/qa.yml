@@ -76,13 +76,15 @@ jobs:
         if: github.event_name == 'pull_request' && github.head_ref != 'dev'
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
           # docs/workflow/niveaux-de-rigueur.md : N2 et N3 exigent une ligne « Verrou : <sha> ».
           LEVEL=$(printf '%s\n' "$PR_BODY" | sed -nE 's/^[*_ ]*Niveau[*_ ]*:[*_ ]*(N[123]).*/\1/p' | head -1)
           LOCK=$(printf '%s\n' "$PR_BODY" | sed -nE 's/^[*_ ]*Verrou[*_ ]*:[*_ `]*([0-9a-f]{7,40}).*/\1/p' | head -1)
           echo "Niveau : ${LEVEL:-non indiqué} ; verrou : ${LOCK:-aucun}"
           if [ -z "$LEVEL" ]; then echo "::warning::Ligne « Niveau : N1|N2|N3 » absente de la description de la PR."; fi
-          if [ -n "$LOCK" ]; then bash scripts/check-locked-tests.sh "$LOCK" "${{ github.event.pull_request.head.sha }}" "origin/${{ github.base_ref }}"
+          if [ -n "$LOCK" ]; then bash scripts/check-locked-tests.sh "$LOCK" "$HEAD_SHA" "origin/$BASE_REF"
           elif [ "$LEVEL" = "N2" ] || [ "$LEVEL" = "N3" ]; then
             echo "::error::Niveau $LEVEL : la ligne « Verrou : <sha> » est obligatoire."; exit 1
           fi
