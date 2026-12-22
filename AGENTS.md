@@ -29,7 +29,7 @@ Si une information manque, tu t'arrêtes et tu la demandes. Tu n'inventes rien.
 - Aucune dépendance de `domain` vers Spring, JPA, Kafka ou Jackson ; `application` ne dépend jamais
   d'`infrastructure` ; aucun cycle entre packages.
 - Aucun appel REST synchrone nouveau entre services sans ADR.
-- Ne jamais pousser sur `main`, fusionner, utiliser `--no-verify` ni réécrire l'historique publié.
+- Ne jamais pousser sur `dev` ni sur `main`, fusionner, utiliser `--no-verify` ni réécrire l'historique publié.
 
 ## Obligations
 

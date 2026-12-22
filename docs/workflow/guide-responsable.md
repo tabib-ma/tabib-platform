@@ -1,16 +1,16 @@
 # Guide du responsable (Oumar)
 
-Vous développez les modules critiques et vous êtes la dernière barrière avant `main`.
+Vous développez les modules critiques et vous êtes la dernière barrière avant `dev`, et le seul à livrer dans `main`.
 
 ## Votre boucle quotidienne
 
 | Moment | Action |
 | --- | --- |
-| Début de journée | Lire les PR ouvertes et l'état de `main`. `main` rouge : tout le reste attend. |
+| Début de journée | Lire les PR ouvertes et l'état de `dev`. `dev` rouge : tout le reste attend. |
 | Verrouiller | Relire et verrouiller les tests des fiches N3, y compris DO-06 d'Aubed. Répondre aux questions de niveau ou de contrat. |
 | Développer | Une tâche critique à la fois, selon le [cycle](cycle-de-dev.md), avec vos propres agents. |
 | Relire | Les PR prêtes, avec la [grille](revue.md). Les PR d'Aubed passent avant vos propres tâches : elles débloquent du travail. |
-| Intégrer | Fusionner dans l'ordre du backlog, vérifier `main` après chaque fusion, mettre à jour `backlog.md`. |
+| Intégrer | Fusionner dans l'ordre du backlog, vérifier `dev` après chaque fusion, mettre à jour `backlog.md`. |
 
 ## Vos tâches de développement
 
@@ -34,17 +34,27 @@ puis auth, gateway, appointment, assistant, bout en bout. Elles sont presque tou
 
 ## Fusionner
 
-1. La branche est à jour avec `main` (sinon, demandez la mise à jour au pilote, ou faites-la).
+1. La branche est à jour avec `dev` (sinon, demandez la mise à jour au pilote, ou faites-la).
 2. CI verte en push et en PR.
 3. Case « bypass » (elle ne couvre que la revue), puis **Squash and merge**.
 4. Le titre du squash fait 66 caractères au plus : GitHub ajoute « (#NN) » et commitlint limite à 72.
 5. `make up` si un service a changé ; mise à jour de `backlog.md` ; issue fermée.
 
+## Livrer dans `main`
+
+Quand le parcours prévu marche sur `dev` (en fin de journée pendant le rendu) :
+
+1. PR `dev → main`, titre `chore(ci): livrer v0.<n>` ; la CI tourne (sans limite de taille ni verrou).
+2. Fusion avec **Create a merge commit** (seule méthode autorisée sur `main`).
+3. `git switch main && git pull && git tag -a v0.<n> -m "<ce qui marche>" && git push origin v0.<n>`.
+
+`main` ne reçoit jamais de correctif direct : on corrige dans `dev`, puis on livre.
+
 ## Ce que vous seul décidez
 
 - Le niveau de chaque fiche, et toute dérogation (taille, dépendance nouvelle, constat MAJEUR accepté).
 - Tout changement de contrat, d'ADR, de CI, de configuration ou de secret.
-- L'annulation d'une PR qui casse `main`.
+- L'annulation d'une PR qui casse `dev`, et chaque livraison `dev → main`.
 
 ## Signaux d'alerte
 

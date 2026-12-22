@@ -37,9 +37,9 @@ contrats existent déjà ; c'est un argument.
 | Agent Revue | Obligatoire pour les trois tâches N3 ; facultatif ailleurs |
 | Taille des PR | 400 lignes ; une PR peut regrouper deux tâches liées d'un même service |
 | Agents en parallèle | 2 à 3 par personne, un dossier par tâche : `git worktree add ../tabib-<id> -b <branche>` |
-| Fusions | 3 fenêtres par jour : **12 h, 17 h, 22 h**. Après chaque fenêtre, chacun fait `git merge origin/main` |
+| Fusions | 3 fenêtres par jour : **12 h, 17 h, 22 h**. Après chaque fenêtre, chacun fait `git merge origin/dev`. Le soir, si le parcours du jour marche : livraison `dev → main` et tag `v0.<jour>` |
 | Fin de journée | Le parcours du jour marche sur `make up`, sinon le lendemain matin sert à finir |
-| Gel du code | Vendredi 12 h : seulement des corrections, puis tag `v1.0` |
+| Gel du code | Vendredi 12 h : seulement des corrections dans `dev`, puis livraison dans `main` et tag `v1.0` |
 
 ## 4. Les tâches regroupées pour le rendu
 
