@@ -6,12 +6,13 @@ import com.teleconsult.appointment.application.command.BookCommand;
 import com.teleconsult.appointment.application.query.AppointmentDetailResponse;
 import com.teleconsult.appointment.application.query.AppointmentPageResponse;
 import com.teleconsult.appointment.application.query.AppointmentQueryService;
+import com.teleconsult.appointment.domain.model.AppointmentStatus;
+import com.teleconsult.platform.security.CurrentUser;
+import com.teleconsult.platform.security.RequireMfa;
+import com.teleconsult.platform.security.Role;
 import jakarta.validation.Valid;
-import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,7 +24,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Rendez-vous du patient : reservation, liste personnelle et detail. */
+/** Rendez-vous. Contrat : contracts/openapi/appointment-service.yaml. */
 @RestController
 @RequestMapping("/api/appointments")
 class AppointmentController {
@@ -44,10 +45,10 @@ class AppointmentController {
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   AppointmentDetailResponse book(
-      @AuthenticationPrincipal Jwt jwt,
+      CurrentUser user,
       @RequestHeader("Idempotency-Key") String idempotencyKey,
       @Valid @RequestBody BookAppointmentRequest request) {
-    UUID patientId = UUID.fromString(jwt.getSubject());
+    UUID patientId = user.id();
     BookCommand command =
         new BookCommand(patientId, request.doctorId(), request.startAt(), request.reason());
     UUID id = bookHandler.handle(command);
@@ -56,43 +57,37 @@ class AppointmentController {
 
   @GetMapping("/me")
   AppointmentPageResponse mine(
-      @AuthenticationPrincipal Jwt jwt,
+      CurrentUser user,
+      @RequestParam(required = false) AppointmentStatus status,
       @RequestParam(defaultValue = "0") int page,
       @RequestParam(defaultValue = "20") int size) {
-    return queries.myAppointments(UUID.fromString(jwt.getSubject()), page, size);
+    return queries.myAppointments(user.id(), status, page, size);
   }
 
   @GetMapping("/{id}")
-  AppointmentDetailResponse detail(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
-    List<String> roles = jwt.getClaimAsStringList("roles");
-    boolean admin = roles != null && roles.contains("ADMIN");
-    return queries.detail(UUID.fromString(jwt.getSubject()), admin, id);
+  AppointmentDetailResponse detail(CurrentUser user, @PathVariable UUID id) {
+    return queries.detail(user.id(), user.hasRole(Role.ADMIN), id);
   }
 
+  @RequireMfa
   @PatchMapping("/{id}/confirm")
-  AppointmentDetailResponse confirm(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
-    UUID actorId = UUID.fromString(jwt.getSubject());
-    decisions.confirm(actorId, id);
-    return queries.detail(actorId, false, id);
+  AppointmentDetailResponse confirm(CurrentUser user, @PathVariable UUID id) {
+    decisions.confirm(user.id(), id);
+    return queries.detail(user.id(), false, id);
   }
 
+  @RequireMfa
   @PatchMapping("/{id}/reject")
   AppointmentDetailResponse reject(
-      @AuthenticationPrincipal Jwt jwt,
-      @PathVariable UUID id,
-      @Valid @RequestBody RejectRequest request) {
-    UUID actorId = UUID.fromString(jwt.getSubject());
-    decisions.reject(actorId, id, request.reason());
-    return queries.detail(actorId, false, id);
+      CurrentUser user, @PathVariable UUID id, @Valid @RequestBody RejectRequest request) {
+    decisions.reject(user.id(), id, request.reason());
+    return queries.detail(user.id(), false, id);
   }
 
   @PatchMapping("/{id}/cancel")
   AppointmentDetailResponse cancel(
-      @AuthenticationPrincipal Jwt jwt,
-      @PathVariable UUID id,
-      @Valid @RequestBody CancelRequest request) {
-    UUID actorId = UUID.fromString(jwt.getSubject());
-    decisions.cancel(actorId, id, request.reason());
-    return queries.detail(actorId, false, id);
+      CurrentUser user, @PathVariable UUID id, @Valid @RequestBody CancelRequest request) {
+    decisions.cancel(user.id(), id, request.reason());
+    return queries.detail(user.id(), false, id);
   }
 }
