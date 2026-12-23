@@ -57,6 +57,20 @@ public class DoctorProfile {
 
   protected DoctorProfile() {}
 
+  /** Cree une fiche en attente de validation a partir d'un compte DOCTOR. */
+  public static DoctorProfile pending(UUID userId, String displayName) {
+    DoctorProfile profile = new DoctorProfile();
+    profile.id = Objects.requireNonNull(userId, "userId");
+    String safeName = Objects.requireNonNull(displayName, "displayName");
+    profile.displayName = safeName.length() > 120 ? safeName.substring(0, 120) : safeName;
+    profile.licenseNumber = "A-COMPLETER";
+    profile.consultationMode = ConsultationMode.VIDEO;
+    profile.slotDurationMinutes = 30;
+    profile.timezone = "Africa/Casablanca";
+    profile.verificationStatus = VerificationStatus.PENDING_REVIEW;
+    return profile;
+  }
+
   public UUID id() {
     return id;
   }

@@ -32,6 +32,14 @@ public class DoctorMeService {
     return DoctorMeResponse.from(load(doctorId));
   }
 
+  /** Cree la fiche PENDING_REVIEW d'un medecin si elle n'existe pas encore. */
+  @Transactional
+  public void createPending(UUID userId, String displayName) {
+    if (!profiles.existsById(userId)) {
+      profiles.save(DoctorProfile.pending(userId, displayName));
+    }
+  }
+
   @Transactional
   public DoctorMeResponse update(
       UUID doctorId,

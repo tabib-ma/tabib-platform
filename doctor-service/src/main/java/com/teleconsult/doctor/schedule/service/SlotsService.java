@@ -21,11 +21,14 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Genere les creneaux theoriques d'un medecin a partir de son horaire et de ses absences. */
+/**
+ * Genere les creneaux theoriques d'un medecin a partir de son horaire et de ses absences. Contrat :
+ * contracts/http/doctor/available-slots.schema.json.
+ */
 @Service
 public class SlotsService {
 
-  private static final int MAX_RANGE_DAYS = 14;
+  private static final Duration MAX_RANGE = Duration.ofDays(14);
 
   private final DoctorProfileRepository profileRepository;
   private final WeeklySlotRepository weeklySlotRepository;
@@ -57,7 +60,7 @@ public class SlotsService {
     if (from == null || to == null || !to.isAfter(from)) {
       throw new DoctorException(DoctorErrorCode.SLOTS_RANGE_TOO_LONG, "Intervalle invalide.");
     }
-    if (Duration.between(from, to).toDays() > MAX_RANGE_DAYS) {
+    if (Duration.between(from, to).compareTo(MAX_RANGE) > 0) {
       throw new DoctorException(DoctorErrorCode.SLOTS_RANGE_TOO_LONG, "Intervalle trop long.");
     }
   }
