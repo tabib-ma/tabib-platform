@@ -25,6 +25,8 @@ public interface AppointmentRepository {
 
   List<AppointmentSnapshot> findActiveByDoctorBetween(UUID doctorId, Instant from, Instant to);
 
+  List<AppointmentSnapshot> findBetween(Instant from, Instant to);
+
   boolean existsActiveForDoctor(UUID doctorId, TimeSlot slot);
 
   boolean existsActiveForPatient(UUID patientId, TimeSlot slot);
