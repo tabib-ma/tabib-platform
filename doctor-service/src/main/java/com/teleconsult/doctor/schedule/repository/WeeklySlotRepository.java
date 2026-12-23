@@ -9,4 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface WeeklySlotRepository extends JpaRepository<WeeklySlot, UUID> {
 
   List<WeeklySlot> findByDoctorId(UUID doctorId);
+
+  void deleteByDoctorId(UUID doctorId);
 }
