@@ -1,0 +1,43 @@
+package com.teleconsult.appointment.infrastructure.persistence;
+
+import com.teleconsult.appointment.domain.model.AppointmentStatus;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+interface AppointmentJpaRepository extends JpaRepository<AppointmentJpaEntity, UUID> {
+
+  Page<AppointmentJpaEntity> findByPatientIdOrDoctorIdOrderByStartAtDesc(
+      UUID patientId, UUID doctorId, Pageable pageable);
+
+  long countByPatientIdOrDoctorId(UUID patientId, UUID doctorId);
+
+  @Query(
+      "select a from AppointmentJpaEntity a where a.doctorId = :doctorId and a.status in :statuses and a.startAt < :toExclusive and a.endAt > :fromExclusive order by a.startAt")
+  List<AppointmentJpaEntity> findActiveForDoctorBetween(
+      @Param("doctorId") UUID doctorId,
+      @Param("statuses") List<AppointmentStatus> statuses,
+      @Param("fromExclusive") Instant fromExclusive,
+      @Param("toExclusive") Instant toExclusive);
+
+  @Query(
+      "select (count(a) > 0) from AppointmentJpaEntity a where a.doctorId = :doctorId and a.status in :statuses and a.startAt < :toExclusive and a.endAt > :fromExclusive")
+  boolean existsActiveForDoctor(
+      @Param("doctorId") UUID doctorId,
+      @Param("statuses") List<AppointmentStatus> statuses,
+      @Param("fromExclusive") Instant fromExclusive,
+      @Param("toExclusive") Instant toExclusive);
+
+  @Query(
+      "select (count(a) > 0) from AppointmentJpaEntity a where a.patientId = :patientId and a.status in :statuses and a.startAt < :toExclusive and a.endAt > :fromExclusive")
+  boolean existsActiveForPatient(
+      @Param("patientId") UUID patientId,
+      @Param("statuses") List<AppointmentStatus> statuses,
+      @Param("fromExclusive") Instant fromExclusive,
+      @Param("toExclusive") Instant toExclusive);
+}
