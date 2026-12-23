@@ -9,6 +9,10 @@ spring:
               uri: lb://auth-service
               predicates:
                 - Path=/api/auth/**,/api/admin/users/**,/.well-known/**
+            - id: appointment-booked-slots
+              uri: lb://appointment-service
+              predicates:
+                - Path=/api/doctors/{id}/booked-slots
             - id: doctor-service
               uri: lb://doctor-service
               predicates:
@@ -21,3 +25,8 @@ spring:
               uri: lb://assistant-service
               predicates:
                 - Path=/api/assistant/**
+
+tabib:
+  gateway:
+    cors:
+      allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:5173}
