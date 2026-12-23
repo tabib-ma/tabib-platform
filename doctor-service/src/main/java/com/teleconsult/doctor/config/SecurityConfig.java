@@ -24,6 +24,8 @@ public class SecurityConfig {
                 .permitAll()
                 .requestMatchers(HttpMethod.GET, PUBLIC_GET)
                 .permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/doctors/*/slots")
+                .permitAll()
                 .anyRequest()
                 .authenticated())
         .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()));
