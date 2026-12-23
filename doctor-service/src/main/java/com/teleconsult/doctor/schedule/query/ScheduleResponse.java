@@ -2,11 +2,14 @@ package com.teleconsult.doctor.schedule.query;
 
 import com.teleconsult.doctor.schedule.model.WeeklySlot;
 import java.time.DayOfWeek;
-import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 
-/** Agenda complet du medecin : fuseau, duree de creneau, creneaux hebdomadaires et absences. */
+/**
+ * Agenda complet du medecin : fuseau, duree de creneau, creneaux hebdomadaires et absences. Contrat
+ * : contracts/http/doctor/schedule.schema.json.
+ */
 public record ScheduleResponse(
     UUID doctorId,
     long version,
@@ -15,10 +18,15 @@ public record ScheduleResponse(
     List<WeeklySlotView> weeklySlots,
     List<AbsenceResponse> absences) {
 
-  public record WeeklySlotView(DayOfWeek dayOfWeek, LocalTime start, LocalTime end) {
+  private static final DateTimeFormatter HOUR_MINUTE = DateTimeFormatter.ofPattern("HH:mm");
+
+  public record WeeklySlotView(DayOfWeek dayOfWeek, String start, String end) {
 
     public static WeeklySlotView from(WeeklySlot slot) {
-      return new WeeklySlotView(slot.dayOfWeek(), slot.startTime(), slot.endTime());
+      return new WeeklySlotView(
+          slot.dayOfWeek(),
+          slot.startTime().format(HOUR_MINUTE),
+          slot.endTime().format(HOUR_MINUTE));
     }
   }
 }
