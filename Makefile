@@ -4,12 +4,14 @@
 SHELL := /usr/bin/env bash
 MVN   := ./mvnw -B -ntp
 FRONT := frontend
+# Compose ne lit pas seul le .env de la racine : le fichier est dans infrastructure/.
+COMPOSE := docker compose --env-file .env -f infrastructure/docker-compose.yml
 REPO  ?=
 PROFILE ?= core
 
 .DEFAULT_GOAL := help
 .PHONY: help prereqs setup fmt lint test it qa qa-fast secrets security branch contracts \
-        up up-all down logs ps clean protect-main
+        jars up up-all down logs ps clean protect-main
 
 help: ## Affiche cette aide
 	@grep -hE '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-14s\033[0m %s\n",$$1,$$2}'
@@ -61,20 +63,23 @@ qa-fast: branch secrets contracts lint test ## Contrôles rapides avant un push 
 qa: branch secrets contracts lint it security ## Tous les contrôles du workflow qa, en local
 
 ## --- Plateforme -----------------------------------------------------------
-up: ## Démarre la plateforme (PROFILE=core par défaut)
-	docker compose -f infrastructure/docker-compose.yml --profile $(PROFILE) up -d --build
+jars: ## Construit les jars copiés dans les images Docker
+	$(MVN) package -DskipTests
 
-up-all: ## Démarre tout : core + observability + ai
-	docker compose -f infrastructure/docker-compose.yml --profile core --profile observability --profile ai up -d --build
+up: jars ## Démarre la plateforme (PROFILE=core par défaut)
+	$(COMPOSE) --profile $(PROFILE) up -d --build
+
+up-all: jars ## Démarre tout : core + observability + ai
+	$(COMPOSE) --profile core --profile observability --profile ai up -d --build
 
 down: ## Arrête la plateforme
-	docker compose -f infrastructure/docker-compose.yml --profile core --profile observability --profile ai down
+	$(COMPOSE) --profile core --profile observability --profile ai down
 
 logs: ## Suit les logs (ex. make logs S=appointment-service)
-	docker compose -f infrastructure/docker-compose.yml logs -f $(S)
+	$(COMPOSE) logs -f $(S)
 
 ps: ## État des conteneurs
-	docker compose -f infrastructure/docker-compose.yml ps
+	$(COMPOSE) ps
 
 clean: ## Supprime les builds locaux
 	$(MVN) clean
