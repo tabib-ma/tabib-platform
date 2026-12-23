@@ -34,6 +34,7 @@ paths = [
   '''\.env\.example$''',
   '''(^|/)src/test/''',
   '''(^|/)frontend/src/.*\.test\.tsx?$''',
+  '''(^|/)frontend/src/shared/api/generated/''',
   '''package-lock\.json$''',
 ]
 regexes = [

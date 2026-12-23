@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint';
 
 // Règles de nommage du front : CONTRIBUTING.md §4 (composants en PascalCase, hooks en useX).
 export default tseslint.config(
-  { ignores: ['dist', 'coverage'] },
+  { ignores: ['dist', 'coverage', 'src/shared/api/generated'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.strict],
     files: ['**/*.{ts,tsx}'],
