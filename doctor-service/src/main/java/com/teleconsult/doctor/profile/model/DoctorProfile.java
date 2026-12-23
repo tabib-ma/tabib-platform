@@ -89,6 +89,11 @@ public class DoctorProfile {
     return verificationStatus;
   }
 
+  /** L'administration fixe le statut de verification du medecin. */
+  public void applyVerification(VerificationStatus newStatus) {
+    this.verificationStatus = newStatus;
+  }
+
   public long version() {
     return version;
   }
