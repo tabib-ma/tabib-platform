@@ -94,6 +94,26 @@ public class DoctorProfile {
     this.verificationStatus = newStatus;
   }
 
+  /** Le medecin met a jour sa fiche ; un profil REJECTED repasse en revue. */
+  public void updateProfile(
+      String newDisplayName,
+      String newBio,
+      String newLicenseNumber,
+      ConsultationMode newConsultationMode,
+      int newSlotDurationMinutes,
+      Set<Specialty> newSpecialties) {
+    this.displayName = newDisplayName;
+    this.bio = newBio;
+    this.licenseNumber = newLicenseNumber;
+    this.consultationMode = newConsultationMode;
+    this.slotDurationMinutes = newSlotDurationMinutes;
+    this.specialties.clear();
+    this.specialties.addAll(newSpecialties);
+    if (this.verificationStatus == VerificationStatus.REJECTED) {
+      this.verificationStatus = VerificationStatus.PENDING_REVIEW;
+    }
+  }
+
   public long version() {
     return version;
   }

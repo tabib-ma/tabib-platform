@@ -22,6 +22,8 @@ public class SecurityConfig {
         .authorizeHttpRequests(auth ->
             auth.requestMatchers("/actuator/health/**")
                 .permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/doctors/me")
+                .authenticated()
                 .requestMatchers(HttpMethod.GET, PUBLIC_GET)
                 .permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/doctors/*/slots")
