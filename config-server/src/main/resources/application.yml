@@ -35,3 +35,14 @@ management:
       probes:
         enabled: true
 
+---
+# Profil du rendu : fichiers de config-repo/ lus directement, sans Git ni OpenBao.
+spring:
+  config:
+    activate:
+      on-profile: native
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: ${CONFIG_LOCATION:file:/config-repo/}
