@@ -9,7 +9,9 @@ import com.teleconsult.auth.support.AuthErrorCode;
 import com.teleconsult.auth.support.AuthException;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,10 +42,13 @@ public class LoginService {
     this.refreshTokenService = refreshTokenService;
   }
 
-  /** Verifie les identifiants et emet les jetons, ou signale que la MFA est requise. */
-  @Transactional
+  /**
+   * Verifie les identifiants et emet les jetons, ou signale que la MFA est requise. Un refus
+   * n'annule pas la transaction : la tentative ratee doit rester enregistree.
+   */
+  @Transactional(noRollbackFor = AuthException.class)
   public LoginResult login(String email, String password) {
-    String normalizedEmail = email == null ? "" : email.trim().toLowerCase();
+    String normalizedEmail = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     Instant since = Instant.now().minus(WINDOW);
     if (attemptRepository.countRecentFailures(normalizedEmail, since) >= MAX_FAILURES) {
       throw new AuthException(AuthErrorCode.ACCOUNT_LOCKED, "Trop de tentatives.");
@@ -62,23 +67,28 @@ public class LoginService {
   }
 
   /** Rejoue un refresh token valide : rotation et nouvel access token. */
-  @Transactional
+  @Transactional(noRollbackFor = AuthException.class)
   public LoginResult refresh(String rawRefreshToken) {
     RefreshTokenService.Rotation rotation = refreshTokenService.rotate(rawRefreshToken);
     UserAccount user =
         userRepository
             .findById(rotation.userId())
             .orElseThrow(() -> new AuthException(AuthErrorCode.REFRESH_INVALID, "Compte absent."));
+    if (user.status() == UserStatus.DISABLED) {
+      refreshTokenService.revokeAll(user.id());
+      throw new AuthException(AuthErrorCode.REFRESH_INVALID, "Compte desactive.");
+    }
     String accessToken = accessTokenService.issue(user, false);
     long expiresIn = accessTokenService.expiresInSeconds();
     return LoginResult.tokens(accessToken, rotation.rawToken(), expiresIn);
   }
 
-  /** Revoque la famille du refresh token (deconnexion). */
-  public void logout(String rawRefreshToken) {
-    if (rawRefreshToken != null && !rawRefreshToken.isBlank()) {
-      refreshTokenService.revoke(rawRefreshToken);
-    }
+  /**
+   * Révoque toutes les sessions du compte. Le cookie du refresh token a pour chemin
+   * /api/auth/refresh (contrat) : le navigateur ne l'envoie pas à /api/auth/logout.
+   */
+  public void logout(UUID userId) {
+    refreshTokenService.revokeAll(userId);
   }
 
   private LoginResult issueTokens(UserAccount user) {

@@ -6,9 +6,12 @@ import com.teleconsult.auth.login.service.RefreshTokenService;
 import com.teleconsult.auth.support.AuthErrorCode;
 import com.teleconsult.auth.support.AuthException;
 import jakarta.validation.Valid;
+import java.util.UUID;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -41,9 +44,8 @@ public class LoginController {
   }
 
   @PostMapping("/api/auth/logout")
-  public ResponseEntity<Void> logout(
-      @CookieValue(name = "refresh_token", required = false) String refreshToken) {
-    loginService.logout(refreshToken);
+  public ResponseEntity<Void> logout(@AuthenticationPrincipal Jwt jwt) {
+    loginService.logout(UUID.fromString(jwt.getSubject()));
     return ResponseEntity.noContent()
         .header(HttpHeaders.SET_COOKIE, refreshTokenService.clearCookie().toString())
         .build();
