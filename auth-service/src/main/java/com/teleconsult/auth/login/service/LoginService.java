@@ -87,6 +87,13 @@ public class LoginService {
     return LoginResult.tokens(accessToken, refreshToken, accessTokenService.expiresInSeconds());
   }
 
+  /** Termine une connexion MFA : jetons avec mfa=true apres verification du second facteur. */
+  public LoginResult completeMfa(UserAccount user) {
+    String accessToken = accessTokenService.issue(user, true);
+    String refreshToken = refreshTokenService.issueNewFamily(user.id());
+    return LoginResult.tokens(accessToken, refreshToken, accessTokenService.expiresInSeconds());
+  }
+
   private boolean matches(UserAccount user, String password) {
     if (user.status() == UserStatus.DISABLED) {
       return false;
