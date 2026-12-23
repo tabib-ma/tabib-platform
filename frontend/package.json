@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest",
-    "format": "prettier --write src"
+    "format": "prettier --write src",
+    "gen:contracts": "npx -y openapi-typescript@7.13.0 ../contracts/openapi/auth-service.yaml -o src/shared/api/generated/auth.ts && npx -y openapi-typescript@7.13.0 ../contracts/openapi/doctor-service.yaml -o src/shared/api/generated/doctor.ts && npx -y openapi-typescript@7.13.0 ../contracts/openapi/appointment-service.yaml -o src/shared/api/generated/appointment.ts && npx -y openapi-typescript@7.13.0 ../contracts/openapi/assistant-service.yaml -o src/shared/api/generated/assistant.ts",
+    "contracts:check": "npm run gen:contracts && git diff --exit-code -- src/shared/api/generated"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",

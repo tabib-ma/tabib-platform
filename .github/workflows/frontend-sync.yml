@@ -1,0 +1,79 @@
+# Synchronise le frontend avec les contrats et construit son image Docker.
+# Déclenché quand le frontend ou les contrats changent, pour que les modifications
+# backend (contrats) qui touchent le front soient détectées et que l'image se reconstruise
+# en même temps. Voir frontend/package.json (gen:contracts, contracts:check).
+name: frontend-sync
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "frontend/**"
+      - "contracts/**"
+      - ".github/workflows/frontend-sync.yml"
+  pull_request:
+    branches: [dev, main]
+    paths:
+      - "frontend/**"
+      - "contracts/**"
+      - ".github/workflows/frontend-sync.yml"
+
+concurrency:
+  group: frontend-sync-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  # Les types du front sont générés depuis contracts/openapi. Si un contrat change,
+  # la régénération modifie src/shared/api/generated et ce job échoue tant que le front n'a
+  # pas été régénéré puis réaligné (le typecheck garde la conformité).
+  contracts-sync:
+    name: contracts-sync
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Régénérer les types depuis les contrats et vérifier l'absence de dérive
+        run: npm run contracts:check
+      - run: npm run typecheck
+
+  # Construit l'image du front (comme le job images du backend) et la pousse sur GHCR
+  # lors d'un push sur dev ou main, pour qu'elle soit publiée en même temps que le reste.
+  frontend-image:
+    name: frontend-image
+    # Comme le job images du backend : en PR et sur dev/main, pas à chaque push de branche.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Construire l'image
+        run: docker build -t tabib-frontend:ci frontend
+      - name: Image vulnérable — Trivy
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 tabib-frontend:ci
+      - name: Publier sur GHCR (push sur dev ou main)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}/frontend"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag tabib-frontend:ci "$IMAGE:${GITHUB_SHA::7}"
+          docker tag tabib-frontend:ci "$IMAGE:${GITHUB_REF_NAME}"
+          docker push "$IMAGE:${GITHUB_SHA::7}"
+          docker push "$IMAGE:${GITHUB_REF_NAME}"
