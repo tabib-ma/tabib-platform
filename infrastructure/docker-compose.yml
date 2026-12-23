@@ -47,9 +47,10 @@ services:
 
   openbao:
     image: openbao/openbao:latest
-    profiles: [core]
+    # Coupé pour le rendu (docs/workflow/plan-rendu.md) : les secrets viennent de .env.
+    profiles: [secrets]
     environment:
-      BAO_DEV_ROOT_TOKEN_ID: ${OPENBAO_DEV_TOKEN}
+      BAO_DEV_ROOT_TOKEN_ID: ${OPENBAO_DEV_TOKEN:-}
     cap_add: [IPC_LOCK]
     ports:
       - "8200:8200"
@@ -66,12 +67,11 @@ services:
     build: ../config-server
     profiles: [core]
     environment:
-      CONFIG_GIT_URI: file:///config-repo
+      SPRING_PROFILES_ACTIVE: native
       CONFIG_PASSWORD: ${CONFIG_PASSWORD}
       SERVER_PORT: "8888"
     volumes:
       - ../config-repo:/config-repo:ro
-    depends_on: [openbao]
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8888/actuator/health"]
       interval: 10s
@@ -100,7 +100,13 @@ services:
       CONFIG_PASSWORD: ${CONFIG_PASSWORD}
       SPRING_PROFILES_ACTIVE: dev
       SERVER_PORT: "8080"
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      TABIB_SECURITY_PHONEKEY: ${TABIB_SECURITY_PHONEKEY:-}
     depends_on:
+      postgres:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
       config-server:
         condition: service_healthy
       discovery-server:
@@ -116,7 +122,12 @@ services:
       CONFIG_PASSWORD: ${CONFIG_PASSWORD}
       SPRING_PROFILES_ACTIVE: dev
       SERVER_PORT: "8080"
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
     depends_on:
+      postgres:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
       config-server:
         condition: service_healthy
       discovery-server:
@@ -132,7 +143,12 @@ services:
       CONFIG_PASSWORD: ${CONFIG_PASSWORD}
       SPRING_PROFILES_ACTIVE: dev
       SERVER_PORT: "8080"
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
     depends_on:
+      postgres:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
       config-server:
         condition: service_healthy
       discovery-server:
@@ -148,7 +164,12 @@ services:
       CONFIG_PASSWORD: ${CONFIG_PASSWORD}
       SPRING_PROFILES_ACTIVE: dev
       SERVER_PORT: "8080"
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
     depends_on:
+      postgres:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
       config-server:
         condition: service_healthy
       discovery-server:
@@ -164,7 +185,13 @@ services:
       CONFIG_PASSWORD: ${CONFIG_PASSWORD}
       SPRING_PROFILES_ACTIVE: dev
       SERVER_PORT: "8080"
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      TABIB_AI_API_KEY: ${TABIB_AI_API_KEY:-}
     depends_on:
+      postgres:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
       config-server:
         condition: service_healthy
       discovery-server:
@@ -195,7 +222,8 @@ services:
     ports:
       - "5173:8080"
     depends_on: [api-gateway]
-    networks: [edge]
+    # backend : nginx relaie /api vers la passerelle.
+    networks: [edge, backend]
 
   zipkin:
     image: openzipkin/zipkin:latest
