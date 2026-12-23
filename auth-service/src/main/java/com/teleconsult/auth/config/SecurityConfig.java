@@ -43,6 +43,8 @@ public class SecurityConfig {
                     "/api/auth/mfa/verify",
                     "/api/auth/refresh")
                 .permitAll()
+                .requestMatchers("/api/admin/**")
+                .hasRole("ADMIN")
                 .anyRequest()
                 .authenticated())
         .oauth2ResourceServer(
