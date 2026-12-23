@@ -11,7 +11,8 @@ public record AuthProperties(
     Duration refreshTokenTtl,
     Duration mfaTokenTtl,
     String issuer,
-    String audience) {
+    String audience,
+    String phoneKey) {
 
   public AuthProperties {
     accessTokenTtl = accessTokenTtl == null ? Duration.ofSeconds(900) : accessTokenTtl;

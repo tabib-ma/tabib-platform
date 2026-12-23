@@ -109,7 +109,7 @@ public class SigningKeyService {
   private static KeyPair generateRsaKeyPair() {
     try {
       KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
-      generator.initialize(2048);
+      generator.initialize(3072);
       return generator.generateKeyPair();
     } catch (GeneralSecurityException ex) {
       throw new IllegalStateException("Generation de cle RSA impossible.", ex);

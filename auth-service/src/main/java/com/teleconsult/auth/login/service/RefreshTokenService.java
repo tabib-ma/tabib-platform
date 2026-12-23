@@ -43,7 +43,7 @@ public class RefreshTokenService {
   }
 
   /** Valide un refresh token, le fait tourner et renvoie le resultat. */
-  @Transactional
+  @Transactional(noRollbackFor = AuthException.class)
   public Rotation rotate(String rawToken) {
     String tokenHash = hash(rawToken);
     RefreshToken current =
@@ -63,12 +63,10 @@ public class RefreshTokenService {
     return new Rotation(current.userId(), raw);
   }
 
-  /** Revoque toute la famille a laquelle appartient le refresh token. */
+  /** Révoque tous les refresh tokens d'un compte (déconnexion, compte désactivé). */
   @Transactional
-  public void revoke(String rawToken) {
-    repository
-        .findByTokenHash(hash(rawToken))
-        .ifPresent(token -> repository.revokeFamily(token.familyId()));
+  public void revokeAll(UUID userId) {
+    repository.revokeAllForUser(userId);
   }
 
   /** Cookie portant le refresh token. */
