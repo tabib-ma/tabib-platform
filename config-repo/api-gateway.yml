@@ -12,7 +12,7 @@ spring:
             - id: doctor-service
               uri: lb://doctor-service
               predicates:
-                - Path=/api/doctors/**,/api/specialties/**,/api/admin/doctors/**
+                - Path=/api/doctors/**,/api/specialties/**,/api/admin/doctors/**,/api/admin/specialties/**
             - id: appointment-service
               uri: lb://appointment-service
               predicates:
