@@ -1,9 +1,10 @@
-# Backend composite : Git pour la configuration, OpenBao (API Vault) pour les secrets (ADR-25)
+# Backend natif : sert les fichiers de config-repo montes (dev / docker local).
+# NB prod : reactiver OpenBao (Vault) pour les secrets (voir historique git, ADR-25).
 spring:
   application:
     name: config-server
   profiles:
-    active: composite
+    active: native
   security:
     user:
       name: ${CONFIG_USER:config}
@@ -11,22 +12,8 @@ spring:
   cloud:
     config:
       server:
-        composite:
-          - type: git
-            uri: ${CONFIG_GIT_URI:file:///config-repo}
-            default-label: main
-            search-paths: "{application}"
-            clone-on-start: true
-          - type: vault
-            host: ${OPENBAO_HOST:openbao}
-            port: ${OPENBAO_PORT:8200}
-            scheme: http
-            kv-version: 2
-            backend: secret
-            authentication: APPROLE
-            app-role:
-              role-id: ${OPENBAO_ROLE_ID:}
-              secret-id: ${OPENBAO_SECRET_ID:}
+        native:
+          search-locations: ${CONFIG_NATIVE_LOCATIONS:file:///config-repo}
 server:
   port: ${SERVER_PORT:8888}
 management:
@@ -34,4 +21,3 @@ management:
     health:
       probes:
         enabled: true
-
