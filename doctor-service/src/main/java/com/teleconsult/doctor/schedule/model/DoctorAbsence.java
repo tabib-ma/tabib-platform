@@ -28,8 +28,20 @@ public class DoctorAbsence {
 
   protected DoctorAbsence() {}
 
+  public DoctorAbsence(UUID id, UUID doctorId, Instant fromAt, Instant toAt, String reason) {
+    this.id = id;
+    this.doctorId = doctorId;
+    this.fromAt = fromAt;
+    this.toAt = toAt;
+    this.reason = reason;
+  }
+
   public UUID id() {
     return id;
+  }
+
+  public String reason() {
+    return reason;
   }
 
   public UUID doctorId() {

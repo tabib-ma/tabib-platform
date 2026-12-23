@@ -33,6 +33,15 @@ public class WeeklySlot {
 
   protected WeeklySlot() {}
 
+  public WeeklySlot(
+      UUID id, UUID doctorId, DayOfWeek dayOfWeek, LocalTime startTime, LocalTime endTime) {
+    this.id = id;
+    this.doctorId = doctorId;
+    this.dayOfWeek = dayOfWeek;
+    this.startTime = startTime;
+    this.endTime = endTime;
+  }
+
   public UUID id() {
     return id;
   }

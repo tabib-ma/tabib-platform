@@ -94,6 +94,12 @@ public class DoctorProfile {
     this.verificationStatus = newStatus;
   }
 
+  /** Le medecin fixe son fuseau horaire et la duree de ses creneaux. */
+  public void updateSchedule(String newTimezone, int newSlotDurationMinutes) {
+    this.timezone = newTimezone;
+    this.slotDurationMinutes = newSlotDurationMinutes;
+  }
+
   /** Le medecin met a jour sa fiche ; un profil REJECTED repasse en revue. */
   public void updateProfile(
       String newDisplayName,
