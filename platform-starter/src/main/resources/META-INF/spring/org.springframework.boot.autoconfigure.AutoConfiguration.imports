@@ -1,1 +1,2 @@
 com.teleconsult.platform.autoconfigure.PlatformAutoConfiguration
+com.teleconsult.platform.autoconfigure.PlatformMessagingAutoConfiguration
