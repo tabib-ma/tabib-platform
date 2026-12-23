@@ -11,14 +11,20 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Recherche publique des medecins VERIFIED et lecture de leur fiche. */
+/**
+ * Recherche publique des medecins VERIFIED et lecture de leur fiche. Contrats :
+ * contracts/http/doctor/doctor-page.schema.json, contracts/http/doctor/doctor-profile.schema.json.
+ */
 @Service
 public class DoctorCatalogService {
 
   private static final int MAX_SIZE = 50;
+  private static final Sort DEFAULT_SORT =
+      Sort.by(Sort.Order.asc("displayName"), Sort.Order.asc("id"));
 
   private final DoctorProfileRepository repository;
 
@@ -26,13 +32,18 @@ public class DoctorCatalogService {
     this.repository = repository;
   }
 
-  /** Page de medecins VERIFIED, filtrable par specialite. */
+  /** Page de medecins VERIFIED, triee par nom puis id, filtrable par specialite. */
   @Transactional(readOnly = true)
   public DoctorPageResponse search(String specialty, int page, int size) {
     int safePage = Math.max(page, 0);
     int safeSize = Math.min(Math.max(size, 1), MAX_SIZE);
-    Pageable pageable = PageRequest.of(safePage, safeSize);
-    Page<DoctorProfile> result = repository.searchVerified(blankToNull(specialty), pageable);
+    Pageable pageable = PageRequest.of(safePage, safeSize, DEFAULT_SORT);
+    String filter = blankToNull(specialty);
+    Page<DoctorProfile> result =
+        filter == null
+            ? repository.findByVerificationStatus(VerificationStatus.VERIFIED, pageable)
+            : repository.findByVerificationStatusAndSpecialty(
+                VerificationStatus.VERIFIED, filter, pageable);
     List<DoctorProfile> doctors = result.getContent();
     List<DoctorCardResponse> content = doctors.stream().map(DoctorCardResponse::from).toList();
     return new DoctorPageResponse(content, safePage, safeSize, result.getTotalElements());
