@@ -50,6 +50,24 @@ public class AccessTokenService {
     return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
   }
 
+  /** Jeton MFA de courte duree a echanger sur /api/auth/mfa/verify. */
+  public String issueMfaToken(UUID userId) {
+    Instant now = Instant.now();
+    JwtClaimsSet claims =
+        JwtClaimsSet.builder()
+            .subject(userId.toString())
+            .issuer(properties.issuer())
+            .audience(List.of(properties.audience()))
+            .issuedAt(now)
+            .expiresAt(now.plus(properties.mfaTokenTtl()))
+            .id(UUID.randomUUID().toString())
+            .claim("scope", "mfa")
+            .build();
+    JwsHeader header =
+        JwsHeader.with(SignatureAlgorithm.RS256).keyId(signingKeyService.activeKid()).build();
+    return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+  }
+
   /** Duree de validite de l'access token, en secondes. */
   public long expiresInSeconds() {
     return properties.accessTokenTtl().toSeconds();
