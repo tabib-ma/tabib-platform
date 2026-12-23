@@ -1,5 +1,6 @@
 package com.teleconsult.appointment.infrastructure.web;
 
+import com.teleconsult.appointment.application.command.AppointmentDecisionHandler;
 import com.teleconsult.appointment.application.command.BookAppointmentHandler;
 import com.teleconsult.appointment.application.command.BookCommand;
 import com.teleconsult.appointment.application.query.AppointmentDetailResponse;
@@ -12,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,10 +29,15 @@ import org.springframework.web.bind.annotation.RestController;
 class AppointmentController {
 
   private final BookAppointmentHandler bookHandler;
+  private final AppointmentDecisionHandler decisions;
   private final AppointmentQueryService queries;
 
-  AppointmentController(BookAppointmentHandler bookHandler, AppointmentQueryService queries) {
+  AppointmentController(
+      BookAppointmentHandler bookHandler,
+      AppointmentDecisionHandler decisions,
+      AppointmentQueryService queries) {
     this.bookHandler = bookHandler;
+    this.decisions = decisions;
     this.queries = queries;
   }
 
@@ -60,5 +67,32 @@ class AppointmentController {
     List<String> roles = jwt.getClaimAsStringList("roles");
     boolean admin = roles != null && roles.contains("ADMIN");
     return queries.detail(UUID.fromString(jwt.getSubject()), admin, id);
+  }
+
+  @PatchMapping("/{id}/confirm")
+  AppointmentDetailResponse confirm(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+    UUID actorId = UUID.fromString(jwt.getSubject());
+    decisions.confirm(actorId, id);
+    return queries.detail(actorId, false, id);
+  }
+
+  @PatchMapping("/{id}/reject")
+  AppointmentDetailResponse reject(
+      @AuthenticationPrincipal Jwt jwt,
+      @PathVariable UUID id,
+      @Valid @RequestBody RejectRequest request) {
+    UUID actorId = UUID.fromString(jwt.getSubject());
+    decisions.reject(actorId, id, request.reason());
+    return queries.detail(actorId, false, id);
+  }
+
+  @PatchMapping("/{id}/cancel")
+  AppointmentDetailResponse cancel(
+      @AuthenticationPrincipal Jwt jwt,
+      @PathVariable UUID id,
+      @Valid @RequestBody CancelRequest request) {
+    UUID actorId = UUID.fromString(jwt.getSubject());
+    decisions.cancel(actorId, id, request.reason());
+    return queries.detail(actorId, false, id);
   }
 }
