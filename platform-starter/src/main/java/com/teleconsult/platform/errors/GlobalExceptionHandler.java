@@ -12,9 +12,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * Seul gestionnaire d'erreurs HTTP (RFC 9457), journalise une seule fois sans détail sensible.
@@ -25,6 +30,7 @@ public class GlobalExceptionHandler {
 
   private static final Logger LOG = LoggerFactory.getLogger(GlobalExceptionHandler.class);
   private static final String VALIDATION_FAILED = "COMMON_VALIDATION_FAILED";
+  private static final String ROUTE_NOT_FOUND = "COMMON_ROUTE_NOT_FOUND";
   private static final String INTERNAL_ERROR = "COMMON_INTERNAL_ERROR";
 
   @ExceptionHandler(PlatformException.class)
@@ -82,8 +88,38 @@ public class GlobalExceptionHandler {
     return problem(HttpStatus.BAD_REQUEST, VALIDATION_FAILED, "Corps de requête invalide.");
   }
 
+  @ExceptionHandler({
+    MethodArgumentTypeMismatchException.class,
+    MissingServletRequestParameterException.class,
+    ServletRequestBindingException.class
+  })
+  public ProblemDetail handleParamError(Exception ex) {
+    String field =
+        ex instanceof MethodArgumentTypeMismatchException m
+            ? m.getName()
+            : ex instanceof MissingServletRequestParameterException p ? p.getParameterName() : null;
+    String safe = field != null ? field : "param";
+    LOG.warn("Erreur {} : paramètre {}", VALIDATION_FAILED, safe);
+    ProblemDetail pd = problem(HttpStatus.BAD_REQUEST, VALIDATION_FAILED, "Paramètre invalide.");
+    pd.setProperty("errors", List.of(new ValidationError(safe, "Paramètre invalide.")));
+    return pd;
+  }
+
+  @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
+  public ProblemDetail handleNotFound(Exception ex) {
+    LOG.warn("Erreur {} : route introuvable", ROUTE_NOT_FOUND);
+    return problem(HttpStatus.NOT_FOUND, ROUTE_NOT_FOUND, "Route introuvable.");
+  }
+
   @ExceptionHandler(Exception.class)
-  public ProblemDetail handleUnexpected(Exception ex) {
+  public ProblemDetail handleUnexpected(Exception ex) throws Exception {
+    for (Class<?> t = ex.getClass(); t != null; t = t.getSuperclass()) {
+      String n = t.getName();
+      if ("org.springframework.security.access.AccessDeniedException".equals(n)
+          || "org.springframework.security.core.AuthenticationException".equals(n)) {
+        throw ex;
+      }
+    }
     LOG.error("Erreur inattendue", ex);
     return problem(
         HttpStatus.INTERNAL_SERVER_ERROR, INTERNAL_ERROR, "Une erreur interne est survenue.");
