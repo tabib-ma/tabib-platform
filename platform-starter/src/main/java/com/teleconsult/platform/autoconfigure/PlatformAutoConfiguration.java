@@ -1,5 +1,6 @@
 package com.teleconsult.platform.autoconfigure;
 
+import com.teleconsult.platform.correlation.CorrelationIdFilter;
 import com.teleconsult.platform.errors.GlobalExceptionHandler;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -16,5 +17,12 @@ public class PlatformAutoConfiguration {
   @ConditionalOnMissingBean
   GlobalExceptionHandler globalExceptionHandler() {
     return new GlobalExceptionHandler();
+  }
+
+  @Bean
+  @ConditionalOnWebApplication(type = Type.SERVLET)
+  @ConditionalOnMissingBean
+  CorrelationIdFilter correlationIdFilter() {
+    return new CorrelationIdFilter();
   }
 }
