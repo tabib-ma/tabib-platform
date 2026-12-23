@@ -2,11 +2,13 @@ package com.teleconsult.appointment.infrastructure.persistence;
 
 import com.teleconsult.appointment.domain.model.AppointmentStatus;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -33,9 +35,11 @@ public class AppointmentJpaEntity {
   @Column(nullable = false, length = 16)
   private AppointmentStatus status;
 
+  @Convert(converter = ReasonCipher.class)
   @Column(columnDefinition = "text")
   private String reason;
 
+  @Convert(converter = ReasonCipher.class)
   @Column(name = "cancel_reason", columnDefinition = "text")
   private String cancelReason;
 
@@ -53,6 +57,9 @@ public class AppointmentJpaEntity {
 
   @Column(name = "created_at", nullable = false)
   private Instant createdAt;
+
+  /** Nul avant l'insertion : Spring Data distingue ainsi une création d'une modification. */
+  @Version private Long version;
 
   protected AppointmentJpaEntity() {}
 

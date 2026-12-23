@@ -2,6 +2,7 @@ package com.teleconsult.appointment.domain.port;
 
 import com.teleconsult.appointment.domain.model.Appointment;
 import com.teleconsult.appointment.domain.model.AppointmentSnapshot;
+import com.teleconsult.appointment.domain.model.AppointmentStatus;
 import com.teleconsult.appointment.domain.model.TimeSlot;
 import java.time.Instant;
 import java.util.List;
@@ -19,9 +20,11 @@ public interface AppointmentRepository {
 
   Optional<AppointmentSnapshot> findSnapshot(UUID id);
 
-  List<AppointmentSnapshot> findSnapshotsForUser(UUID userId, int page, int size);
+  /** Rendez-vous où l'utilisateur est patient ou médecin ; statut nul : tous les statuts. */
+  List<AppointmentSnapshot> findSnapshotsForUser(
+      UUID userId, AppointmentStatus status, int page, int size);
 
-  long countForUser(UUID userId);
+  long countForUser(UUID userId, AppointmentStatus status);
 
   List<AppointmentSnapshot> findActiveByDoctorBetween(UUID doctorId, Instant from, Instant to);
 
