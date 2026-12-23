@@ -8,6 +8,7 @@ import com.nimbusds.jwt.proc.DefaultJWTProcessor;
 import com.teleconsult.auth.keys.service.SigningKeyService;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -18,8 +19,13 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtClaimValidator;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
@@ -61,11 +67,23 @@ public class SecurityConfig {
   }
 
   @Bean
-  JwtDecoder jwtDecoder(SigningKeyService signingKeyService) {
+  JwtDecoder jwtDecoder(SigningKeyService signingKeyService, AuthProperties properties) {
     JWKSource<SecurityContext> source = signingKeyService.jwkSource();
     DefaultJWTProcessor<SecurityContext> processor = new DefaultJWTProcessor<>();
     processor.setJWSKeySelector(new JWSVerificationKeySelector<>(JWSAlgorithm.RS256, source));
-    return new NimbusJwtDecoder(processor);
+    NimbusJwtDecoder decoder = new NimbusJwtDecoder(processor);
+    decoder.setJwtValidator(accessTokenValidator(properties));
+    return decoder;
+  }
+
+  /** Contrat : contracts/http/auth/jwt-claims.schema.json. Refuse aussi le jeton MFA temporaire. */
+  private static OAuth2TokenValidator<Jwt> accessTokenValidator(AuthProperties properties) {
+    return new DelegatingOAuth2TokenValidator<>(
+        JwtValidators.createDefaultWithIssuer(properties.issuer()),
+        new JwtClaimValidator<List<String>>(
+            "aud", aud -> aud != null && aud.contains(properties.audience())),
+        new JwtClaimValidator<List<String>>("roles", roles -> roles != null && !roles.isEmpty()),
+        new JwtClaimValidator<Boolean>("mfa", Objects::nonNull));
   }
 
   private static JwtAuthenticationConverter authenticationConverter() {
