@@ -1,5 +1,6 @@
 package com.teleconsult.auth.account.service;
 
+import com.teleconsult.auth.config.AuthProperties;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
@@ -8,14 +9,20 @@ import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * Chiffre le telephone au repos (AES-GCM). Le numero n'est jamais relu par l'application (jamais
- * renvoye dans un profil), donc une cle de session suffit.
+ * Chiffre le telephone au repos (AES-GCM) avec la cle TABIB_SECURITY_PHONEKEY (32 octets en
+ * base64). Sans cle configuree, une cle temporaire est creee : les numeros enregistres seront
+ * illisibles apres un redemarrage.
  */
 @Component
 public class PhoneCipher {
+
+  private static final Logger LOG = LoggerFactory.getLogger(PhoneCipher.class);
 
   private static final int IV_LENGTH = 12;
   private static final int TAG_BITS = 128;
@@ -23,8 +30,14 @@ public class PhoneCipher {
 
   private final SecretKey key;
 
-  public PhoneCipher() {
-    this.key = generateKey();
+  public PhoneCipher(AuthProperties properties) {
+    String configured = properties.phoneKey();
+    if (configured == null || configured.isBlank()) {
+      LOG.warn("tabib.security.phone-key absente : cle temporaire pour les telephones");
+      this.key = generateKey();
+    } else {
+      this.key = new SecretKeySpec(Base64.getDecoder().decode(configured), "AES");
+    }
   }
 
   /** Renvoie le telephone chiffre (iv + texte chiffre, en base64), ou null si absent. */
