@@ -34,6 +34,18 @@ public class SpecialtyAdminService {
     return SpecialtyResponse.from(specialty);
   }
 
+  @Transactional
+  public void delete(String code) {
+    if (!repository.existsById(code)) {
+      throw new DoctorException(DoctorErrorCode.NOT_FOUND, "Specialite introuvable.");
+    }
+    if (repository.isInUse(code)) {
+      throw new DoctorException(
+          DoctorErrorCode.SPECIALTY_IN_USE, "Specialite utilisee par au moins un medecin.");
+    }
+    repository.deleteById(code);
+  }
+
   private static DoctorException unknown() {
     return new DoctorException(DoctorErrorCode.SPECIALTY_UNKNOWN, "Specialite inconnue.");
   }

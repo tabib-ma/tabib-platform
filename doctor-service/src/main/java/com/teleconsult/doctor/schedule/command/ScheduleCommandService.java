@@ -43,7 +43,9 @@ public class ScheduleCommandService {
   public void replaceSchedule(
       UUID doctorId, String timezone, int slotDurationMinutes, List<WeeklySlotInput> slots) {
     DoctorProfile profile =
-        profiles.findById(doctorId).orElseThrow(ScheduleCommandService::profileNotFound);
+        profiles
+            .findByIdForScheduleUpdate(doctorId)
+            .orElseThrow(ScheduleCommandService::profileNotFound);
     validateTimezone(timezone);
     validateSlots(slots);
     profile.updateSchedule(timezone, slotDurationMinutes);
