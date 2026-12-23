@@ -30,18 +30,17 @@ class AppointmentQueriesTest {
   private final AppointmentRepository repository = mock(AppointmentRepository.class);
 
   private static AppointmentSnapshot snapshot(UUID id, AppointmentStatus status) {
-    return new AppointmentSnapshot(
-        id, PATIENT, DOCTOR, START, END, status, "motif", null, CREATED);
+    return new AppointmentSnapshot(id, PATIENT, DOCTOR, START, END, status, "motif", null, CREATED);
   }
 
   @Test
   void listeLesRendezVousDuPatient() {
     AppointmentQueryService service = new AppointmentQueryService(repository);
     AppointmentSnapshot snap = snapshot(UUID.randomUUID(), AppointmentStatus.CONFIRMED);
-    when(repository.findSnapshotsForUser(PATIENT, 0, 20)).thenReturn(List.of(snap));
-    when(repository.countForUser(PATIENT)).thenReturn(1L);
+    when(repository.findSnapshotsForUser(PATIENT, null, 0, 20)).thenReturn(List.of(snap));
+    when(repository.countForUser(PATIENT, null)).thenReturn(1L);
 
-    AppointmentPageResponse page = service.myAppointments(PATIENT, 0, 20);
+    AppointmentPageResponse page = service.myAppointments(PATIENT, null, 0, 20);
 
     assertThat(page.content()).hasSize(1);
     assertThat(page.totalElements()).isEqualTo(1L);

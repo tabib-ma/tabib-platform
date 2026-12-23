@@ -3,6 +3,7 @@ package com.teleconsult.appointment.application.query;
 import com.teleconsult.appointment.domain.exception.AppointmentErrorCode;
 import com.teleconsult.appointment.domain.exception.AppointmentException;
 import com.teleconsult.appointment.domain.model.AppointmentSnapshot;
+import com.teleconsult.appointment.domain.model.AppointmentStatus;
 import com.teleconsult.appointment.domain.port.AppointmentRepository;
 import java.time.Instant;
 import java.util.List;
@@ -15,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AppointmentQueryService {
 
   private static final int DEFAULT_SIZE = 20;
-  private static final int MAX_SIZE = 50;
+  private static final int MAX_SIZE = 100;
 
   private final AppointmentRepository repository;
 
@@ -24,14 +25,15 @@ public class AppointmentQueryService {
   }
 
   @Transactional(readOnly = true)
-  public AppointmentPageResponse myAppointments(UUID userId, int page, int size) {
+  public AppointmentPageResponse myAppointments(
+      UUID userId, AppointmentStatus status, int page, int size) {
     int safePage = Math.max(page, 0);
     int safeSize = clamp(size);
     List<AppointmentViewResponse> content =
-        repository.findSnapshotsForUser(userId, safePage, safeSize).stream()
+        repository.findSnapshotsForUser(userId, status, safePage, safeSize).stream()
             .map(AppointmentViewResponse::from)
             .toList();
-    long total = repository.countForUser(userId);
+    long total = repository.countForUser(userId, status);
     return new AppointmentPageResponse(content, safePage, safeSize, total);
   }
 

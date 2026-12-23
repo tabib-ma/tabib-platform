@@ -3,6 +3,7 @@ package com.teleconsult.appointment.application.command;
 import com.teleconsult.appointment.domain.exception.AppointmentErrorCode;
 import com.teleconsult.appointment.domain.exception.AppointmentException;
 import com.teleconsult.appointment.domain.model.Appointment;
+import com.teleconsult.appointment.domain.model.AppointmentStatus;
 import com.teleconsult.appointment.domain.model.Consultation;
 import com.teleconsult.appointment.domain.model.ConsultationWindow;
 import com.teleconsult.appointment.domain.port.AppointmentRepository;
@@ -53,6 +54,9 @@ public class ConsultationHandler {
       throw new AppointmentException(
           AppointmentErrorCode.FORBIDDEN, "Acces interdit a ce rendez-vous.");
     }
+    if (appointment.status() != AppointmentStatus.IN_PROGRESS) {
+      throw notStarted();
+    }
     Consultation consultation =
         appointment.consultation().orElseThrow(ConsultationHandler::notStarted);
     String url = videoRoom.roomUrl(consultation.roomName());
@@ -69,6 +73,7 @@ public class ConsultationHandler {
 
   private static AppointmentException notStarted() {
     return new AppointmentException(
-        AppointmentErrorCode.OUTSIDE_CONSULTATION_WINDOW, "La teleconsultation n'a pas demarre.");
+        AppointmentErrorCode.OUTSIDE_CONSULTATION_WINDOW,
+        "La téléconsultation n'est pas en cours.");
   }
 }
