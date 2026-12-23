@@ -17,6 +17,9 @@ interface AppointmentJpaRepository extends JpaRepository<AppointmentJpaEntity, U
 
   long countByPatientIdOrDoctorId(UUID patientId, UUID doctorId);
 
+  List<AppointmentJpaEntity> findByStartAtGreaterThanEqualAndStartAtLessThan(
+      Instant from, Instant to);
+
   @Query(
       "select a from AppointmentJpaEntity a where a.doctorId = :doctorId and a.status in :statuses and a.startAt < :toExclusive and a.endAt > :fromExclusive order by a.startAt")
   List<AppointmentJpaEntity> findActiveForDoctorBetween(
