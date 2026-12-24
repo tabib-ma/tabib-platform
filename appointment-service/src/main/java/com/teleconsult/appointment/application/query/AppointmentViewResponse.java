@@ -17,11 +17,15 @@ public record AppointmentViewResponse(
     Instant createdAt) {
 
   public static AppointmentViewResponse from(AppointmentSnapshot snapshot) {
+    return from(snapshot, null);
+  }
+
+  public static AppointmentViewResponse from(AppointmentSnapshot snapshot, String doctorName) {
     return new AppointmentViewResponse(
         snapshot.id(),
         snapshot.patientId(),
         snapshot.doctorId(),
-        null,
+        doctorName,
         snapshot.startAt(),
         snapshot.endAt(),
         snapshot.status(),
