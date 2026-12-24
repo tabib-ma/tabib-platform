@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components -- hook/util co-localisé avec des composants */
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { tokenStore } from '../../shared/api';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { refreshSession, tokenStore } from '../../shared/api';
 import type { Role, UserProfile } from '../../shared/api/types';
 import * as authApi from './api';
 import type { LoginInput } from './api';
@@ -9,6 +10,8 @@ export type LoginOutcome = { user: UserProfile } | { mfaToken: string };
 
 interface AuthContextValue {
   user: UserProfile | null;
+  /** Vrai tant que la session n'a pas été cherchée au chargement de la page. */
+  restoring: boolean;
   login: (input: LoginInput) => Promise<LoginOutcome>;
   completeMfa: (mfaToken: string, code: string) => Promise<UserProfile>;
   register: (input: {
@@ -26,7 +29,29 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [restoring, setRestoring] = useState(true);
+
+  // Le jeton d'accès vit en mémoire : après un rechargement, le cookie de rafraîchissement le redonne.
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        if (await refreshSession()) {
+          const profile = await authApi.me();
+          if (active) setUser((current) => current ?? profile);
+        }
+      } catch {
+        // Pas de session valide : l'utilisateur se connecte.
+      } finally {
+        if (active) setRestoring(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const finishWithToken = useCallback(async (accessToken: string): Promise<UserProfile> => {
     tokenStore.set(accessToken);
@@ -71,7 +96,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await authApi.logout();
     tokenStore.clear();
     setUser(null);
-  }, []);
+    // Les données du compte précédent ne doivent pas rester pour le suivant.
+    queryClient.clear();
+  }, [queryClient]);
 
   const refreshMe = useCallback(async () => {
     const profile = await authApi.me();
@@ -81,8 +108,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const hasRole = useCallback((roles: Role[]) => (user ? user.roles.some((r) => roles.includes(r)) : false), [user]);
 
   const value = useMemo(
-    () => ({ user, login, completeMfa, register, logout, refreshMe, hasRole }),
-    [user, login, completeMfa, register, logout, refreshMe, hasRole],
+    () => ({ user, restoring, login, completeMfa, register, logout, refreshMe, hasRole }),
+    [user, restoring, login, completeMfa, register, logout, refreshMe, hasRole],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
