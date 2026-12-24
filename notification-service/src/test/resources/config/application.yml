@@ -1,0 +1,9 @@
+# Tests sans serveur SMTP : échouer vite, sans attendre entre les tentatives.
+spring:
+  mail:
+    port: 1
+    properties:
+      "[mail.smtp.connectiontimeout]": 500
+tabib:
+  notification:
+    retry-delay: 10ms
