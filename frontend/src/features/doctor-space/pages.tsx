@@ -47,14 +47,16 @@ const DAYS: Array<{ code: DayOfWeek; label: string }> = [
 ];
 
 export function DoctorRequestsPage() {
-  const { data, isLoading } = useMyAppointments('PENDING');
+  const { data, isLoading, isError } = useMyAppointments('PENDING');
   const pending = data?.content ?? [];
   if (isLoading) return <Spinner />;
 
   return (
     <div className="stack">
       <PageHeader title="Demandes de rendez-vous" subtitle="Acceptez ou refusez les demandes des patients." />
-      {pending.length === 0 ? (
+      {isError ? (
+        <Alert variant="danger">Les demandes n'ont pas pu être chargées. Réessayez.</Alert>
+      ) : pending.length === 0 ? (
         <Card className="card-pad">
           <EmptyState icon={Inbox} title="Aucune demande en attente" hint="Les nouvelles demandes apparaîtront ici." />
         </Card>
@@ -126,14 +128,16 @@ function RequestRow({ appointment }: { appointment: AppointmentView }) {
 const AGENDA = new Set(['CONFIRMED', 'IN_PROGRESS']);
 
 export function DoctorAgendaPage() {
-  const { data, isLoading } = useMyAppointments();
+  const { data, isLoading, isError } = useMyAppointments();
   const items = (data?.content ?? []).filter((a) => AGENDA.has(a.status)).sort((a, b) => a.startAt.localeCompare(b.startAt));
   if (isLoading) return <Spinner />;
 
   return (
     <div className="stack">
       <PageHeader title="Mon agenda" subtitle="Vos consultations confirmées et en cours." />
-      {items.length === 0 ? (
+      {isError ? (
+        <Alert variant="danger">L'agenda n'a pas pu être chargé. Réessayez.</Alert>
+      ) : items.length === 0 ? (
         <Card className="card-pad">
           <EmptyState icon={CalendarCheck} title="Aucune consultation prévue" hint="Les rendez-vous acceptés apparaîtront ici." action={<Link to="/medecin" className="btn btn-soft">Voir les demandes</Link>} />
         </Card>
@@ -222,6 +226,7 @@ function ProfileCard() {
     <ProfileForm
       key={d?.id ?? 'new'}
       specialties={specialties.data ?? []}
+      doctorId={d?.id ?? null}
       verificationStatus={d?.verificationStatus ?? null}
       isError={profile.isError}
       initial={{
@@ -238,11 +243,13 @@ function ProfileCard() {
 function ProfileForm({
   initial,
   specialties,
+  doctorId,
   verificationStatus,
   isError,
 }: {
   initial: ProfileFormState;
   specialties: Specialty[];
+  doctorId: string | null;
   verificationStatus: VerificationStatus | null;
   isError: boolean;
 }) {
@@ -279,6 +286,7 @@ function ProfileForm({
           <h3 style={{ fontSize: 17 }}>Fiche publique</h3>
           {verificationStatus ? <Badge variant={verificationStatus === 'VERIFIED' ? 'accent' : 'warn'}>{verificationStatus === 'VERIFIED' ? 'Vérifié' : 'En attente de vérification'}</Badge> : null}
         </div>
+        {doctorId && verificationStatus !== 'VERIFIED' ? <Alert variant="info">Identifiant à donner à l'administrateur pour la vérification : {doctorId}</Alert> : null}
         {isError ? <Alert variant="info">Renseignez votre fiche ci dessous puis enregistrez.</Alert> : null}
         <form className="stack" onSubmit={submit}>
           <Field label="Nom affiché"><Input value={form.displayName} required minLength={3} onChange={(e) => setForm({ ...form, displayName: e.target.value })} /></Field>
@@ -310,12 +318,24 @@ function ScheduleCard() {
   const schedule = useMySchedule();
   if (schedule.isLoading) return <Card className="card-pad"><Spinner /></Card>;
   const d = schedule.data;
+  // Sans l'horaire actuel, pas de formulaire : l'enregistrer effacerait les plages existantes.
+  if (!d) {
+    return (
+      <Card className="card-pad">
+        <div className="stack">
+          <h3 style={{ fontSize: 17 }}>Horaire hebdomadaire</h3>
+          <Alert variant="danger">Votre horaire n'a pas pu être chargé.</Alert>
+          <div><Button type="button" variant="soft" size="sm" loading={schedule.isFetching} onClick={() => void schedule.refetch()}>Réessayer</Button></div>
+        </div>
+      </Card>
+    );
+  }
   return (
     <ScheduleForm
-      key={d?.version ?? 'new'}
-      initialTimezone={d?.timezone ?? 'Africa/Casablanca'}
-      initialDuration={d?.slotDurationMinutes ?? 30}
-      initialSlots={d?.weeklySlots ?? []}
+      key={d.version}
+      initialTimezone={d.timezone}
+      initialDuration={d.slotDurationMinutes}
+      initialSlots={d.weeklySlots}
     />
   );
 }
@@ -396,6 +416,16 @@ function AbsencesCard() {
   const [error, setError] = useState('');
   const absences = useMemo(() => schedule.data?.absences ?? [], [schedule.data]);
 
+  async function removeOne(id: string) {
+    setError('');
+    try {
+      await remove.mutateAsync(id);
+      toast.push('Absence retirée.', 'ok');
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Suppression impossible.');
+    }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
@@ -420,7 +450,7 @@ function AbsencesCard() {
             {absences.map((a) => (
               <div key={a.id} className="spread" style={{ paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>
                 <span>{formatShortDate(a.from)} au {formatShortDate(a.to)}{a.reason ? ` · ${a.reason}` : ''}</span>
-                <Button variant="danger-soft" size="sm" icon={Trash2} loading={remove.isPending} onClick={async () => { await remove.mutateAsync(a.id); toast.push('Absence retirée.', 'ok'); }}>Retirer</Button>
+                <Button variant="danger-soft" size="sm" icon={Trash2} loading={remove.isPending} onClick={() => removeOne(a.id)}>Retirer</Button>
               </div>
             ))}
           </div>

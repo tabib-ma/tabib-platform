@@ -1,9 +1,12 @@
-/** Racine de l'application : routes et fournisseurs (React Query, session) à brancher ici. */
+import { RouterProvider } from 'react-router';
+import { AppProviders } from './providers';
+import { router } from './router';
+
+/** Racine de l'application : fournisseurs (React Query, session, toasts) puis routeur. */
 export function App() {
   return (
-    <main>
-      <h1>Tabib</h1>
-      <p>Téléconsultation et prise de rendez-vous médicaux.</p>
-    </main>
+    <AppProviders>
+      <RouterProvider router={router} />
+    </AppProviders>
   );
 }

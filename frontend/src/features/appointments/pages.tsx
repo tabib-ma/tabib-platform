@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, CalendarDays, CalendarPlus, CalendarX2, MessageSquare, Search, Video } from 'lucide-react';
+import { ApiError } from '../../shared/api';
 import type { AppointmentView } from '../../shared/api/types';
 import { formatDateTime } from '../../shared/lib';
 import { useAuth } from '../auth';
+import { useDoctor } from '../doctors/hooks';
 import { Alert, Avatar, Button, Card, EmptyState, Field, Modal, PageHeader, Spinner, StatusBadge, Textarea, useToast } from '../../shared/ui';
 import { useAppointment, useAppointmentActions, useConsultationJoin, useMyAppointments } from './hooks';
 
@@ -61,11 +63,24 @@ export function PatientHome() {
 }
 
 export function PatientAppointmentRow({ appointment }: { appointment: AppointmentView }) {
-  const name = appointment.doctorName ?? 'Votre médecin';
+  const doctor = useDoctor(appointment.doctorName ? '' : appointment.doctorId);
+  const name = appointment.doctorName ?? doctor.data?.displayName ?? 'Votre médecin';
   const actions = useAppointmentActions();
   const toast = useToast();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reason, setReason] = useState('');
+  const [error, setError] = useState('');
+
+  async function cancel() {
+    setError('');
+    try {
+      await actions.cancel.mutateAsync({ id: appointment.id, reason: reason || undefined });
+      toast.push('Rendez-vous annulé.', 'ok');
+      setCancelOpen(false);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Annulation impossible.');
+    }
+  }
 
   return (
     <Card className="card-pad">
@@ -102,11 +117,7 @@ export function PatientAppointmentRow({ appointment }: { appointment: Appointmen
             <Button
               variant="danger"
               loading={actions.cancel.isPending}
-              onClick={async () => {
-                await actions.cancel.mutateAsync({ id: appointment.id, reason: reason || undefined });
-                toast.push('Rendez-vous annulé.', 'ok');
-                setCancelOpen(false);
-              }}
+              onClick={cancel}
             >
               Confirmer l'annulation
             </Button>
@@ -118,6 +129,7 @@ export function PatientAppointmentRow({ appointment }: { appointment: Appointmen
           <Field label="Motif">
             <Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Par exemple : empêchement" />
           </Field>
+          {error ? <Alert variant="danger">{error}</Alert> : null}
         </div>
       </Modal>
     </Card>
@@ -125,7 +137,7 @@ export function PatientAppointmentRow({ appointment }: { appointment: Appointmen
 }
 
 export function MyAppointmentsPage() {
-  const { data, isLoading } = useMyAppointments();
+  const { data, isLoading, isError } = useMyAppointments();
   const items = data?.content ?? [];
   const upcoming = items.filter((a) => UPCOMING.has(a.status)).sort((a, b) => a.startAt.localeCompare(b.startAt));
   const past = items.filter((a) => !UPCOMING.has(a.status)).sort((a, b) => b.startAt.localeCompare(a.startAt));
@@ -136,7 +148,9 @@ export function MyAppointmentsPage() {
     <div className="stack">
       <PageHeader title="Mes rendez-vous" subtitle="Vos demandes, confirmations et consultations." actions={<Link to="/app/medecins" className="btn btn-primary btn-sm"><CalendarPlus size={16} /> Nouveau rendez-vous</Link>} />
 
-      {items.length === 0 ? (
+      {isError ? <Alert variant="danger">Vos rendez-vous n'ont pas pu être chargés. Réessayez.</Alert> : null}
+
+      {items.length === 0 && !isError ? (
         <Card className="card-pad">
           <EmptyState icon={CalendarX2} title="Vous n'avez pas encore de rendez-vous" action={<Link to="/app/medecins" className="btn btn-primary">Trouver un médecin</Link>} />
         </Card>
@@ -169,6 +183,7 @@ export function ConsultationRoomPage() {
   const { data, isLoading } = useAppointment(id);
   const open = data?.status === 'IN_PROGRESS';
   const join = useConsultationJoin(id, Boolean(open));
+  const doctor = useDoctor(data && !data.doctorName ? data.doctorId : '');
 
   if (isLoading) return <Spinner />;
   if (!data) {
@@ -187,7 +202,7 @@ export function ConsultationRoomPage() {
         <button className="btn btn-link" style={{ alignSelf: 'flex-start' }} onClick={() => navigate(-1)}>
           <ArrowLeft size={16} /> Retour
         </button>
-        <PageHeader title="Téléconsultation" subtitle={`${data.doctorName ?? 'Votre médecin'} · ${formatDateTime(data.startAt)}`} />
+        <PageHeader title="Téléconsultation" subtitle={`${data.doctorName ?? doctor.data?.displayName ?? 'Votre médecin'} · ${formatDateTime(data.startAt)}`} />
         {open && join.data ? (
           <Card className="card-pad" style={{ padding: 0, overflow: 'hidden' }}>
             <iframe
