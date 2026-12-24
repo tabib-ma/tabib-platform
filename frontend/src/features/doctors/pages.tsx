@@ -69,7 +69,7 @@ function SlotPicker({ slots, selected, onSelect }: { slots: SlotTime[]; selected
     <div className="stack">
       {days.map((group) => (
         <div key={group.day} className="stack" style={{ gap: 10 }}>
-          <div style={{ fontWeight: 700 }}>{formatDay(group.day + 'T00:00:00')}</div>
+          <div style={{ fontWeight: 700 }}>{formatDay(group.day + 'T12:00:00Z')}</div>
           <div className="slots">
             {group.items.map((slot) => (
               <button key={slot.startAt} className={cn('slot', selected === slot.startAt && 'selected')} onClick={() => onSelect(slot)}>

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { ApiError } from '../../shared/api';
 import type { AppointmentView, ConsultationMode, DayOfWeek, Specialty, VerificationStatus, WeeklySlot } from '../../shared/api/types';
-import { formatDateTime, formatShortDate } from '../../shared/lib';
+import { formatDateTime, formatShortDate, moroccoToIso } from '../../shared/lib';
 import {
   Alert,
   Avatar,
@@ -431,7 +431,7 @@ function AbsencesCard() {
     setError('');
     if (!from || !to) return;
     try {
-      await add.mutateAsync({ from: new Date(from).toISOString(), to: new Date(to).toISOString(), reason: reason || undefined });
+      await add.mutateAsync({ from: moroccoToIso(from), to: moroccoToIso(to), reason: reason || undefined });
       toast.push('Absence enregistrée.', 'ok');
       setFrom('');
       setTo('');
