@@ -2,6 +2,7 @@ package com.teleconsult.assistant.application.command;
 
 import com.teleconsult.assistant.domain.exception.AssistantErrorCode;
 import com.teleconsult.assistant.domain.exception.AssistantException;
+import com.teleconsult.assistant.domain.model.DoctorCard;
 import com.teleconsult.assistant.domain.model.EmergencyAlert;
 import com.teleconsult.assistant.domain.model.OrientationOutcome;
 import com.teleconsult.assistant.domain.model.SpecialtySuggestion;
@@ -42,8 +43,9 @@ public class OrientPatientHandler {
     if (alert.isPresent()) {
       return alert.get();
     }
-    // AS-R2 fournira les spécialités actives et anonymisera la question derrière le port.
-    SpecialtySuggestion suggestion = safety.sanitize(ai.suggestSpecialty(question, List.of()));
+    List<String> codes =
+        doctors.activeSpecialties().stream().map(DoctorCard.Specialty::code).toList();
+    SpecialtySuggestion suggestion = safety.sanitize(ai.suggestSpecialty(question, codes), codes);
     return suggestion.withDoctors(doctors.verifiedDoctors(suggestion.specialtyCode(), MAX_DOCTORS));
   }
 
