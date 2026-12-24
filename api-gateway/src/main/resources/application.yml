@@ -2,6 +2,10 @@
 spring:
   application:
     name: api-gateway
+  autoconfigure:
+    # PlatformAutoConfiguration expose des beans servlet absents en WebFlux (jakarta.servlet.Filter).
+    exclude:
+      - com.teleconsult.platform.autoconfigure.PlatformAutoConfiguration
   config:
     import: "optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}"
   cloud:
