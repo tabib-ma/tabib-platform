@@ -138,6 +138,26 @@ class AppointmentFlowIT {
   }
 
   @Test
+  void rejetteLeRejeuDeLaMemeCleIdempotence() throws Exception {
+    String key = UUID.randomUUID().toString();
+    Map<String, String> body =
+        Map.of("doctorId", doctor.toString(), "startAt", start.toString(), "reason", REASON);
+
+    Reply first = send("POST", "/api/appointments", asPatient, body, key);
+    assertThat(first.status()).isEqualTo(201);
+
+    assertProblem(
+        send("POST", "/api/appointments", asPatient, body, key), 409, "APPT_IDEMPOTENCY_REPLAY");
+
+    long active =
+        jdbc.sql("SELECT count(*) FROM appointments WHERE doctor_id = ?")
+            .param(doctor)
+            .query(Long.class)
+            .single();
+    assertThat(active).isEqualTo(1);
+  }
+
+  @Test
   void deuxReservationsSimultaneesNEnDonnentQuUne() {
     List<CompletableFuture<Integer>> attempts = new ArrayList<>();
     for (int i = 0; i < 8; i++) {
@@ -267,10 +287,15 @@ class AppointmentFlowIT {
 
   private Reply send(String method, String path, String as, Object body)
       throws IOException, InterruptedException {
+    return send(method, path, as, body, UUID.randomUUID().toString());
+  }
+
+  private Reply send(String method, String path, String as, Object body, String idempotencyKey)
+      throws IOException, InterruptedException {
     HttpRequest.Builder request =
         HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
             .header("Content-Type", "application/json")
-            .header("Idempotency-Key", UUID.randomUUID().toString())
+            .header("Idempotency-Key", idempotencyKey)
             .method(
                 method,
                 body == null

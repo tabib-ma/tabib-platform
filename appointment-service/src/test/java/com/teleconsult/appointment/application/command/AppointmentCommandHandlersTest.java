@@ -6,9 +6,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.teleconsult.appointment.domain.exception.AppointmentErrorCode;
 import com.teleconsult.appointment.domain.exception.AppointmentException;
 import com.teleconsult.appointment.domain.model.Appointment;
 import com.teleconsult.appointment.domain.model.AppointmentStatus;
@@ -17,6 +19,7 @@ import com.teleconsult.appointment.domain.model.TimeSlot;
 import com.teleconsult.appointment.domain.port.AppointmentRepository;
 import com.teleconsult.appointment.domain.port.DoctorAvailabilityPort;
 import com.teleconsult.appointment.domain.port.DomainEventPublisher;
+import com.teleconsult.appointment.domain.port.IdempotencyStore;
 import com.teleconsult.appointment.domain.port.VideoRoomPort;
 import java.time.Duration;
 import java.time.Instant;
@@ -33,6 +36,7 @@ class AppointmentCommandHandlersTest {
   private final AppointmentRepository repository = mock(AppointmentRepository.class);
   private final DoctorAvailabilityPort availability = mock(DoctorAvailabilityPort.class);
   private final DomainEventPublisher events = mock(DomainEventPublisher.class);
+  private final IdempotencyStore idempotency = mock(IdempotencyStore.class);
   private final VideoRoomPort videoRoom = mock(VideoRoomPort.class);
 
   private static TimeSlot futureSlot(Duration ahead) {
@@ -61,7 +65,8 @@ class AppointmentCommandHandlersTest {
 
   @Test
   void reserveUnRendezVous() {
-    BookAppointmentHandler handler = new BookAppointmentHandler(repository, availability, events);
+    BookAppointmentHandler handler =
+        new BookAppointmentHandler(repository, availability, events, idempotency);
     Instant start = Instant.now().plus(Duration.ofHours(3));
     TimeSlot slot = new TimeSlot(start, start.plus(Duration.ofMinutes(30)));
     when(availability.bookableSlot(DOCTOR, start)).thenReturn(Optional.of(slot));
@@ -69,44 +74,63 @@ class AppointmentCommandHandlersTest {
     when(repository.existsActiveForPatient(eq(PATIENT), any())).thenReturn(false);
     when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-    UUID id = handler.handle(new BookCommand(PATIENT, DOCTOR, start, "motif"));
+    UUID id = handler.handle(new BookCommand(PATIENT, DOCTOR, start, "motif", null));
 
     assertThat(id).isNotNull();
     verify(events).publish(anyList());
   }
 
   @Test
+  void rejetteLeRejeuIdempotent() {
+    BookAppointmentHandler handler =
+        new BookAppointmentHandler(repository, availability, events, idempotency);
+    Instant start = Instant.now().plus(Duration.ofHours(3));
+    when(idempotency.reserveNew("cle-1", PATIENT)).thenReturn(false);
+
+    assertThatThrownBy(
+            () -> handler.handle(new BookCommand(PATIENT, DOCTOR, start, "motif", "cle-1")))
+        .isInstanceOfSatisfying(
+            AppointmentException.class,
+            ex -> assertThat(ex.errorCode()).isEqualTo(AppointmentErrorCode.IDEMPOTENCY_REPLAY));
+    verify(availability, never()).bookableSlot(any(), any());
+    verify(repository, never()).save(any());
+  }
+
+  @Test
   void refuseQuandLeMedecinEstIndisponible() {
-    BookAppointmentHandler handler = new BookAppointmentHandler(repository, availability, events);
+    BookAppointmentHandler handler =
+        new BookAppointmentHandler(repository, availability, events, idempotency);
     Instant start = Instant.now().plus(Duration.ofHours(3));
     when(availability.bookableSlot(any(), any())).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> handler.handle(new BookCommand(PATIENT, DOCTOR, start, null)))
+    assertThatThrownBy(() -> handler.handle(new BookCommand(PATIENT, DOCTOR, start, null, null)))
         .isInstanceOf(AppointmentException.class);
   }
 
   @Test
   void refuseQuandLeCreneauEstPris() {
-    BookAppointmentHandler handler = new BookAppointmentHandler(repository, availability, events);
+    BookAppointmentHandler handler =
+        new BookAppointmentHandler(repository, availability, events, idempotency);
     Instant start = Instant.now().plus(Duration.ofHours(3));
     TimeSlot slot = new TimeSlot(start, start.plus(Duration.ofMinutes(30)));
     when(availability.bookableSlot(DOCTOR, start)).thenReturn(Optional.of(slot));
     when(repository.existsActiveForDoctor(eq(DOCTOR), any())).thenReturn(true);
 
-    assertThatThrownBy(() -> handler.handle(new BookCommand(PATIENT, DOCTOR, start, null)))
+    assertThatThrownBy(() -> handler.handle(new BookCommand(PATIENT, DOCTOR, start, null, null)))
         .isInstanceOf(AppointmentException.class);
   }
 
   @Test
   void refuseQuandLePatientAUnConflit() {
-    BookAppointmentHandler handler = new BookAppointmentHandler(repository, availability, events);
+    BookAppointmentHandler handler =
+        new BookAppointmentHandler(repository, availability, events, idempotency);
     Instant start = Instant.now().plus(Duration.ofHours(3));
     TimeSlot slot = new TimeSlot(start, start.plus(Duration.ofMinutes(30)));
     when(availability.bookableSlot(DOCTOR, start)).thenReturn(Optional.of(slot));
     when(repository.existsActiveForDoctor(eq(DOCTOR), any())).thenReturn(false);
     when(repository.existsActiveForPatient(eq(PATIENT), any())).thenReturn(true);
 
-    assertThatThrownBy(() -> handler.handle(new BookCommand(PATIENT, DOCTOR, start, null)))
+    assertThatThrownBy(() -> handler.handle(new BookCommand(PATIENT, DOCTOR, start, null, null)))
         .isInstanceOf(AppointmentException.class);
   }
 

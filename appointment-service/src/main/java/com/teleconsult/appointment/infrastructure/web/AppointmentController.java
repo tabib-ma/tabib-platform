@@ -50,7 +50,8 @@ class AppointmentController {
       @Valid @RequestBody BookAppointmentRequest request) {
     UUID patientId = user.id();
     BookCommand command =
-        new BookCommand(patientId, request.doctorId(), request.startAt(), request.reason());
+        new BookCommand(
+            patientId, request.doctorId(), request.startAt(), request.reason(), idempotencyKey);
     UUID id = bookHandler.handle(command);
     return queries.detail(patientId, false, id);
   }

@@ -7,6 +7,7 @@ import com.teleconsult.appointment.domain.model.TimeSlot;
 import com.teleconsult.appointment.domain.port.AppointmentRepository;
 import com.teleconsult.appointment.domain.port.DoctorAvailabilityPort;
 import com.teleconsult.appointment.domain.port.DomainEventPublisher;
+import com.teleconsult.appointment.domain.port.IdempotencyStore;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -19,18 +20,26 @@ public class BookAppointmentHandler {
   private final AppointmentRepository repository;
   private final DoctorAvailabilityPort availability;
   private final DomainEventPublisher events;
+  private final IdempotencyStore idempotency;
 
   public BookAppointmentHandler(
       AppointmentRepository repository,
       DoctorAvailabilityPort availability,
-      DomainEventPublisher events) {
+      DomainEventPublisher events,
+      IdempotencyStore idempotency) {
     this.repository = repository;
     this.availability = availability;
     this.events = events;
+    this.idempotency = idempotency;
   }
 
   @Transactional
   public UUID handle(BookCommand command) {
+    if (command.idempotencyKey() != null
+        && !idempotency.reserveNew(command.idempotencyKey(), command.patientId())) {
+      throw new AppointmentException(
+          AppointmentErrorCode.IDEMPOTENCY_REPLAY, "Cette demande a deja ete traitee.");
+    }
     Instant now = Instant.now();
     TimeSlot slot =
         availability
