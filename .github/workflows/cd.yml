@@ -17,7 +17,6 @@ concurrency:
 
 permissions:
   contents: read
-  packages: write
 
 env:
   JAVA_VERSION: "25"
@@ -27,6 +26,9 @@ jobs:
   images:
     name: build-and-push
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
@@ -72,25 +74,39 @@ jobs:
   deploy:
     name: deploy
     needs: images
+    # L'environnement "production" porte l'approbation et les identifiants Azure.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     environment: production
+    permissions:
+      id-token: write # jeton OIDC pour Azure : aucun mot de passe stocké
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Connexion à Azure (OIDC)
+        uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2.3.2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Déployer la pile avec les images publiées
+      - name: Lancer deploy.sh sur la VM (sans SSH)
         env:
-          OWNER: ${{ github.repository_owner }}
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          VM_NAME: ${{ vars.AZURE_VM_NAME }}
           GIT_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          owner_lc=$(echo "$OWNER" | tr '[:upper:]' '[:lower:]')
-          export TABIB_REGISTRY="$REGISTRY/$owner_lc"
-          export TABIB_TAG="${GIT_SHA:0:7}"
-          echo "Déploiement de la révision $TABIB_TAG depuis $TABIB_REGISTRY."
-          # Sur un runner self-hosted relié au serveur de production (ou via SSH),
-          # décommenter pour tirer les images publiées et (re)démarrer la pile :
-          #   cd infrastructure
-          #   docker compose -f docker-compose.yml -f docker-compose.prod.yml pull
-          #   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-          # L'environnement "production" exige une approbation avant cette étape.
-          echo "Pile prête à être déployée (voir infrastructure/docker-compose.prod.yml)."
+          : "${RESOURCE_GROUP:?variable AZURE_RESOURCE_GROUP absente}"
+          : "${VM_NAME:?variable AZURE_VM_NAME absente}"
+          # deploy.sh est lu dans la révision à déployer. Le dépôt est cloné dans /opt/tabib.
+          remote="set -eu
+          export HOME=/root
+          cd /opt/tabib
+          git fetch --quiet origin $GIT_SHA
+          script=\$(git show $GIT_SHA:infrastructure/deploy/deploy.sh)
+          exec bash -c \"\$script\" deploy.sh $GIT_SHA"
+          output=$(az vm run-command invoke --resource-group "$RESOURCE_GROUP" --name "$VM_NAME" \
+            --command-id RunShellScript --scripts "$remote" --query "value[].message" --output tsv)
+          printf '%b\n' "$output"
+          # az réussit même quand le script échoue : seule cette ligne prouve le succès.
+          grep -q "TABIB_DEPLOY_OK $GIT_SHA" <<<"$output"
