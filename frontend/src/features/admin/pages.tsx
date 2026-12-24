@@ -9,7 +9,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { ApiError } from '../../shared/api';
-import type { AppointmentStatus, Role, UserStatus } from '../../shared/api/types';
+import type { AppointmentStatus, DoctorMe, Role, UserStatus } from '../../shared/api/types';
 import { fullName } from '../../shared/lib';
 import {
   Alert,
@@ -20,10 +20,12 @@ import {
   EmptyState,
   Field,
   Input,
+  Modal,
   PageHeader,
   Select,
   Spinner,
   Stat,
+  Textarea,
   useToast,
 } from '../../shared/ui';
 import {
@@ -31,6 +33,7 @@ import {
   useChangeUserStatus,
   useCreateSpecialty,
   useDeleteSpecialty,
+  usePendingDoctors,
   useStats,
   useUsers,
   useVerifyDoctor,
@@ -111,21 +114,31 @@ export function AdminStatsPage() {
 }
 
 export function AdminVerificationPage() {
+  const [page, setPage] = useState(0);
+  const doctors = usePendingDoctors(page);
   const verify = useVerifyDoctor();
   const toast = useToast();
-  const [doctorId, setDoctorId] = useState('');
-  const [status, setStatus] = useState<'VERIFIED' | 'REJECTED'>('VERIFIED');
+  const [refused, setRefused] = useState<DoctorMe | null>(null);
   const [comment, setComment] = useState('');
   const [error, setError] = useState('');
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  const data = doctors.data;
+  const totalPages = data ? Math.max(1, Math.ceil(data.totalElements / data.size)) : 1;
+
+  function openRefusal(doctor: DoctorMe | null) {
+    setError('');
+    setComment('');
+    setRefused(doctor);
+  }
+
+  async function decide(doctor: DoctorMe, status: 'VERIFIED' | 'REJECTED', reason?: string) {
     setError('');
     try {
-      const d = await verify.mutateAsync({ id: doctorId.trim(), status, comment: comment || undefined });
-      toast.push(`${d.displayName} : ${status === 'VERIFIED' ? 'vérifié' : 'refusé'}.`, 'ok');
-      setDoctorId('');
-      setComment('');
+      await verify.mutateAsync({ id: doctor.id, status, comment: reason });
+      toast.push(`${doctor.displayName} : ${status === 'VERIFIED' ? 'validé' : 'refusé'}.`, 'ok');
+      setRefused(null);
+      // La dernière ligne de la page vient de partir : revenir à la page précédente.
+      if (page > 0 && data?.content.length === 1) setPage(page - 1);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Action impossible.');
     }
@@ -133,29 +146,66 @@ export function AdminVerificationPage() {
 
   return (
     <div className="stack">
-      <PageHeader title="Vérification des médecins" subtitle="Validez ou refusez un médecin par son identifiant." />
-      <Card className="card-pad" style={{ maxWidth: 620 }}>
-        <form className="stack" onSubmit={submit}>
-          <Field label="Identifiant du médecin" hint="UUID de la fiche médecin à traiter.">
-            <Input value={doctorId} required onChange={(e) => setDoctorId(e.target.value)} placeholder="doc-5" />
-          </Field>
-          <Field label="Décision">
-            <Select value={status} onChange={(e) => setStatus(e.target.value as 'VERIFIED' | 'REJECTED')}>
-              <option value="VERIFIED">Vérifier</option>
-              <option value="REJECTED">Refuser</option>
-            </Select>
-          </Field>
-          <Field label="Commentaire" hint={status === 'REJECTED' ? 'Obligatoire en cas de refus.' : 'Facultatif.'}>
-            <Input value={comment} onChange={(e) => setComment(e.target.value)} />
+      <PageHeader title="Vérification des médecins" subtitle="Validez ou refusez les médecins en attente." />
+      {error && !refused ? <Alert variant="danger">{error}</Alert> : null}
+
+      {doctors.isLoading ? (
+        <Spinner />
+      ) : doctors.isError ? (
+        <Alert variant="danger">La liste des médecins n'a pas pu être chargée. Réessayez.</Alert>
+      ) : (data?.content.length ?? 0) === 0 ? (
+        <Card className="card-pad"><EmptyState icon={BadgeCheck} title="Aucun médecin à vérifier" /></Card>
+      ) : (
+        <Card className="card-pad" style={{ padding: 0, overflow: 'hidden' }}>
+          <table className="table">
+            <thead><tr><th>Nom</th><th>Numéro d'inscription</th><th>Spécialités</th><th style={{ textAlign: 'right' }}>Action</th></tr></thead>
+            <tbody>
+              {data?.content.map((d) => (
+                <tr key={d.id}>
+                  <td><div className="row"><Avatar name={d.displayName} /><span style={{ fontWeight: 600 }}>{d.displayName}</span></div></td>
+                  <td>{d.licenseNumber}</td>
+                  <td>{d.specialties.map((s) => s.name).join(', ') || <span className="muted">Aucune</span>}</td>
+                  <td>
+                    <div className="row" style={{ justifyContent: 'flex-end' }}>
+                      <Button size="sm" variant="soft" icon={ShieldCheck} disabled={verify.isPending} onClick={() => void decide(d, 'VERIFIED')}>Valider</Button>
+                      <Button size="sm" variant="danger-soft" icon={XCircle} disabled={verify.isPending} onClick={() => openRefusal(d)}>Refuser</Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
+      )}
+
+      {totalPages > 1 ? (
+        <div className="row" style={{ justifyContent: 'center', gap: 12 }}>
+          <Button variant="ghost" size="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>Précédent</Button>
+          <span className="muted">Page {page + 1} / {totalPages}</span>
+          <Button variant="ghost" size="sm" disabled={page + 1 >= totalPages} onClick={() => setPage((p) => p + 1)}>Suivant</Button>
+        </div>
+      ) : null}
+
+      {refused ? (
+        <Modal
+          open
+          title={`Refuser ${refused.displayName}`}
+          onClose={() => openRefusal(null)}
+          footer={
+            <>
+              <Button variant="ghost" onClick={() => openRefusal(null)}>Annuler</Button>
+              <Button variant="danger" loading={verify.isPending} disabled={!comment.trim()} onClick={() => void decide(refused, 'REJECTED', comment.trim())}>
+                Confirmer le refus
+              </Button>
+            </>
+          }
+        >
+          <Field label="Commentaire" hint="Obligatoire, 300 caractères au plus.">
+            <Textarea aria-label="Commentaire" value={comment} maxLength={300} rows={3} onChange={(e) => setComment(e.target.value)} />
           </Field>
           {error ? <Alert variant="danger">{error}</Alert> : null}
-          <div>
-            <Button type="submit" icon={ShieldCheck} loading={verify.isPending} disabled={!doctorId.trim() || (status === 'REJECTED' && !comment.trim())}>
-              Appliquer la décision
-            </Button>
-          </div>
-        </form>
-      </Card>
+        </Modal>
+      ) : null}
     </div>
   );
 }
