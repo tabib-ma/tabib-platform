@@ -33,6 +33,12 @@ interface AppointmentJpaRepository extends JpaRepository<AppointmentJpaEntity, U
   List<AppointmentJpaEntity> findByStartAtGreaterThanEqualAndStartAtLessThan(
       Instant from, Instant to);
 
+  List<AppointmentJpaEntity> findByStatusAndStartAtGreaterThanEqualAndStartAtLessThan(
+      AppointmentStatus status, Instant from, Instant to);
+
+  List<AppointmentJpaEntity> findByStatusAndStartAtLessThan(
+      AppointmentStatus status, Instant threshold);
+
   @Query(
       "select a from AppointmentJpaEntity a where a.doctorId = :doctorId and a.status in :statuses"
           + " and a.startAt < :toExclusive and a.endAt > :fromExclusive order by a.startAt")
