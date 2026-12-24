@@ -11,7 +11,7 @@ PROFILE ?= core
 
 .DEFAULT_GOAL := help
 .PHONY: help prereqs setup fmt lint test it qa qa-fast secrets security branch contracts \
-        jars up up-all down logs ps clean protect-main
+        jars up up-all down logs ps demo-data clean protect-main
 
 help: ## Affiche cette aide
 	@grep -hE '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-14s\033[0m %s\n",$$1,$$2}'
@@ -80,6 +80,9 @@ logs: ## Suit les logs (ex. make logs S=appointment-service)
 
 ps: ## État des conteneurs
 	$(COMPOSE) ps
+
+demo-data: ## Crée les données de démo (plateforme démarrée, rejouable)
+	@bash infrastructure/demo/demo-data.sh
 
 clean: ## Supprime les builds locaux
 	$(MVN) clean
