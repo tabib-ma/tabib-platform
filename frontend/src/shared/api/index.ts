@@ -1,4 +1,4 @@
-export { apiFetch, ApiError } from './apiClient';
+export { apiFetch, ApiError, refreshSession } from './apiClient';
 export type { RequestOptions } from './apiClient';
 export { tokenStore } from './tokenStore';
 export { messageForCode } from './errors';

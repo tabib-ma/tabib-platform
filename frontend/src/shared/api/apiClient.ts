@@ -50,7 +50,8 @@ function headersFor(options: RequestOptions, correlationId: string): Record<stri
 
 let refreshing: Promise<boolean> | null = null;
 
-async function refreshOnce(): Promise<boolean> {
+/** Un seul rafraîchissement à la fois ; sert aussi à rouvrir la session au chargement de la page. */
+export async function refreshSession(): Promise<boolean> {
   if (!refreshing) {
     refreshing = (async () => {
       try {
@@ -95,7 +96,7 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   let raw = await send(url, options, correlationId);
 
   if (raw.status === 401) {
-    const refreshed = await refreshOnce();
+    const refreshed = await refreshSession();
     if (refreshed) raw = await send(url, options, correlationId);
   }
 
