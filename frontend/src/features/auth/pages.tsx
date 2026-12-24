@@ -60,12 +60,6 @@ function AuthShell({ children }: { children: ReactNode }) {
   );
 }
 
-const DEMO = [
-  { label: 'Patient', email: 'patient@tabib.ma' },
-  { label: 'Médecin', email: 'medecin@tabib.ma' },
-  { label: 'Admin', email: 'admin@tabib.ma' },
-];
-
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -111,16 +105,6 @@ export function LoginPage() {
             <Button type="submit" size="lg" block loading={busy}>Se connecter</Button>
           </form>
           <div className="divider" />
-          <div>
-            <p className="muted" style={{ fontSize: 13, marginBottom: 8 }}>Comptes de démonstration (mot de passe demo1234) :</p>
-            <div className="row-wrap">
-              {DEMO.map((d) => (
-                <Button key={d.email} variant="soft" size="sm" onClick={() => { setEmail(d.email); setPassword('demo1234'); }}>
-                  {d.label}
-                </Button>
-              ))}
-            </div>
-          </div>
           <p className="center muted" style={{ fontSize: 14 }}>
             Pas encore de compte ? <Link to="/inscription">Créer un compte</Link>
           </p>
