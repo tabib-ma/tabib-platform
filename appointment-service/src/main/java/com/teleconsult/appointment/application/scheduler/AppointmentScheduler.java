@@ -39,7 +39,9 @@ public class AppointmentScheduler {
   }
 
   /** Envoie le rappel des rendez-vous confirmes qui debutent dans la fenetre d'anticipation. */
-  @Scheduled(fixedDelayString = "${tabib.appointment.reminder-scan-ms:300000}")
+  @Scheduled(
+      fixedDelayString = "${tabib.appointment.reminder-scan-ms:300000}",
+      initialDelayString = "${tabib.appointment.scan-initial-delay-ms:60000}")
   @Transactional
   public void sendDueReminders() {
     Instant now = clock.instant();
@@ -53,7 +55,9 @@ public class AppointmentScheduler {
   }
 
   /** Passe en NO_SHOW les rendez-vous confirmes dont la fenetre de consultation est close. */
-  @Scheduled(fixedDelayString = "${tabib.appointment.no-show-scan-ms:300000}")
+  @Scheduled(
+      fixedDelayString = "${tabib.appointment.no-show-scan-ms:300000}",
+      initialDelayString = "${tabib.appointment.scan-initial-delay-ms:60000}")
   @Transactional
   public void markPastConfirmedAsNoShow() {
     Instant now = clock.instant();

@@ -6,6 +6,7 @@ import com.teleconsult.appointment.domain.model.AppointmentSnapshot;
 import com.teleconsult.appointment.domain.model.AppointmentStatus;
 import com.teleconsult.appointment.domain.port.AppointmentRepository;
 import com.teleconsult.appointment.domain.port.DoctorDirectoryPort;
+import com.teleconsult.appointment.domain.port.ReadAuditPort;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
@@ -23,10 +24,13 @@ public class AppointmentQueryService {
 
   private final AppointmentRepository repository;
   private final DoctorDirectoryPort doctors;
+  private final ReadAuditPort audit;
 
-  public AppointmentQueryService(AppointmentRepository repository, DoctorDirectoryPort doctors) {
+  public AppointmentQueryService(
+      AppointmentRepository repository, DoctorDirectoryPort doctors, ReadAuditPort audit) {
     this.repository = repository;
     this.doctors = doctors;
+    this.audit = audit;
   }
 
   @Transactional(readOnly = true)
@@ -43,6 +47,7 @@ public class AppointmentQueryService {
                 AppointmentViewResponse.from(snapshot, resolveName(names, snapshot.doctorId())))
             .toList();
     long total = repository.countForUser(userId, status);
+    audit.recordListRead(userId);
     return new AppointmentPageResponse(content, safePage, safeSize, total);
   }
 
@@ -55,6 +60,7 @@ public class AppointmentQueryService {
       throw new AppointmentException(
           AppointmentErrorCode.FORBIDDEN, "Acces interdit a ce rendez-vous.");
     }
+    audit.recordDetailRead(userId, appointmentId, admin);
     return AppointmentDetailResponse.from(
         snapshot, doctors.displayName(snapshot.doctorId()).orElse(null));
   }

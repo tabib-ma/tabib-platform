@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.teleconsult.appointment.domain.exception.AppointmentException;
@@ -12,6 +13,7 @@ import com.teleconsult.appointment.domain.model.AppointmentSnapshot;
 import com.teleconsult.appointment.domain.model.AppointmentStatus;
 import com.teleconsult.appointment.domain.port.AppointmentRepository;
 import com.teleconsult.appointment.domain.port.DoctorDirectoryPort;
+import com.teleconsult.appointment.domain.port.ReadAuditPort;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -30,6 +32,7 @@ class AppointmentQueriesTest {
 
   private final AppointmentRepository repository = mock(AppointmentRepository.class);
   private final DoctorDirectoryPort doctors = mock(DoctorDirectoryPort.class);
+  private final ReadAuditPort audit = mock(ReadAuditPort.class);
 
   private static AppointmentSnapshot snapshot(UUID id, AppointmentStatus status) {
     return new AppointmentSnapshot(id, PATIENT, DOCTOR, START, END, status, "motif", null, CREATED);
@@ -37,7 +40,7 @@ class AppointmentQueriesTest {
 
   @Test
   void listeLesRendezVousDuPatient() {
-    AppointmentQueryService service = new AppointmentQueryService(repository, doctors);
+    AppointmentQueryService service = new AppointmentQueryService(repository, doctors, audit);
     AppointmentSnapshot snap = snapshot(UUID.randomUUID(), AppointmentStatus.CONFIRMED);
     when(repository.findSnapshotsForUser(PATIENT, null, 0, 20)).thenReturn(List.of(snap));
     when(repository.countForUser(PATIENT, null)).thenReturn(1L);
@@ -49,11 +52,12 @@ class AppointmentQueriesTest {
     assertThat(page.totalElements()).isEqualTo(1L);
     assertThat(page.content().get(0).doctorId()).isEqualTo(DOCTOR);
     assertThat(page.content().get(0).doctorName()).isEqualTo("Dr Alice Martin");
+    verify(audit).recordListRead(PATIENT);
   }
 
   @Test
   void detailPourUnParticipantExposeLeMotif() {
-    AppointmentQueryService service = new AppointmentQueryService(repository, doctors);
+    AppointmentQueryService service = new AppointmentQueryService(repository, doctors, audit);
     UUID id = UUID.randomUUID();
     AppointmentSnapshot snap = snapshot(id, AppointmentStatus.PENDING);
     when(repository.findSnapshot(id)).thenReturn(Optional.of(snap));
@@ -65,11 +69,12 @@ class AppointmentQueriesTest {
     assertThat(detail.reason()).isEqualTo("motif");
     assertThat(detail.doctorName()).isEqualTo("Dr Alice Martin");
     assertThat(detail.id()).isEqualTo(id);
+    verify(audit).recordDetailRead(PATIENT, id, false);
   }
 
   @Test
   void detailInterditAUnNonParticipant() {
-    AppointmentQueryService service = new AppointmentQueryService(repository, doctors);
+    AppointmentQueryService service = new AppointmentQueryService(repository, doctors, audit);
     UUID id = UUID.randomUUID();
     AppointmentSnapshot snap = snapshot(id, AppointmentStatus.PENDING);
     when(repository.findSnapshot(id)).thenReturn(Optional.of(snap));
@@ -80,7 +85,7 @@ class AppointmentQueriesTest {
 
   @Test
   void detailAutorisePourUnAdmin() {
-    AppointmentQueryService service = new AppointmentQueryService(repository, doctors);
+    AppointmentQueryService service = new AppointmentQueryService(repository, doctors, audit);
     UUID id = UUID.randomUUID();
     AppointmentSnapshot snap = snapshot(id, AppointmentStatus.PENDING);
     when(repository.findSnapshot(id)).thenReturn(Optional.of(snap));
@@ -92,7 +97,7 @@ class AppointmentQueriesTest {
 
   @Test
   void detailIntrouvable() {
-    AppointmentQueryService service = new AppointmentQueryService(repository, doctors);
+    AppointmentQueryService service = new AppointmentQueryService(repository, doctors, audit);
     UUID id = UUID.randomUUID();
     when(repository.findSnapshot(id)).thenReturn(Optional.empty());
 
@@ -102,7 +107,7 @@ class AppointmentQueriesTest {
 
   @Test
   void listeLesCreneauxPris() {
-    AppointmentQueryService service = new AppointmentQueryService(repository, doctors);
+    AppointmentQueryService service = new AppointmentQueryService(repository, doctors, audit);
     when(repository.findActiveByDoctorBetween(eq(DOCTOR), any(), any()))
         .thenReturn(List.of(snapshot(UUID.randomUUID(), AppointmentStatus.CONFIRMED)));
 
