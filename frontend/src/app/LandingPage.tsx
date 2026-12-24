@@ -6,6 +6,7 @@ import {
   Stethoscope,
   Video,
 } from 'lucide-react';
+import { homeForRole, useAuth } from '../features/auth';
 import { Card } from '../shared/ui';
 
 const STEPS = [
@@ -20,6 +21,7 @@ const TRUST = [
 ];
 
 export function LandingPage() {
+  const { user } = useAuth();
   return (
     <div className="landing">
       <section className="landing-hero">
@@ -31,8 +33,14 @@ export function LandingPage() {
             téléconsultation vidéo, le tout au même endroit.
           </p>
           <div className="row-wrap">
-            <Link to="/inscription" className="btn btn-primary btn-lg">Créer un compte</Link>
-            <Link to="/connexion" className="btn btn-soft btn-lg">J'ai déjà un compte</Link>
+            {user ? (
+              <Link to={homeForRole(user.roles)} className="btn btn-primary btn-lg">Mon espace</Link>
+            ) : (
+              <>
+                <Link to="/inscription" className="btn btn-primary btn-lg">Créer un compte</Link>
+                <Link to="/connexion" className="btn btn-soft btn-lg">J'ai déjà un compte</Link>
+              </>
+            )}
           </div>
         </div>
         <div className="landing-hero-card">
@@ -96,13 +104,13 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="landing-cta">
+      {user ? null : <section className="landing-cta">
         <div className="stack" style={{ alignItems: 'center', textAlign: 'center' }}>
           <h2>Prêt à consulter autrement ?</h2>
           <p className="muted">Créez votre compte gratuitement et prenez votre premier rendez-vous.</p>
           <Link to="/inscription" className="btn btn-primary btn-lg">Commencer maintenant</Link>
         </div>
-      </section>
+      </section>}
     </div>
   );
 }
