@@ -2,7 +2,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { CalendarCheck, ShieldCheck, Stethoscope, Video } from 'lucide-react';
-import { ApiError } from '../../shared/api';
+import { ApiError, messageForCode } from '../../shared/api';
 import type { Role } from '../../shared/api/types';
 import { Alert, Button, Card, Field, Input, Select } from '../../shared/ui';
 import { useAuth } from './AuthProvider';
@@ -61,7 +61,7 @@ function AuthShell({ children }: { children: ReactNode }) {
 }
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, expired } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -94,6 +94,7 @@ export function LoginPage() {
             <h1 style={{ fontSize: 24 }}>Connexion</h1>
             <p className="muted" style={{ marginTop: 4 }}>Accédez à votre espace tabib.</p>
           </div>
+          {expired && !error ? <Alert variant="warn">{messageForCode('AUTH_REFRESH_INVALID')}</Alert> : null}
           {error ? <Alert variant="danger">{error}</Alert> : null}
           <form className="stack" onSubmit={submit}>
             <Field label="Email">
