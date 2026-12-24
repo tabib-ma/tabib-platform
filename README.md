@@ -92,8 +92,19 @@ le rendez-vous en attente ou confirmé est passé.
 
 ## Parcours de démo
 
-Les écrans du front ne sont pas encore dans cette version : <http://localhost:5173> n'affiche que la
-page d'accueil. Le parcours se fait donc par l'API, dans un même terminal Git Bash, à la racine.
+### Dans le navigateur
+
+Ouvrez <http://localhost:5173> et connectez-vous avec un compte de démo.
+
+1. `patient1` : **Médecins**, choisir le pédiatre, réserver un créneau.
+2. `pediatre` : **Demandes**, accepter le rendez-vous ; il passe dans **Agenda**.
+3. `patient1` : **Mes rendez-vous**, voir la confirmation, puis annuler.
+4. `admin` : **Indicateurs**, **Comptes** et **Spécialités**.
+5. <http://localhost:8025> : lire les emails envoyés à chaque étape.
+
+### Par l'API
+
+Dans un même terminal Git Bash, à la racine.
 
 **1. Préparer le terminal.** `connexion` rend le jeton d'un compte (valable 15 minutes).
 
@@ -151,14 +162,13 @@ ADMIN=$(connexion admin DEMO_ADMIN_PASSWORD)
 curl -s "$API/api/admin/appointments/stats?from=${DEBUT%T*}&to=${FIN%T*}" -H "Authorization: Bearer $ADMIN"
 ```
 
-**7. Ouvrir Mailpit**, <http://localhost:8025>. La boîte reste vide tant que notification-service
-n'envoie pas d'emails (voir ci-dessous).
+**7. Ouvrir Mailpit**, <http://localhost:8025>, pour lire les emails envoyés.
 
 ## Problèmes connus
 
 | Constat | Explication ou solution |
 | --- | --- |
-| Aucun email dans Mailpit | L'envoi n'est pas encore développé dans notification-service |
+| doctor-service ou appointment-service s'arrête avec « checksum mismatch » | Base créée par une ancienne version : recréer `doctor_db` et `appointment_db`, ce qui efface leurs données |
 | `assistant-service` reste `unhealthy`, `/api/assistant/**` répond 404 | Le service n'est encore qu'un squelette |
 | Front `unhealthy` alors que la page s'affiche | Image construite avant la correction du `HEALTHCHECK` : relancer `make up` |
 | Aucun rendez-vous terminé dans la démo | La téléconsultation ne démarre que de 10 minutes avant à 30 minutes après l'heure prévue |
