@@ -13,8 +13,8 @@ public interface DoctorDirectoryPort {
   /**
    * Nom public du médecin, vide s'il est inconnu.
    *
-   * @throws com.teleconsult.platform.errors.TechnicalException si doctor-service est indisponible ;
-   *     inutile alors de demander d'autres noms
+   * @throws com.teleconsult.platform.errors.TechnicalException si doctor-service échoue pour ce
+   *     médecin ou ne répond pas ; après un silence, l'échec est immédiat, le temps d'une pause
    */
   Optional<String> displayName(UUID doctorId);
 }

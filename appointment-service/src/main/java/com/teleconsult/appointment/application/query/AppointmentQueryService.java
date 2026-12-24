@@ -26,6 +26,9 @@ public class AppointmentQueryService {
   private static final int DEFAULT_SIZE = 20;
   private static final int MAX_SIZE = 100;
 
+  /** Un échec isolé ne concerne qu'un médecin ; deux de suite, doctor-service lui-même. */
+  private static final int MAX_FAILURES_IN_A_ROW = 2;
+
   private final AppointmentRepository repository;
   private final DoctorDirectoryPort doctors;
   private final ReadAuditPort audit;
@@ -69,19 +72,25 @@ public class AppointmentQueryService {
   }
 
   /**
-   * Noms connus, par médecin : chaque médecin n'est demandé qu'une fois, même inconnu. Le premier
-   * échec de doctor-service arrête la recherche ; en attendre un par médecin bloquerait la liste.
+   * Noms connus, par médecin : chaque médecin n'est demandé qu'une fois, même inconnu. Un échec
+   * isolé ne vide que son nom ; plusieurs de suite arrêtent la recherche, la liste s'affiche.
    */
   private Map<UUID, String> doctorNames(List<AppointmentSnapshot> snapshots) {
     List<UUID> doctorIds =
         snapshots.stream().map(AppointmentSnapshot::doctorId).distinct().toList();
     Map<UUID, String> names = new HashMap<>();
-    try {
-      for (UUID doctorId : doctorIds) {
+    int failuresInARow = 0;
+    for (UUID doctorId : doctorIds) {
+      try {
         doctors.displayName(doctorId).ifPresent(name -> names.put(doctorId, name));
+        failuresInARow = 0;
+      } catch (TechnicalException failure) {
+        LOG.warn("Nom de médecin non affiché : {}", failure.getMessage());
+        failuresInARow++;
+        if (failuresInARow == MAX_FAILURES_IN_A_ROW) {
+          break;
+        }
       }
-    } catch (TechnicalException unavailable) {
-      LOG.warn("Noms de médecins non affichés : {}", unavailable.getMessage());
     }
     return names;
   }

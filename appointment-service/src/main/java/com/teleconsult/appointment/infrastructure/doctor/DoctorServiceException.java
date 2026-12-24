@@ -9,8 +9,13 @@ class DoctorServiceException extends TechnicalException {
   private static final long serialVersionUID = 1L;
 
   DoctorServiceException(Throwable cause) {
-    super(new Unavailable("COMMON_SERVICE_UNAVAILABLE", 503), "doctor-service indisponible");
+    this("doctor-service en échec : " + cause.getClass().getSimpleName());
     initCause(cause);
+  }
+
+  /** Sans appel, donc sans cause. */
+  DoctorServiceException(String message) {
+    super(new Unavailable("COMMON_SERVICE_UNAVAILABLE", 503), message);
   }
 
   private record Unavailable(String code, int httpStatus) implements ErrorCode {}
