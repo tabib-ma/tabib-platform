@@ -3,8 +3,9 @@ import { render, screen } from '@testing-library/react';
 import { App } from './App';
 
 describe('App', () => {
-  it('affiche le nom de la plateforme', () => {
+  it('affiche la page d\'accueil publique', async () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Tabib' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /votre médecin, en ligne/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /créer un compte/i }).length).toBeGreaterThan(0);
   });
 });
