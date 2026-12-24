@@ -8,11 +8,12 @@ import com.teleconsult.notification.domain.model.Notification;
 import com.teleconsult.notification.domain.model.Recipient;
 import com.teleconsult.notification.domain.port.NotificationRepository;
 import com.teleconsult.notification.domain.port.RecipientDirectory;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/** Crée une notification par (eventId, destinataire), selon {@link TemplateFactory}. */
+/** Crée et renvoie une notification par (eventId, destinataire), selon {@link TemplateFactory}. */
 @Service
 public class NotifyParticipantsHandler {
 
@@ -29,29 +30,35 @@ public class NotifyParticipantsHandler {
     this.notifications = notifications;
   }
 
-  public void handle(UserEventView event) {
-    templates
+  public List<Notification> handle(UserEventView event) {
+    return templates
         .planFor(event.eventType())
-        .ifPresent(plan -> notify(event.eventId(), plan, List.of(find(event.userId()))));
+        .map(plan -> notify(event.eventId(), plan, List.of(find(event.userId()))))
+        .orElseGet(List::of);
   }
 
-  public void handle(AppointmentEventView event) {
-    templates
+  public List<Notification> handle(AppointmentEventView event) {
+    return templates
         .planFor(event.eventType())
-        .ifPresent(plan -> {
+        .map(plan -> {
           // Tous les destinataires sont résolus avant la première notification.
           List<Recipient> targets =
               plan.recipients().stream().map(event::participant).map(this::find).toList();
-          notify(event.eventId(), plan, targets);
-        });
+          return notify(event.eventId(), plan, targets);
+        })
+        .orElseGet(List::of);
   }
 
-  private void notify(UUID eventId, NotificationPlan plan, List<Recipient> targets) {
+  private List<Notification> notify(UUID eventId, NotificationPlan plan, List<Recipient> targets) {
+    List<Notification> created = new ArrayList<>();
     for (Recipient to : targets) {
       if (!notifications.existsFor(eventId, to.userId())) {
-        notifications.save(Notification.pending(eventId, to.userId(), plan.template()));
+        Notification notification = Notification.pending(eventId, to.userId(), plan.template());
+        notifications.save(notification);
+        created.add(notification);
       }
     }
+    return created;
   }
 
   private Recipient find(UUID userId) {

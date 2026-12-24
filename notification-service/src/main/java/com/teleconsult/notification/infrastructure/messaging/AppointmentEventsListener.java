@@ -1,6 +1,7 @@
 package com.teleconsult.notification.infrastructure.messaging;
 
 import com.teleconsult.notification.application.command.NotifyParticipantsHandler;
+import com.teleconsult.notification.application.command.SendEmailsHandler;
 import com.teleconsult.notification.domain.event.AppointmentEventView;
 import com.teleconsult.platform.consumer.IdempotentEventHandler;
 import com.teleconsult.platform.consumer.ProcessedEventRepository;
@@ -22,12 +23,17 @@ public class AppointmentEventsListener
       new TypeReference<>() {};
 
   private final NotifyParticipantsHandler notify;
+  private final SendEmailsHandler emails;
   private final JsonMapper json;
 
   public AppointmentEventsListener(
-      ProcessedEventRepository processed, NotifyParticipantsHandler notify, JsonMapper json) {
+      ProcessedEventRepository processed,
+      NotifyParticipantsHandler notify,
+      SendEmailsHandler emails,
+      JsonMapper json) {
     super(processed);
     this.notify = notify;
+    this.emails = emails;
     this.json = json;
   }
 
@@ -40,7 +46,7 @@ public class AppointmentEventsListener
   @Override
   protected void doHandle(EventEnvelope<AppointmentPayload> envelope) {
     AppointmentPayload appointment = envelope.payload();
-    notify.handle(
+    var event =
         new AppointmentEventView(
             envelope.eventId(),
             envelope.eventType(),
@@ -48,7 +54,8 @@ public class AppointmentEventsListener
             appointment.patientId(),
             appointment.doctorId(),
             appointment.startAt(),
-            appointment.status()));
+            appointment.status());
+    emails.handle(event, notify.handle(event));
   }
 
   record AppointmentPayload(
