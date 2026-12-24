@@ -1,15 +1,12 @@
 package com.teleconsult.appointment.infrastructure.doctor;
 
 import com.teleconsult.appointment.domain.port.DoctorDirectoryPort;
-import java.net.http.HttpClient;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
@@ -25,9 +22,6 @@ import org.springframework.web.client.RestClientResponseException;
 @Component
 class DoctorDirectoryAdapter implements DoctorDirectoryPort {
 
-  private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(2);
-  private static final Duration READ_TIMEOUT = Duration.ofSeconds(3);
-
   /** Courte : un seul silence suffit à la déclencher, même un simple ralentissement passager. */
   private static final Duration PAUSE = Duration.ofSeconds(10);
 
@@ -37,14 +31,8 @@ class DoctorDirectoryAdapter implements DoctorDirectoryPort {
   private final RestClient client;
   private final Clock clock;
 
-  DoctorDirectoryAdapter(
-      @Value("${tabib.doctor-service.base-url:http://doctor-service:8080}") String baseUrl,
-      Clock clock) {
-    JdkClientHttpRequestFactory requests =
-        new JdkClientHttpRequestFactory(
-            HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build());
-    requests.setReadTimeout(READ_TIMEOUT);
-    this.client = RestClient.builder().baseUrl(baseUrl).requestFactory(requests).build();
+  DoctorDirectoryAdapter(RestClient doctorServiceClient, Clock clock) {
+    this.client = doctorServiceClient;
     this.clock = clock;
   }
 
