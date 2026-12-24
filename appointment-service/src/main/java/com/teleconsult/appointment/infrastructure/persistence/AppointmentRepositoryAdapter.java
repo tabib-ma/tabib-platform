@@ -92,6 +92,23 @@ class AppointmentRepositoryAdapter implements AppointmentRepository {
   }
 
   @Override
+  public List<Appointment> findConfirmedStartingBetween(Instant from, Instant to) {
+    return jpa
+        .findByStatusAndStartAtGreaterThanEqualAndStartAtLessThan(
+            AppointmentStatus.CONFIRMED, from, to)
+        .stream()
+        .map(AppointmentMapper::toDomain)
+        .toList();
+  }
+
+  @Override
+  public List<Appointment> findConfirmedStartingBefore(Instant threshold) {
+    return jpa.findByStatusAndStartAtLessThan(AppointmentStatus.CONFIRMED, threshold).stream()
+        .map(AppointmentMapper::toDomain)
+        .toList();
+  }
+
+  @Override
   public boolean existsActiveForDoctor(UUID doctorId, TimeSlot slot) {
     return jpa.existsActiveForDoctor(doctorId, ACTIVE, slot.startAt(), slot.endAt());
   }
