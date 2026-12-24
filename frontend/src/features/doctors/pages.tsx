@@ -32,9 +32,9 @@ export function DoctorsPage() {
         <div className="row-wrap">
           <div className="input-icon grow" style={{ minWidth: 240 }}>
             <Search className="ic" size={18} />
-            <Input className="input" placeholder="Nom du médecin" value={q} onChange={(e) => setQ(e.target.value)} />
+            <Input className="input" aria-label="Nom du médecin" placeholder="Nom du médecin" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
-          <Select value={specialty} onChange={(e) => setSpecialty(e.target.value)} style={{ maxWidth: 260 }}>
+          <Select aria-label="Spécialité" value={specialty} onChange={(e) => setSpecialty(e.target.value)} style={{ maxWidth: 260 }}>
             <option value="">Toutes les spécialités</option>
             {specialties.data?.map((s) => (
               <option key={s.code} value={s.code}>{s.name}</option>
@@ -143,7 +143,7 @@ export function DoctorDetailPage() {
       <Link to="/app/medecins" className="btn btn-link" style={{ alignSelf: 'flex-start' }}>
         <ArrowLeft size={16} /> Retour aux médecins
       </Link>
-      <div className="grid" style={{ gridTemplateColumns: '1fr 1.2fr', alignItems: 'start' }}>
+      <div className="grid grid-detail">
         <Card className="card-pad">
           <div className="stack">
             <div className="row" style={{ alignItems: 'flex-start' }}>
