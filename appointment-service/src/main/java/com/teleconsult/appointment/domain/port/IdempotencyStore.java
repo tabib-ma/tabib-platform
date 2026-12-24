@@ -1,17 +1,16 @@
 package com.teleconsult.appointment.domain.port;
 
+import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Registre des cles d'idempotence. Garantit qu'une meme cle, pour un meme proprietaire, n'est
- * reservee qu'une seule fois : le second appel identique est rejete sans creer de doublon.
- */
+/** Registre des clés d'idempotence : une clé désigne un seul rendez-vous par patient. */
 public interface IdempotencyStore {
 
   /**
-   * Tente de reserver la cle pour ce proprietaire.
+   * Réserve la clé pour ce rendez-vous, dans la transaction de la réservation. Si la même clé est
+   * en cours de réservation, attend la fin de l'autre transaction.
    *
-   * @return true si la cle vient d'etre reservee, false si elle existait deja (rejeu).
+   * @return vide si la clé est nouvelle, sinon le rendez-vous qu'elle désigne déjà.
    */
-  boolean reserveNew(String key, UUID ownerId);
+  Optional<UUID> reserve(UUID key, UUID patientId, UUID appointmentId);
 }

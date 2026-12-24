@@ -1,31 +1,46 @@
 package com.teleconsult.appointment.infrastructure.persistence;
 
 import com.teleconsult.appointment.domain.port.IdempotencyStore;
-import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
-import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Reservation d'une cle d'idempotence appuyee sur la contrainte d'unicite de la base : l'insertion
- * d'une cle deja presente leve une violation d'integrite, interpretee comme un rejeu.
+ * Table idempotency_keys. ON CONFLICT DO NOTHING attend la transaction qui tient déjà la clé : un
+ * double clic simultané relit donc le rendez-vous validé, et un échec libère la clé.
  */
 @Repository
 class IdempotencyStoreAdapter implements IdempotencyStore {
 
-  private final IdempotencyKeyJpaRepository repository;
+  private final JdbcClient jdbc;
 
-  IdempotencyStoreAdapter(IdempotencyKeyJpaRepository repository) {
-    this.repository = repository;
+  IdempotencyStoreAdapter(JdbcClient jdbc) {
+    this.jdbc = jdbc;
   }
 
   @Override
-  public boolean reserveNew(String key, UUID ownerId) {
-    try {
-      repository.saveAndFlush(new IdempotencyKeyJpaEntity(key, ownerId, Instant.now()));
-      return true;
-    } catch (DataIntegrityViolationException alreadyReserved) {
-      return false;
+  @Transactional(propagation = Propagation.MANDATORY)
+  public Optional<UUID> reserve(UUID key, UUID patientId, UUID appointmentId) {
+    int inserted =
+        jdbc.sql(
+                "INSERT INTO idempotency_keys (patient_id, idempotency_key, appointment_id)"
+                    + " VALUES (?, ?, ?) ON CONFLICT DO NOTHING")
+            .param(patientId)
+            .param(key)
+            .param(appointmentId)
+            .update();
+    if (inserted == 1) {
+      return Optional.empty();
     }
+    return jdbc.sql(
+            "SELECT appointment_id FROM idempotency_keys"
+                + " WHERE patient_id = ? AND idempotency_key = ?")
+        .param(patientId)
+        .param(key)
+        .query(UUID.class)
+        .optional();
   }
 }

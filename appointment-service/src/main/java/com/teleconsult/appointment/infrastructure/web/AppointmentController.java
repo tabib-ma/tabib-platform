@@ -46,7 +46,7 @@ class AppointmentController {
   @ResponseStatus(HttpStatus.CREATED)
   AppointmentDetailResponse book(
       CurrentUser user,
-      @RequestHeader("Idempotency-Key") String idempotencyKey,
+      @RequestHeader("Idempotency-Key") UUID idempotencyKey,
       @Valid @RequestBody BookAppointmentRequest request) {
     UUID patientId = user.id();
     BookCommand command =

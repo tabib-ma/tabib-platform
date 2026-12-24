@@ -1,9 +1,10 @@
--- appointment-service : cles d'idempotence pour la reservation de rendez-vous.
--- Une meme cle, reservee une premiere fois, fait rejeter tout rejeu (409) sans doublon.
+-- appointment-service : clés d'idempotence de la réservation (ADR-13).
+-- Même clé et même corps : le rendez-vous déjà créé est rendu, sans doublon.
+-- Le corps n'est pas copié ici : il contient le motif, qui est une donnée de santé.
 create table idempotency_keys (
-    idempotency_key varchar(200) primary key,
-    owner_id uuid not null,
-    created_at timestamptz not null default now()
+    patient_id uuid not null,
+    idempotency_key uuid not null,
+    appointment_id uuid not null,
+    created_at timestamptz not null default now(),
+    primary key (patient_id, idempotency_key)
 );
-
-create index idx_idempotency_keys_owner on idempotency_keys (owner_id);
