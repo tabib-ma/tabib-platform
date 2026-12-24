@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- table de routage : exporte l'objet router, pas uniquement des composants. */
 import { lazy, Suspense, type ReactNode } from 'react';
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
 import { ErrorBoundary } from './ErrorBoundary';
 import { NotFound } from './NotFound';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -90,6 +90,9 @@ export const router = createBrowserRouter([
       },
     ],
   },
+
+  // Lien des emails de rendez-vous ; ProtectedRoute renvoie ensuite chaque rôle vers son espace.
+  { path: '/rendez-vous/:id', element: <Navigate to="/app/rendez-vous" replace /> },
 
   { path: '*', element: <NotFound /> },
 ]);

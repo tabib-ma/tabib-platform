@@ -83,6 +83,8 @@ export function AdminStatsPage() {
 
       {stats.isLoading || !from ? (
         <Spinner />
+      ) : stats.isError ? (
+        <Alert variant="danger">Les indicateurs n'ont pas pu être chargés. Réessayez.</Alert>
       ) : (
         <>
           <div className="grid grid-4">
@@ -190,6 +192,8 @@ export function AdminAccountsPage() {
 
       {users.isLoading ? (
         <Spinner />
+      ) : users.isError ? (
+        <Alert variant="danger">Les comptes n'ont pas pu être chargés. Réessayez.</Alert>
       ) : (data?.content.length ?? 0) === 0 ? (
         <Card className="card-pad"><EmptyState icon={BadgeCheck} title="Aucun compte" /></Card>
       ) : (
@@ -216,8 +220,12 @@ export function AdminAccountsPage() {
                         size="sm"
                         loading={toggle.isPending && toggle.variables?.id === u.id}
                         onClick={async () => {
-                          await toggle.mutateAsync({ id: u.id, status: active ? 'DISABLED' : 'ACTIVE' });
-                          toast.push(active ? 'Compte suspendu.' : 'Compte réactivé.', 'ok');
+                          try {
+                            await toggle.mutateAsync({ id: u.id, status: active ? 'DISABLED' : 'ACTIVE' });
+                            toast.push(active ? 'Compte suspendu.' : 'Compte réactivé.', 'ok');
+                          } catch (err) {
+                            toast.push(err instanceof ApiError ? err.message : 'Action impossible.', 'bad');
+                          }
                         }}
                       >
                         {active ? 'Suspendre' : 'Réactiver'}
