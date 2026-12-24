@@ -5,6 +5,30 @@ et **projection locale des horaires** (ADR-28) : aucun appel synchrone vers doct
 Contrats : `contracts/openapi/appointment-service.yaml`, `contracts/http/appointment/`,
 `contracts/events/appointment-event.schema.json`, `contracts/errors/appointment-errors.json`.
 
+## Écarts avec le code
+
+Cette fiche décrit la cible. Le code de `dev` fait foi ; il diffère sur ces points :
+
+| Fiche | Code |
+| --- | --- |
+| Projection des horaires, aucun appel synchrone (ADR-28) | `DoctorAvailabilityAdapter` appelle `GET /api/doctors/{id}/slots` à chaque réservation (2 s pour se connecter, 3 s pour lire). Pas de `DoctorScheduleProjection` ni de `DoctorEventsListener`. |
+| — | `DoctorDirectoryPort` et son adaptateur lisent le nom du médecin en REST ; en cas d'échec, le nom reste vide. |
+| `BookingRuleChain`, `DoctorAvailableRule`, `PatientNoOverlapRule` | Absentes : `BookAppointmentHandler` fait ces contrôles lui-même. |
+| Un handler par commande et par requête | Regroupés : `AppointmentDecisionHandler`, `ConsultationHandler`, `AppointmentQueryService`, `AppointmentStatsService`. |
+| `AppointmentReadRepository` | Absent : `AppointmentRepository` sert aussi aux lectures, avec `AppointmentSnapshot`. |
+| `ReminderScheduler`, `NoShowScheduler` | Une seule classe, `AppointmentScheduler`. |
+| `AppointmentEventPublisher`, `OutboxAppointmentEventPublisher` | `DomainEventPublisher`, `EventPublisherAdapter`. |
+| `ClockPort` | Absent : `Clock` injecté dans le planificateur et l'audit, `Instant.now()` dans les handlers. |
+| `AuditingAppointmentRepository` (Decorator) | `ReadAuditPort`, appelé par `AppointmentQueryService` ; trace dans `appointment_read_audit`. |
+| `ReasonCipher` par OpenBao Transit | AES-GCM dans le service, clé `TABIB_APPOINTMENT_REASONKEY`. |
+| `AppointmentStatsProjection`, `appointment_stats_daily` | Absentes : les statistiques sont calculées à chaque lecture. |
+| `WebMapper`, `PersistenceMapper` (MapStruct) | Conversions à la main : méthodes `from` des réponses, `AppointmentMapper`. |
+| `JitsiVideoRoomAdapter` | `JitsiVideoAdapter` ; le port n'a que `roomUrl`. |
+
+`IdempotencyStore` (table `idempotency_keys`) existe dans le code et manque dans cette fiche. Les délais de
+`config-repo/appointment-service.yml` (annulation, fenêtre vidéo, absence) ne sont pas lus : le code
+utilise des constantes de même valeur.
+
 ## Packages
 
 Mêmes packages que le document d'architecture (§7.1) ; les DTO portent le nom de leur schéma JSON.
