@@ -56,7 +56,8 @@ export function DoctorRequestsPage() {
       <PageHeader title="Demandes de rendez-vous" subtitle="Acceptez ou refusez les demandes des patients." />
       {isError ? (
         <Alert variant="danger">Les demandes n'ont pas pu être chargées. Réessayez.</Alert>
-      ) : pending.length === 0 ? (
+      ) : null}
+      {!data ? null : pending.length === 0 ? (
         <Card className="card-pad">
           <EmptyState icon={Inbox} title="Aucune demande en attente" hint="Les nouvelles demandes apparaîtront ici." />
         </Card>
@@ -137,7 +138,8 @@ export function DoctorAgendaPage() {
       <PageHeader title="Mon agenda" subtitle="Vos consultations confirmées et en cours." />
       {isError ? (
         <Alert variant="danger">L'agenda n'a pas pu être chargé. Réessayez.</Alert>
-      ) : items.length === 0 ? (
+      ) : null}
+      {!data ? null : items.length === 0 ? (
         <Card className="card-pad">
           <EmptyState icon={CalendarCheck} title="Aucune consultation prévue" hint="Les rendez-vous acceptés apparaîtront ici." action={<Link to="/medecin" className="btn btn-soft">Voir les demandes</Link>} />
         </Card>

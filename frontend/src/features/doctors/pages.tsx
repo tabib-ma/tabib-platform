@@ -99,9 +99,13 @@ export function DoctorDetailPage() {
 
   function openConfirm(next: SlotTime) {
     setSlot(next);
-    setReason('');
     setError('');
     setIdemKey(uuid());
+  }
+
+  function closeConfirm() {
+    setSlot(null);
+    setError('');
   }
 
   async function confirm() {
@@ -113,6 +117,12 @@ export function DoctorDetailPage() {
       setSlot(null);
       navigate('/app/rendez-vous');
     } catch (err) {
+      // Créneau pris entre-temps : retour à la liste, rechargée par useBookAppointment.
+      if (err instanceof ApiError && err.code === 'APPT_SLOT_TAKEN') {
+        setSlot(null);
+        // Visible même si la liste est longue et défilée.
+        toast.push(err.message, 'bad');
+      }
       setError(err instanceof ApiError ? err.message : 'Réservation impossible pour le moment.');
     }
   }
@@ -157,6 +167,7 @@ export function DoctorDetailPage() {
         <Card className="card-pad">
           <div className="stack">
             <h3 style={{ fontSize: 17 }}>Choisir un créneau</h3>
+            {error && !slot ? <Alert variant="danger">{error}</Alert> : null}
             {slots.isLoading ? <Spinner /> : <SlotPicker slots={slots.data ?? []} selected={slot?.startAt} onSelect={openConfirm} />}
           </div>
         </Card>
@@ -165,10 +176,10 @@ export function DoctorDetailPage() {
       <Modal
         open={Boolean(slot)}
         title="Confirmer la demande de rendez-vous"
-        onClose={() => setSlot(null)}
+        onClose={closeConfirm}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setSlot(null)}>Annuler</Button>
+            <Button variant="ghost" onClick={closeConfirm}>Annuler</Button>
             <Button onClick={confirm} loading={booking.isPending}>Confirmer la demande</Button>
           </>
         }
