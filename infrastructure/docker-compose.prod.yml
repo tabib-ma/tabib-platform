@@ -1,0 +1,38 @@
+# Override de production : déploie les images publiées sur GHCR par le workflow CD
+# (cd.yml), au lieu de les construire localement. Les variables sont fournies par le
+# job de déploiement.
+#
+# Utilisation :
+#   export TABIB_REGISTRY=ghcr.io/tabib-ma
+#   export TABIB_TAG=<sha-court>
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml pull
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+
+services:
+  config-server:
+    image: ${TABIB_REGISTRY:-ghcr.io/tabib-ma}/tabib-config-server:${TABIB_TAG:-latest}
+    pull_policy: always
+  discovery-server:
+    image: ${TABIB_REGISTRY:-ghcr.io/tabib-ma}/tabib-discovery-server:${TABIB_TAG:-latest}
+    pull_policy: always
+  auth-service:
+    image: ${TABIB_REGISTRY:-ghcr.io/tabib-ma}/tabib-auth-service:${TABIB_TAG:-latest}
+    pull_policy: always
+  doctor-service:
+    image: ${TABIB_REGISTRY:-ghcr.io/tabib-ma}/tabib-doctor-service:${TABIB_TAG:-latest}
+    pull_policy: always
+  appointment-service:
+    image: ${TABIB_REGISTRY:-ghcr.io/tabib-ma}/tabib-appointment-service:${TABIB_TAG:-latest}
+    pull_policy: always
+  notification-service:
+    image: ${TABIB_REGISTRY:-ghcr.io/tabib-ma}/tabib-notification-service:${TABIB_TAG:-latest}
+    pull_policy: always
+  assistant-service:
+    image: ${TABIB_REGISTRY:-ghcr.io/tabib-ma}/tabib-assistant-service:${TABIB_TAG:-latest}
+    pull_policy: always
+  api-gateway:
+    image: ${TABIB_REGISTRY:-ghcr.io/tabib-ma}/tabib-api-gateway:${TABIB_TAG:-latest}
+    pull_policy: always
+  frontend:
+    image: ${TABIB_REGISTRY:-ghcr.io/tabib-ma}/tabib-frontend:${TABIB_TAG:-latest}
+    pull_policy: always
