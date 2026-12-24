@@ -199,6 +199,13 @@ public final class Appointment {
         "La téléconsultation n'est pas ouverte à cette heure.");
   }
 
+  /** Vrai si cette demande est celle qui a créé ce rendez-vous (rejeu d'une Idempotency-Key). */
+  public boolean isSameBooking(UUID otherDoctorId, Instant startAt, String otherReason) {
+    return doctorId.equals(otherDoctorId)
+        && slot.startAt().equals(startAt)
+        && Objects.equals(reason, normalize(otherReason, MAX_REASON_LENGTH, "reason"));
+  }
+
   private static String normalize(String text, int maxLength, String field) {
     if (text == null || text.isBlank()) {
       return null;

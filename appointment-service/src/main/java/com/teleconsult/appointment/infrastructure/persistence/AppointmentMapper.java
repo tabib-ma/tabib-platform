@@ -5,6 +5,7 @@ import com.teleconsult.appointment.domain.model.AppointmentSnapshot;
 import com.teleconsult.appointment.domain.model.Consultation;
 import com.teleconsult.appointment.domain.model.TimeSlot;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 /** Conversion entre l'agregat de domaine et l'entite JPA, confinee a la persistance. */
 final class AppointmentMapper {
@@ -19,7 +20,8 @@ final class AppointmentMapper {
     entity.setStartAt(appointment.slot().startAt());
     entity.setEndAt(appointment.slot().endAt());
     entity.setReason(appointment.reason().orElse(null));
-    entity.setCreatedAt(Instant.now());
+    // Précision de PostgreSQL : la réponse est la même avant et après relecture.
+    entity.setCreatedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
     apply(appointment, entity);
     return entity;
   }

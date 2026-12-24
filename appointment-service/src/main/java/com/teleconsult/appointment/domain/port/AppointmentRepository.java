@@ -30,6 +30,12 @@ public interface AppointmentRepository {
 
   List<AppointmentSnapshot> findBetween(Instant from, Instant to);
 
+  /** Rendez-vous confirmés dont le début tombe dans [from, to) : base des rappels. */
+  List<Appointment> findConfirmedStartingBetween(Instant from, Instant to);
+
+  /** Rendez-vous confirmés dont le début est antérieur au seuil : base des absences (no-show). */
+  List<Appointment> findConfirmedStartingBefore(Instant threshold);
+
   boolean existsActiveForDoctor(UUID doctorId, TimeSlot slot);
 
   boolean existsActiveForPatient(UUID patientId, TimeSlot slot);

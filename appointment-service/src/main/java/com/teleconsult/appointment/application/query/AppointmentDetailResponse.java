@@ -19,11 +19,15 @@ public record AppointmentDetailResponse(
     String cancelReason) {
 
   public static AppointmentDetailResponse from(AppointmentSnapshot snapshot) {
+    return from(snapshot, null);
+  }
+
+  public static AppointmentDetailResponse from(AppointmentSnapshot snapshot, String doctorName) {
     return new AppointmentDetailResponse(
         snapshot.id(),
         snapshot.patientId(),
         snapshot.doctorId(),
-        null,
+        doctorName,
         snapshot.startAt(),
         snapshot.endAt(),
         snapshot.status(),
