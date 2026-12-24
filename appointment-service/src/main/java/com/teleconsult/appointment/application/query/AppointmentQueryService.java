@@ -5,8 +5,11 @@ import com.teleconsult.appointment.domain.exception.AppointmentException;
 import com.teleconsult.appointment.domain.model.AppointmentSnapshot;
 import com.teleconsult.appointment.domain.model.AppointmentStatus;
 import com.teleconsult.appointment.domain.port.AppointmentRepository;
+import com.teleconsult.appointment.domain.port.DoctorDirectoryPort;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,9 +22,11 @@ public class AppointmentQueryService {
   private static final int MAX_SIZE = 100;
 
   private final AppointmentRepository repository;
+  private final DoctorDirectoryPort doctors;
 
-  public AppointmentQueryService(AppointmentRepository repository) {
+  public AppointmentQueryService(AppointmentRepository repository, DoctorDirectoryPort doctors) {
     this.repository = repository;
+    this.doctors = doctors;
   }
 
   @Transactional(readOnly = true)
@@ -29,9 +34,13 @@ public class AppointmentQueryService {
       UUID userId, AppointmentStatus status, int page, int size) {
     int safePage = Math.max(page, 0);
     int safeSize = clamp(size);
+    List<AppointmentSnapshot> snapshots =
+        repository.findSnapshotsForUser(userId, status, safePage, safeSize);
+    Map<UUID, String> names = new HashMap<>();
     List<AppointmentViewResponse> content =
-        repository.findSnapshotsForUser(userId, status, safePage, safeSize).stream()
-            .map(AppointmentViewResponse::from)
+        snapshots.stream()
+            .map(snapshot ->
+                AppointmentViewResponse.from(snapshot, resolveName(names, snapshot.doctorId())))
             .toList();
     long total = repository.countForUser(userId, status);
     return new AppointmentPageResponse(content, safePage, safeSize, total);
@@ -46,7 +55,13 @@ public class AppointmentQueryService {
       throw new AppointmentException(
           AppointmentErrorCode.FORBIDDEN, "Acces interdit a ce rendez-vous.");
     }
-    return AppointmentDetailResponse.from(snapshot);
+    return AppointmentDetailResponse.from(
+        snapshot, doctors.displayName(snapshot.doctorId()).orElse(null));
+  }
+
+  /** Resout le nom une seule fois par medecin, pour eviter les appels repetes dans une liste. */
+  private String resolveName(Map<UUID, String> cache, UUID doctorId) {
+    return cache.computeIfAbsent(doctorId, id -> doctors.displayName(id).orElse(null));
   }
 
   @Transactional(readOnly = true)
