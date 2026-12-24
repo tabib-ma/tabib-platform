@@ -40,24 +40,24 @@ public class AppointmentQueryService {
     this.audit = audit;
   }
 
-  @Transactional(readOnly = true)
+  /** Sans transaction : l'attente de doctor-service ne retient aucune connexion à la base. */
   public AppointmentPageResponse myAppointments(
       UUID userId, AppointmentStatus status, int page, int size) {
     int safePage = Math.max(page, 0);
     int safeSize = clamp(size);
     List<AppointmentSnapshot> snapshots =
         repository.findSnapshotsForUser(userId, status, safePage, safeSize);
+    long total = repository.countForUser(userId, status);
     Map<UUID, String> names = doctorNames(snapshots);
     List<AppointmentViewResponse> content =
         snapshots.stream()
             .map(snapshot -> AppointmentViewResponse.from(snapshot, names.get(snapshot.doctorId())))
             .toList();
-    long total = repository.countForUser(userId, status);
     audit.recordListRead(userId);
     return new AppointmentPageResponse(content, safePage, safeSize, total);
   }
 
-  @Transactional(readOnly = true)
+  /** Sans transaction, pour la même raison que la liste. */
   public AppointmentDetailResponse detail(UUID userId, boolean admin, UUID appointmentId) {
     AppointmentSnapshot snapshot =
         repository.findSnapshot(appointmentId).orElseThrow(AppointmentQueryService::notFound);
