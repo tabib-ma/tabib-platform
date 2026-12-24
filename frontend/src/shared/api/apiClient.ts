@@ -48,6 +48,16 @@ function headersFor(options: RequestOptions, correlationId: string): Record<stri
   return headers;
 }
 
+let notifyExpired: () => void = () => undefined;
+
+/** Prévient l'application quand le serveur refuse de prolonger une session ouverte. */
+export function onSessionExpired(listener: () => void): () => void {
+  notifyExpired = listener;
+  return () => {
+    notifyExpired = () => undefined;
+  };
+}
+
 let refreshing: Promise<boolean> | null = null;
 
 /** Un seul rafraîchissement à la fois ; sert aussi à rouvrir la session au chargement de la page. */
@@ -56,6 +66,11 @@ export async function refreshSession(): Promise<boolean> {
     refreshing = (async () => {
       try {
         const res = await fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' });
+        // Seul un 401 ferme la session : une panne passagère ne déconnecte personne.
+        if (res.status === 401 && tokenStore.get()) {
+          tokenStore.clear();
+          notifyExpired();
+        }
         if (!res.ok) return false;
         const data = (await res.json()) as { accessToken?: string };
         if (data.accessToken) {

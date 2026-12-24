@@ -14,7 +14,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { useAuth } from '../features/auth';
+import { homeForRole, useAuth } from '../features/auth';
 import { fullName } from '../shared/lib';
 import { Avatar } from '../shared/ui';
 
@@ -42,7 +42,7 @@ function UserMenu() {
     <div className="row" style={{ marginLeft: 'auto' }}>
       <div className="row" style={{ gap: 10 }}>
         <Avatar name={name} />
-        <div style={{ lineHeight: 1.2 }}>
+        <div className="user-id" style={{ lineHeight: 1.2 }}>
           <div style={{ fontWeight: 700, fontSize: 14 }}>{name}</div>
           <div className="muted" style={{ fontSize: 12.5 }}>{user.email}</div>
         </div>
@@ -73,7 +73,7 @@ export function PatientLayout() {
       <header className="topbar">
         <div className="container">
           <Brand />
-          <nav className="topnav">
+          <nav className="topnav topnav-main">
             {PATIENT_NAV.map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end}>
                 <n.icon size={17} /> {n.label}
@@ -147,17 +147,27 @@ export function AdminLayout() {
 }
 
 export function PublicLayout({ children }: { children?: ReactNode }) {
+  const { user, restoring } = useAuth();
   return (
     <div className="app-shell">
       <header className="topbar">
         <div className="container">
           <Brand />
-          <nav className="topnav" style={{ marginLeft: 'auto' }}>
-            <NavLink to="/connexion">Connexion</NavLink>
-            <NavLink to="/inscription" className="btn btn-primary btn-sm" style={{ color: '#fff' }}>
-              Créer un compte
-            </NavLink>
-          </nav>
+          {user ? (
+            <>
+              <nav className="topnav topnav-main">
+                <NavLink to={homeForRole(user.roles)}>Mon espace</NavLink>
+              </nav>
+              <UserMenu />
+            </>
+          ) : restoring ? null : (
+            <nav className="topnav" style={{ marginLeft: 'auto' }}>
+              <NavLink to="/connexion">Connexion</NavLink>
+              <NavLink to="/inscription" className="btn btn-primary btn-sm" style={{ color: '#fff' }}>
+                Créer un compte
+              </NavLink>
+            </nav>
+          )}
         </div>
       </header>
       <main className="main-area">
