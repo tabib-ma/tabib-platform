@@ -9,6 +9,10 @@ spring:
       fail-fast: ${CONFIG_FAIL_FAST:false}   # true dans Docker Compose et en prod
       username: ${CONFIG_USER:config}
       password: ${CONFIG_PASSWORD:}
+  kafka:
+    consumer:
+      # Premier démarrage : relire tout user-events, sinon l'annuaire serait incomplet.
+      auto-offset-reset: earliest
 server:
   port: ${SERVER_PORT:8084}
 
