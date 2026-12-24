@@ -8,13 +8,14 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 /**
- * Lit le profil public d'un medecin (/api/doctors/{id}) pour en extraire le nom affiche. Contrat :
- * contracts/http/doctor/doctor-profile.schema.json. En cas d'erreur ou de medecin inconnu, renvoie
- * vide : l'affichage degrade sans jamais faire echouer une lecture de rendez-vous.
+ * Lit le profil public d'un médecin (/api/doctors/{id}) pour en extraire le nom affiché. Contrat :
+ * contracts/http/doctor/doctor-profile.schema.json. Seul un médecin inconnu (404) renvoie vide :
+ * toute autre erreur signale doctor-service indisponible, pour que l'appelant cesse d'interroger.
  */
 @Component
 class DoctorDirectoryAdapter implements DoctorDirectoryPort {
@@ -39,8 +40,10 @@ class DoctorDirectoryAdapter implements DoctorDirectoryPort {
       DoctorProfile profile =
           client.get().uri("/api/doctors/{id}", doctorId).retrieve().body(DoctorProfile.class);
       return Optional.ofNullable(profile).map(DoctorProfile::displayName).filter(n -> !n.isBlank());
-    } catch (RestClientException unavailableOrUnknown) {
+    } catch (HttpClientErrorException.NotFound unknownDoctor) {
       return Optional.empty();
+    } catch (RestClientException ex) {
+      throw new DoctorServiceException(ex);
     }
   }
 

@@ -7,11 +7,14 @@ import com.teleconsult.appointment.domain.model.AppointmentStatus;
 import com.teleconsult.appointment.domain.port.AppointmentRepository;
 import com.teleconsult.appointment.domain.port.DoctorDirectoryPort;
 import com.teleconsult.appointment.domain.port.ReadAuditPort;
+import com.teleconsult.platform.errors.TechnicalException;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AppointmentQueryService {
 
+  private static final Logger LOG = LoggerFactory.getLogger(AppointmentQueryService.class);
   private static final int DEFAULT_SIZE = 20;
   private static final int MAX_SIZE = 100;
 
@@ -40,11 +44,10 @@ public class AppointmentQueryService {
     int safeSize = clamp(size);
     List<AppointmentSnapshot> snapshots =
         repository.findSnapshotsForUser(userId, status, safePage, safeSize);
-    Map<UUID, String> names = new HashMap<>();
+    Map<UUID, String> names = doctorNames(snapshots);
     List<AppointmentViewResponse> content =
         snapshots.stream()
-            .map(snapshot ->
-                AppointmentViewResponse.from(snapshot, resolveName(names, snapshot.doctorId())))
+            .map(snapshot -> AppointmentViewResponse.from(snapshot, names.get(snapshot.doctorId())))
             .toList();
     long total = repository.countForUser(userId, status);
     audit.recordListRead(userId);
@@ -62,12 +65,25 @@ public class AppointmentQueryService {
     }
     audit.recordDetailRead(userId, appointmentId, admin);
     return AppointmentDetailResponse.from(
-        snapshot, doctors.displayName(snapshot.doctorId()).orElse(null));
+        snapshot, doctorNames(List.of(snapshot)).get(snapshot.doctorId()));
   }
 
-  /** Resout le nom une seule fois par medecin, pour eviter les appels repetes dans une liste. */
-  private String resolveName(Map<UUID, String> cache, UUID doctorId) {
-    return cache.computeIfAbsent(doctorId, id -> doctors.displayName(id).orElse(null));
+  /**
+   * Noms connus, par médecin : chaque médecin n'est demandé qu'une fois, même inconnu. Le premier
+   * échec de doctor-service arrête la recherche ; en attendre un par médecin bloquerait la liste.
+   */
+  private Map<UUID, String> doctorNames(List<AppointmentSnapshot> snapshots) {
+    List<UUID> doctorIds =
+        snapshots.stream().map(AppointmentSnapshot::doctorId).distinct().toList();
+    Map<UUID, String> names = new HashMap<>();
+    try {
+      for (UUID doctorId : doctorIds) {
+        doctors.displayName(doctorId).ifPresent(name -> names.put(doctorId, name));
+      }
+    } catch (TechnicalException unavailable) {
+      LOG.warn("Noms de médecins non affichés : {}", unavailable.getMessage());
+    }
+    return names;
   }
 
   @Transactional(readOnly = true)
