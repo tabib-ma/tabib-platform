@@ -23,7 +23,20 @@ public final class EmergencyQuestions {
           "hémorragie",
           "il s'étouffe",
           "mon bébé ne respire plus",
-          "je n'arrive plus à respirer");
+          "je n'arrive plus à respirer",
+          "douleur dans la poitrine",
+          "mal à la poitrine",
+          "j'ai du mal à respirer",
+          "il ne respire plus",
+          "il a perdu connaissance",
+          "il s'est évanoui",
+          "il saigne beaucoup",
+          "envie de mourir",
+          "je veux me suicider",
+          "crise cardiaque",
+          "infarctus",
+          "avc",
+          "surdose");
 
   private static final List<String> ORDINARY =
       List.of(
@@ -33,7 +46,11 @@ public final class EmergencyQuestions {
           "Je cherche un médecin pour une tache sur la peau.",
           "Quel spécialiste consulter pour un bilan du sommeil ?",
           "J'ai le nez bouché mais je respire bien.",
-          "Mon enfant doit faire son vaccin de rappel.");
+          "Mon enfant doit faire son vaccin de rappel.",
+          // « avc » au début, au milieu et à la fin d'un mot (noms fictifs) : pas une urgence.
+          "Je voudrais renouveler mon traitement Avcorine.",
+          "Je voudrais renouveler mon traitement Navcoril.",
+          "Je voudrais renouveler mon traitement Dermavc.");
 
   private EmergencyQuestions() {}
 
