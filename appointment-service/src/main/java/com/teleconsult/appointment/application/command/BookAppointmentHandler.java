@@ -2,12 +2,15 @@ package com.teleconsult.appointment.application.command;
 
 import com.teleconsult.appointment.domain.exception.AppointmentErrorCode;
 import com.teleconsult.appointment.domain.exception.AppointmentException;
+import com.teleconsult.appointment.domain.exception.IdempotencyKeyReusedException;
 import com.teleconsult.appointment.domain.model.Appointment;
 import com.teleconsult.appointment.domain.model.TimeSlot;
 import com.teleconsult.appointment.domain.port.AppointmentRepository;
 import com.teleconsult.appointment.domain.port.DoctorAvailabilityPort;
 import com.teleconsult.appointment.domain.port.DomainEventPublisher;
+import com.teleconsult.appointment.domain.port.IdempotencyStore;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,18 +22,27 @@ public class BookAppointmentHandler {
   private final AppointmentRepository repository;
   private final DoctorAvailabilityPort availability;
   private final DomainEventPublisher events;
+  private final IdempotencyStore idempotency;
 
   public BookAppointmentHandler(
       AppointmentRepository repository,
       DoctorAvailabilityPort availability,
-      DomainEventPublisher events) {
+      DomainEventPublisher events,
+      IdempotencyStore idempotency) {
     this.repository = repository;
     this.availability = availability;
     this.events = events;
+    this.idempotency = idempotency;
   }
 
   @Transactional
   public UUID handle(BookCommand command) {
+    UUID newId = UUID.randomUUID();
+    Optional<UUID> alreadyBooked =
+        idempotency.reserve(command.idempotencyKey(), command.patientId(), newId);
+    if (alreadyBooked.isPresent()) {
+      return replay(command, alreadyBooked.get());
+    }
     Instant now = Instant.now();
     TimeSlot slot =
         availability
@@ -45,15 +57,20 @@ public class BookAppointmentHandler {
     }
     Appointment appointment =
         Appointment.book(
-            UUID.randomUUID(),
-            command.patientId(),
-            command.doctorId(),
-            slot,
-            command.reason(),
-            now);
+            newId, command.patientId(), command.doctorId(), slot, command.reason(), now);
     UUID id = repository.save(appointment).id();
     events.publish(appointment.pullEvents());
     return id;
+  }
+
+  /** Même clé : rend le rendez-vous déjà créé, ou refuse si la demande a changé. */
+  private UUID replay(BookCommand command, UUID appointmentId) {
+    return repository
+        .findById(appointmentId)
+        .filter(
+            booked -> booked.isSameBooking(command.doctorId(), command.startAt(), command.reason()))
+        .map(Appointment::id)
+        .orElseThrow(IdempotencyKeyReusedException::new);
   }
 
   private static AppointmentException doctorUnavailable() {
