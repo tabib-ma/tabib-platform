@@ -10,8 +10,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.teleconsult.appointment.domain.exception.AppointmentErrorCode;
 import com.teleconsult.appointment.domain.exception.AppointmentException;
+import com.teleconsult.appointment.domain.exception.IdempotencyKeyReusedException;
 import com.teleconsult.appointment.domain.model.Appointment;
 import com.teleconsult.appointment.domain.model.AppointmentStatus;
 import com.teleconsult.appointment.domain.model.ConsultationWindow;
@@ -31,6 +31,7 @@ class AppointmentCommandHandlersTest {
 
   private static final UUID PATIENT = UUID.randomUUID();
   private static final UUID DOCTOR = UUID.randomUUID();
+  private static final UUID KEY = UUID.randomUUID();
   private static final UUID OTHER = UUID.randomUUID();
 
   private final AppointmentRepository repository = mock(AppointmentRepository.class);
@@ -74,26 +75,30 @@ class AppointmentCommandHandlersTest {
     when(repository.existsActiveForPatient(eq(PATIENT), any())).thenReturn(false);
     when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-    UUID id = handler.handle(new BookCommand(PATIENT, DOCTOR, start, "motif", null));
+    UUID id = handler.handle(new BookCommand(PATIENT, DOCTOR, start, "motif", KEY));
 
     assertThat(id).isNotNull();
     verify(events).publish(anyList());
   }
 
   @Test
-  void rejetteLeRejeuIdempotent() {
+  void leRejeuRendLeRendezVousDejaCree() {
     BookAppointmentHandler handler =
         new BookAppointmentHandler(repository, availability, events, idempotency);
     Instant start = Instant.now().plus(Duration.ofHours(3));
-    when(idempotency.reserveNew("cle-1", PATIENT)).thenReturn(false);
+    TimeSlot slot = new TimeSlot(start, start.plus(Duration.ofMinutes(30)));
+    Appointment existing =
+        Appointment.book(UUID.randomUUID(), PATIENT, DOCTOR, slot, "motif", Instant.now());
+    when(idempotency.reserve(eq(KEY), eq(PATIENT), any())).thenReturn(Optional.of(existing.id()));
+    when(repository.findById(existing.id())).thenReturn(Optional.of(existing));
 
-    assertThatThrownBy(
-            () -> handler.handle(new BookCommand(PATIENT, DOCTOR, start, "motif", "cle-1")))
-        .isInstanceOfSatisfying(
-            AppointmentException.class,
-            ex -> assertThat(ex.errorCode()).isEqualTo(AppointmentErrorCode.IDEMPOTENCY_REPLAY));
+    assertThat(handler.handle(new BookCommand(PATIENT, DOCTOR, start, " motif ", KEY)))
+        .isEqualTo(existing.id());
+    assertThatThrownBy(() -> handler.handle(new BookCommand(PATIENT, DOCTOR, start, "autre", KEY)))
+        .isInstanceOf(IdempotencyKeyReusedException.class);
     verify(availability, never()).bookableSlot(any(), any());
     verify(repository, never()).save(any());
+    verify(events, never()).publish(anyList());
   }
 
   @Test
@@ -103,7 +108,7 @@ class AppointmentCommandHandlersTest {
     Instant start = Instant.now().plus(Duration.ofHours(3));
     when(availability.bookableSlot(any(), any())).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> handler.handle(new BookCommand(PATIENT, DOCTOR, start, null, null)))
+    assertThatThrownBy(() -> handler.handle(new BookCommand(PATIENT, DOCTOR, start, null, KEY)))
         .isInstanceOf(AppointmentException.class);
   }
 
@@ -116,7 +121,7 @@ class AppointmentCommandHandlersTest {
     when(availability.bookableSlot(DOCTOR, start)).thenReturn(Optional.of(slot));
     when(repository.existsActiveForDoctor(eq(DOCTOR), any())).thenReturn(true);
 
-    assertThatThrownBy(() -> handler.handle(new BookCommand(PATIENT, DOCTOR, start, null, null)))
+    assertThatThrownBy(() -> handler.handle(new BookCommand(PATIENT, DOCTOR, start, null, KEY)))
         .isInstanceOf(AppointmentException.class);
   }
 
@@ -130,7 +135,7 @@ class AppointmentCommandHandlersTest {
     when(repository.existsActiveForDoctor(eq(DOCTOR), any())).thenReturn(false);
     when(repository.existsActiveForPatient(eq(PATIENT), any())).thenReturn(true);
 
-    assertThatThrownBy(() -> handler.handle(new BookCommand(PATIENT, DOCTOR, start, null, null)))
+    assertThatThrownBy(() -> handler.handle(new BookCommand(PATIENT, DOCTOR, start, null, KEY)))
         .isInstanceOf(AppointmentException.class);
   }
 

@@ -138,23 +138,61 @@ class AppointmentFlowIT {
   }
 
   @Test
-  void rejetteLeRejeuDeLaMemeCleIdempotence() throws Exception {
+  void rendLaMemeReponseAuRejeuDeLaMemeCle() throws Exception {
     String key = UUID.randomUUID().toString();
-    Map<String, String> body =
-        Map.of("doctorId", doctor.toString(), "startAt", start.toString(), "reason", REASON);
+    Reply first = book(asPatient, start, REASON, key);
+    Reply replay = book(asPatient, start, REASON, key);
 
-    Reply first = send("POST", "/api/appointments", asPatient, body, key);
     assertThat(first.status()).isEqualTo(201);
+    assertThat(replay.status()).isEqualTo(201);
+    assertThat(replay.body()).isEqualTo(first.body());
+    assertThat(bookings()).isEqualTo(1);
+    assertThat(events(first.text("id"))).hasSize(1);
+  }
 
-    assertProblem(
-        send("POST", "/api/appointments", asPatient, body, key), 409, "APPT_IDEMPOTENCY_REPLAY");
+  @Test
+  void refuseLaMemeCleAvecUnAutreCorps() throws Exception {
+    String key = UUID.randomUUID().toString();
+    assertThat(book(asPatient, start, REASON, key).status()).isEqualTo(201);
 
-    long active =
-        jdbc.sql("SELECT count(*) FROM appointments WHERE doctor_id = ?")
-            .param(doctor)
-            .query(Long.class)
-            .single();
-    assertThat(active).isEqualTo(1);
+    String reused = "COMMON_IDEMPOTENCY_KEY_REUSED";
+    assertProblem(book(asPatient, start.plus(SLOT), REASON, key), 422, reused);
+    assertProblem(book(asPatient, start, "Autre motif", key), 422, reused);
+    assertProblem(book(asPatient, start, REASON, "pas-un-uuid"), 400, "COMMON_VALIDATION_FAILED");
+    assertThat(bookings()).isEqualTo(1);
+  }
+
+  @Test
+  void unDoubleClicSimultaneRendLeMemeRendezVous() {
+    String key = UUID.randomUUID().toString();
+    List<CompletableFuture<Reply>> clicks = new ArrayList<>();
+    for (int i = 0; i < 6; i++) {
+      clicks.add(CompletableFuture.supplyAsync(() -> bookQuietly(asPatient, key)));
+    }
+    List<Reply> replies = clicks.stream().map(CompletableFuture::join).toList();
+
+    assertThat(replies).extracting(Reply::status).containsOnly(201);
+    assertThat(replies)
+        .extracting(reply -> reply.text("id"))
+        .containsOnly(replies.getFirst().text("id"));
+    assertThat(bookings()).isEqualTo(1);
+  }
+
+  @Test
+  void uneCleNeSertQuASonPatientEtResteLibreApresUnEchec() throws Exception {
+    String key = UUID.randomUUID().toString();
+    doctorStatus = 404;
+    try {
+      assertProblem(book(asPatient, start, REASON, key), 422, "APPT_DOCTOR_UNAVAILABLE");
+    } finally {
+      doctorStatus = 200;
+    }
+    Reply retried = book(asPatient, start, REASON, key);
+    Reply other = book("PATIENT:" + UUID.randomUUID(), start.plus(SLOT), REASON, key);
+
+    assertThat(retried.status()).isEqualTo(201);
+    assertThat(other.status()).isEqualTo(201);
+    assertThat(other.text("id")).isNotEqualTo(retried.text("id"));
   }
 
   @Test
@@ -272,17 +310,33 @@ class AppointmentFlowIT {
   }
 
   private int bookQuietly(String patient) {
+    return bookQuietly(patient, UUID.randomUUID().toString()).status();
+  }
+
+  private Reply bookQuietly(String patient, String key) {
     try {
-      return book(patient, start).status();
+      return book(patient, start, REASON, key);
     } catch (IOException | InterruptedException ex) {
       throw new IllegalStateException(ex);
     }
   }
 
   private Reply book(String as, Instant startAt) throws IOException, InterruptedException {
+    return book(as, startAt, REASON, UUID.randomUUID().toString());
+  }
+
+  private Reply book(String as, Instant startAt, String reason, String key)
+      throws IOException, InterruptedException {
     Map<String, String> body =
-        Map.of("doctorId", doctor.toString(), "startAt", startAt.toString(), "reason", REASON);
-    return send("POST", "/api/appointments", as, body);
+        Map.of("doctorId", doctor.toString(), "startAt", startAt.toString(), "reason", reason);
+    return send("POST", "/api/appointments", as, body, key);
+  }
+
+  private long bookings() {
+    return jdbc.sql("SELECT count(*) FROM appointments WHERE doctor_id = ?")
+        .param(doctor)
+        .query(Long.class)
+        .single();
   }
 
   private Reply send(String method, String path, String as, Object body)
