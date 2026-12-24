@@ -1,7 +1,7 @@
 // Vérifie les contrats (contracts/) : schémas JSON valides, exemples acceptés, contre-exemples refusés,
 // références OpenAPI résolues. Lancé par `npm run contracts`, le hook pre-commit et la CI.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, dirname, resolve, relative } from 'node:path';
+import { basename, join, dirname, resolve, relative, sep } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { parse } from 'yaml';
@@ -21,7 +21,7 @@ const schemas = files(ROOT).filter((f) => f.endsWith('.schema.json'));
 const byName = new Map();
 for (const f of schemas) {
   ajv.addSchema(json(f));
-  byName.set(f.split('/').pop().replace('.schema.json', ''), json(f).$id);
+  byName.set(basename(f, '.schema.json'), json(f).$id);
 }
 
 let errors = 0;
@@ -34,7 +34,7 @@ for (const kind of ['valid', 'invalid']) {
   const dir = join(ROOT, 'examples', kind);
   if (!existsSync(dir)) continue;
   for (const f of files(dir)) {
-    const schemaName = relative(dir, f).split('/')[0];
+    const schemaName = relative(dir, f).split(sep)[0];
     const id = byName.get(schemaName);
     if (!id) {
       fail(`${f} : aucun schéma ${schemaName}.schema.json`);
