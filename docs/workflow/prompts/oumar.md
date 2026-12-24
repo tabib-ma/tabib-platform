@@ -6,9 +6,9 @@ ouverte dans le dossier de travail de la tâche. Les PR visent `dev`.
 | Jour | Tâches (en parallèle sur une ligne) |
 | --- | --- |
 | Mardi | 1. ST-R1 → 2. ST-R2 · ST-R3 → 3. AU-R (N3) → 4. GW-R |
-| Mercredi | 5. AP-R1 → 6. AP-03 (N3) → 7. AP-R2 ; relire les tests de DO-06 avant midi |
-| Jeudi | 8. AS-R1 (N3) · AP-06 → 9. AS-R2 · AU-06 · DO-07 |
-| Vendredi | 10. E2E-01 |
+| Mercredi | 5. AP-R1 → 6. AP-03 (N3) → 7. AP-R2 · DO-07 ; relire les tests de DO-06 avant midi |
+| Jeudi (avant 18 h) | 8. AS-R1 (N3) · AP-06 → 9. AS-R2 · AU-06 (si le temps le permet) |
+| Jeudi (après le gel de 18 h) | 10. E2E-01 (vérification manuelle du parcours si le script n'est pas prêt) |
 
 **Décision du rendu (MFA coupé).** Les contrats marquent certaines routes « mfa=true » (actions ADMIN,
 confirmation et refus par le médecin). Pour le rendu, cette exigence est **réglable** :
@@ -23,6 +23,8 @@ Branche : `feat/starter-str1-erreurs-conformite`
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche ST-R1 — Outil de test de conformité aux contrats, gestion des erreurs, identifiant de corrélation.
 
 Lis d'abord : AGENTS.md, docs/design/README.md, docs/design/platform-starter.md (packages errors,
@@ -51,6 +53,8 @@ Branche : `feat/starter-str2-outbox`
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tests d'intégration obligatoires (Testcontainers Postgres et Kafka).
 Tâche ST-R2 — Outbox transactionnelle, relais Kafka, consommateur idempotent, DLQ.
 
@@ -80,6 +84,8 @@ Branche : `feat/starter-str3-securite`
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche ST-R3 — Configuration commune du resource server JWT et exigence MFA réglable.
 
 Lis d'abord : AGENTS.md, docs/design/platform-starter.md (security), contracts/http/auth/jwt-claims.schema.json,
@@ -109,6 +115,8 @@ Branche : `feat/auth-aur-inscription-connexion` · Dépend de : ST-R1, ST-R2, ST
 
 ```text
 Rôle : Agent Tests. Applique AGENTS.md. Tu écris UNIQUEMENT des tests. Niveau N3.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche AU-R — Inscription, clés de signature, émission des JWT, JWKS, connexion avec verrouillage.
 
 Lis d'abord : AGENTS.md, docs/design/auth-service.md (account/, login/, keys/),
@@ -138,6 +146,8 @@ Rends le rapport « Agent Tests ».
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N3. Verrou : <sha>. Tests verrouillés : <chemins>.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche AU-R — Inscription, jetons et connexion.
 Lis les mêmes fichiers que l'Agent Tests, plus les tests verrouillés.
 Classes : AccountController, RegisterRequest, UserProfile, RegistrationService, PasswordPolicy, User, Role,
@@ -171,6 +181,8 @@ Branche : `feat/gateway-gwr-routes-jwt` · Dépend de : AU-R.
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche GW-R — Routes, validation du JWT, rôles, corrélation, CORS.
 
 Lis d'abord : AGENTS.md, docs/design/infrastructure.md (api-gateway), contracts/openapi/*.yaml (chemins),
@@ -195,6 +207,8 @@ Branche : `feat/appointment-apr1-persistance-projection` · Dépend de : ST-R2 ;
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tests d'intégration obligatoires (Testcontainers).
 Tâche AP-R1 — Persistance des rendez-vous et projection locale des horaires (ADR-28).
 
@@ -230,6 +244,8 @@ Branche : `feat/appointment-ap03-reservation` · Dépend de : AP-R1, ST-R3.
 
 ```text
 Rôle : Agent Tests. Applique AGENTS.md. Tu écris UNIQUEMENT des tests. Niveau N3.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche AP-03 — Réserver un créneau.
 
 Lis d'abord : AGENTS.md, docs/design/appointment-service.md (application/command/booking, web),
@@ -257,6 +273,8 @@ Rends le rapport « Agent Tests ».
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N3. Verrou : <sha>. Tests verrouillés : <chemins>.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche AP-03 — Réserver un créneau.
 Lis les mêmes fichiers que l'Agent Tests, plus les tests verrouillés.
 Classes : AppointmentController, BookAppointmentRequest, AppointmentDetail, WebMapper,
@@ -285,6 +303,8 @@ Branche : `feat/appointment-apr2-transitions-lectures` · Dépend de : AP-03.
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche AP-R2 — Transitions (confirmer, refuser, annuler) et lectures.
 
 Lis d'abord : AGENTS.md, docs/design/appointment-service.md, contracts/openapi/appointment-service.yaml
@@ -316,6 +336,8 @@ Branche : `feat/assistant-asr1-urgence`
 
 ```text
 Rôle : Agent Tests. Applique AGENTS.md. Tu écris UNIQUEMENT des tests. Niveau N3.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche AS-R1 — Détecter l'urgence avant toute IA.
 
 Lis d'abord : AGENTS.md, docs/design/assistant-service.md, docs/workflow/plan-rendu.md §6,
@@ -339,6 +361,8 @@ Rends le rapport « Agent Tests ».
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N3. Verrou : <sha>. Tests verrouillés : <chemins>.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche AS-R1 — Garde-fou d'urgence.
 Classes : MedicalSafetyPolicy (screen, sanitize), EmergencyKeywords, OrientationOutcome (scellée),
 EmergencyAlert, SpecialtySuggestion, Confidence, AiAssistantPort, OrientPatientHandler,
@@ -364,6 +388,8 @@ Branche : `feat/appointment-ap06-teleconsultation` · Dépend de : AP-R2.
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche AP-06 — Rejoindre, démarrer et terminer la téléconsultation.
 
 Lis d'abord : AGENTS.md, docs/design/appointment-service.md (Consultation, ConsultationWindow, video),
@@ -390,6 +416,8 @@ Branche : `feat/assistant-asr2-orientation-llm` · Dépend de : AS-R1, DO-04.
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche AS-R2 — Orientation vers une spécialité par le LLM, médecins suggérés.
 
 Lis d'abord : AGENTS.md, docs/design/assistant-service.md, docs/workflow/plan-rendu.md §6,
@@ -421,6 +449,8 @@ Branche : `feat/auth-au06-administration` · Dépend de : AU-R.
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche AU-06 — Administration des comptes.
 Lis d'abord : AGENTS.md, docs/design/auth-service.md, contracts/openapi/auth-service.yaml
 (/api/admin/users, /api/admin/users/{id}/status), contracts/http/auth/user-page.schema.json,
@@ -441,6 +471,8 @@ Branche : `feat/doctor-do07-verification` · Dépend de : DO-02, ST-R2.
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1 : tu écris aussi les tests, avant le code.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche DO-07 — Valider ou refuser un médecin.
 Lis d'abord : AGENTS.md, docs/design/doctor-service.md (VerifyDoctorHandler, VerificationStatus),
 contracts/openapi/doctor-service.yaml (/api/admin/doctors/{id}/verification),
@@ -454,12 +486,14 @@ Classes : AdminDoctorController, VerificationRequest, VerifyDoctorHandler, Docto
 Périmètre : doctor-service/. Rends le rapport « Agent Dev ».
 ```
 
-## 10. E2E-01 — Parcours complet (N1, vendredi matin)
+## 10. E2E-01 — Parcours complet (N1, jeudi après le gel)
 
 Branche : `test/appointment-e2e01-parcours`
 
 ```text
 Rôle : Agent Dev. Applique AGENTS.md. Niveau N1.
+Commits : garde l'identité Git déjà configurée sur ce poste (git config user.name et user.email) ;
+ne la change pas, et n'ajoute aucune ligne « Co-authored-by » ni « Generated with ».
 Tâche E2E-01 — Test du parcours complet sur la plateforme démarrée.
 Lis d'abord : AGENTS.md, docs/workflow/plan-rendu.md §1, contracts/openapi/*.yaml, Makefile, docker-compose.yml.
 Critères : un script (make e2e) qui, sur make up, déroule par la gateway :

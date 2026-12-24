@@ -9,6 +9,26 @@ spring:
       fail-fast: ${CONFIG_FAIL_FAST:false}   # true dans Docker Compose et en prod
       username: ${CONFIG_USER:config}
       password: ${CONFIG_PASSWORD:}
+  kafka:
+    consumer:
+      # Premier démarrage : relire tout user-events, sinon l'annuaire serait incomplet.
+      auto-offset-reset: earliest
+      # Peu d'événements par lot : l'envoi SMTP doit finir avant max.poll.interval.ms (5 min).
+      max-poll-records: 10
+  mail:
+    # Mailpit en local ; le Config Server ou SPRING_MAIL_* donnent le vrai serveur.
+    host: localhost
+    port: 1025
+    properties:
+      "[mail.smtp.connectiontimeout]": 3000
+      "[mail.smtp.timeout]": 3000
+      "[mail.smtp.writetimeout]": 3000
+tabib:
+  notification:
+    app-url: ${APP_URL:http://localhost:5173}
+    timezone: Africa/Casablanca
+    from: ne-pas-repondre@tabib.ma
+    retry-delay: 1s
 server:
   port: ${SERVER_PORT:8084}
 

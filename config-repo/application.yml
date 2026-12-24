@@ -54,3 +54,7 @@ eureka:
 # Validation JWT dans chaque service, en plus de la passerelle (ADR-19)
 spring.security.oauth2.resourceserver.jwt.jwk-set-uri: http://auth-service:8080/.well-known/jwks.json
 
+tabib:
+  security:
+    # Exiger un jeton MFA (claim mfa=true) sur les routes marquées « mfa=true » dans les contrats.
+    mfa-required: true

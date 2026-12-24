@@ -5,6 +5,27 @@ les écritures passent par des services transactionnels, la recherche lit une pr
 Contrats : `contracts/openapi/doctor-service.yaml`, `contracts/http/doctor/`, `contracts/events/doctor-event.schema.json`,
 `contracts/events/doctor-schedule-snapshot.schema.json`, `contracts/errors/doctor-errors.json`.
 
+## Écarts avec le code
+
+Cette fiche décrit la cible. Le code de `dev` fait foi ; il diffère sur ces points :
+
+| Fiche | Code |
+| --- | --- |
+| `ScheduleSnapshotPublisher`, `DoctorScheduleSnapshotBuilder`, `DoctorEventMapper` | Absents : le service ne publie **aucun** événement, ni `doctor-schedules` ni `doctor-events`. appointment-service lit les créneaux en REST. |
+| `UserEventsListener` traite `USER_REGISTERED` et `USER_STATUS_CHANGED` | Seul `USER_REGISTERED` est traité. Désactiver un compte médecin ne retire pas sa fiche de la recherche. |
+| `VerificationStatus.canMoveTo()` | Absent : `DoctorVerificationService` refuse seulement de partir de `DEACTIVATED`, statut qu'aucun code ne pose. |
+| Commentaire de vérification | Reçu par l'API, mais ni enregistré ni renvoyé. |
+| Lecture par `DoctorReadRepository`, cache L1/L2 | `DoctorCatalogService` lit l'entité `DoctorProfile`. Aucun cache. |
+| `Doctor`, `SpecialtyEntity`, `AbsenceEntity` | `DoctorProfile`, `Specialty`, `DoctorAbsence` ; les DTO prennent le suffixe `Response`. |
+| `UpdateProfileHandler`, `VerifyDoctorHandler`, `SearchDoctorsHandler` | `DoctorMeService`, `DoctorVerificationService`, `DoctorCatalogService`. |
+| `WeeklySchedule` (agrégat), `WeeklySlot` (record) | Pas d'agrégat : `WeeklySlot` est une entité ; durée et fuseau sont dans `DoctorProfile`. |
+| `ScheduleService`, `SlotCalculator` | `ScheduleCommandService`, `ScheduleQueryService`, `SlotsService` ; ce dernier lit la base, il n'est pas pur. |
+| `shared/` | `support/`. |
+| Conflit `@Version` → `DOC_VERSION_CONFLICT` | Le code d'erreur existe, mais aucun code ne le lève. |
+
+`GET /api/doctors/{id}/slots` rend les créneaux **théoriques** : les rendez-vous déjà pris viennent de
+`GET /api/doctors/{id}/booked-slots`, dans appointment-service.
+
 ## Packages
 
 Mêmes packages que le document d'architecture (§6.1) ; les DTO portent le nom de leur schéma JSON.

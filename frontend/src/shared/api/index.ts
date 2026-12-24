@@ -1,2 +1,5 @@
-/** apiClient.ts (apiFetch : jeton, X-Correlation-Id, Idempotency-Key, refresh unique sur 401), types générés par orval depuis contracts/openapi/, ApiError. */
-export {};
+export { apiFetch, ApiError, onSessionExpired, refreshSession } from './apiClient';
+export type { RequestOptions } from './apiClient';
+export { tokenStore } from './tokenStore';
+export { messageForCode } from './errors';
+export * from './types';

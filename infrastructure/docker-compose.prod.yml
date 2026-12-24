@@ -1,0 +1,174 @@
+# Override de production (VM unique) : images GHCR étiquetées par SHA, HTTPS par Caddy,
+# mémoire bornée. Seuls les ports 80 et 443 sont publics. Guide : docs/deploiement.md
+# Ne pas lancer à la main : infrastructure/deploy/deploy.sh <sha> fournit TABIB_TAG et sait
+# revenir en arrière. Limites de mémoire du profil core : 11,4 Gio au total (moins de 13 Go).
+
+x-base: &base
+  restart: unless-stopped
+  logging: &logging
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+x-java: &java
+  <<: *base
+  build: !reset null
+  mem_limit: 1g
+  # Une JVM démarre lentement quand toute la pile démarre ensemble.
+  healthcheck: &slow-start
+    start_period: 180s
+
+services:
+  postgres:
+    <<: *base
+    mem_limit: 1g
+
+  kafka:
+    <<: *base
+    image: apache/kafka:4.4.0
+    mem_limit: 1536m
+    environment:
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx768m
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "9092"]
+      interval: 10s
+      retries: 10
+      start_period: 60s
+
+  kafka-init:
+    image: apache/kafka:4.4.0
+    restart: on-failure
+    logging: *logging
+    mem_limit: 512m
+
+  valkey:
+    <<: *base
+    mem_limit: 256m
+    # Mot de passe lu sur l'entrée standard : absent des paramètres de commande.
+    environment:
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD}
+    command:
+      - sh
+      - -c
+      - |
+        exec docker-entrypoint.sh valkey-server - <<CONF
+        requirepass $$VALKEY_PASSWORD
+        CONF
+    healthcheck:
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$$VALKEY_PASSWORD" valkey-cli ping | grep -q PONG']
+      interval: 10s
+      retries: 5
+
+  mailpit:
+    <<: *base
+    image: axllent/mailpit:v1.34.0
+    mem_limit: 256m
+    ports: !reset []
+
+  config-server:
+    <<: *java
+    image: ${TABIB_REGISTRY:?TABIB_REGISTRY manquant}/tabib-config-server:${TABIB_TAG:?TABIB_TAG manquant}
+    mem_limit: 768m
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx384m
+
+  discovery-server:
+    <<: *java
+    image: ${TABIB_REGISTRY}/tabib-discovery-server:${TABIB_TAG}
+    mem_limit: 768m
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx384m
+    ports: !reset []
+
+  auth-service:
+    <<: *java
+    image: ${TABIB_REGISTRY}/tabib-auth-service:${TABIB_TAG}
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx512m
+
+  doctor-service:
+    <<: *java
+    image: ${TABIB_REGISTRY}/tabib-doctor-service:${TABIB_TAG}
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx512m
+
+  appointment-service:
+    <<: *java
+    image: ${TABIB_REGISTRY}/tabib-appointment-service:${TABIB_TAG}
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx512m
+
+  notification-service:
+    <<: *java
+    image: ${TABIB_REGISTRY}/tabib-notification-service:${TABIB_TAG}
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx512m
+      APP_URL: https://${PUBLIC_HOST:?PUBLIC_HOST manquant}
+
+  assistant-service:
+    <<: *java
+    image: ${TABIB_REGISTRY}/tabib-assistant-service:${TABIB_TAG}
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx512m
+    # Le service répond 401 sur /actuator/health (pas encore de SecurityConfig) : on teste
+    # le port. À retirer quand la route de santé sera publique, comme dans les autres services.
+    healthcheck:
+      <<: *slow-start
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8080"]
+
+  api-gateway:
+    <<: *java
+    image: ${TABIB_REGISTRY}/tabib-api-gateway:${TABIB_TAG}
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx512m
+      CORS_ALLOWED_ORIGIN: https://${PUBLIC_HOST}
+    ports: !reset []
+
+  frontend:
+    <<: *base
+    build: !reset null
+    image: ${TABIB_REGISTRY}/tabib-frontend:${TABIB_TAG}
+    mem_limit: 128m
+    ports: !reset []
+    # nginx garde l'adresse de la passerelle : il redémarre avec elle.
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+        restart: true
+
+  caddy:
+    <<: *base
+    image: caddy:2.11.2-alpine
+    profiles: [core]
+    mem_limit: 256m
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy:/etc/caddy:ro
+      # Certificats : à garder, Let's Encrypt limite le nombre d'émissions.
+      - caddy-data:/data
+      - caddy-config:/config
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      retries: 5
+    depends_on: [frontend]
+    networks: [edge]
+
+  # Profils non déployés : aucun port public, même s'ils sont activés par erreur.
+  openbao:
+    ports: !reset []
+  zipkin:
+    ports: !reset []
+  prometheus:
+    ports: !reset []
+  grafana:
+    ports: !reset []
+  kafka-ui:
+    ports: !reset []
+
+volumes:
+  caddy-data:
+  caddy-config:
