@@ -30,11 +30,6 @@
       "code": "APPT_OUTSIDE_CONSULTATION_WINDOW",
       "status": 409,
       "when": "Démarrage ou accès visio hors de la fenêtre (10 min avant, 30 min après)"
-    },
-    {
-      "code": "APPT_IDEMPOTENCY_REPLAY",
-      "status": 409,
-      "when": "Rejeu d'une Idempotency-Key déjà utilisée : la demande identique est rejetée sans doublon"
     }
   ]
 }
