@@ -32,9 +32,9 @@ export function DoctorsPage() {
         <div className="row-wrap">
           <div className="input-icon grow" style={{ minWidth: 240 }}>
             <Search className="ic" size={18} />
-            <Input className="input" placeholder="Nom du médecin" value={q} onChange={(e) => setQ(e.target.value)} />
+            <Input className="input" aria-label="Nom du médecin" placeholder="Nom du médecin" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
-          <Select value={specialty} onChange={(e) => setSpecialty(e.target.value)} style={{ maxWidth: 260 }}>
+          <Select aria-label="Spécialité" value={specialty} onChange={(e) => setSpecialty(e.target.value)} style={{ maxWidth: 260 }}>
             <option value="">Toutes les spécialités</option>
             {specialties.data?.map((s) => (
               <option key={s.code} value={s.code}>{s.name}</option>
@@ -69,7 +69,7 @@ function SlotPicker({ slots, selected, onSelect }: { slots: SlotTime[]; selected
     <div className="stack">
       {days.map((group) => (
         <div key={group.day} className="stack" style={{ gap: 10 }}>
-          <div style={{ fontWeight: 700 }}>{formatDay(group.day + 'T00:00:00')}</div>
+          <div style={{ fontWeight: 700 }}>{formatDay(group.day + 'T12:00:00Z')}</div>
           <div className="slots">
             {group.items.map((slot) => (
               <button key={slot.startAt} className={cn('slot', selected === slot.startAt && 'selected')} onClick={() => onSelect(slot)}>
@@ -99,9 +99,13 @@ export function DoctorDetailPage() {
 
   function openConfirm(next: SlotTime) {
     setSlot(next);
-    setReason('');
     setError('');
     setIdemKey(uuid());
+  }
+
+  function closeConfirm() {
+    setSlot(null);
+    setError('');
   }
 
   async function confirm() {
@@ -113,6 +117,12 @@ export function DoctorDetailPage() {
       setSlot(null);
       navigate('/app/rendez-vous');
     } catch (err) {
+      // Créneau pris entre-temps : retour à la liste, rechargée par useBookAppointment.
+      if (err instanceof ApiError && err.code === 'APPT_SLOT_TAKEN') {
+        setSlot(null);
+        // Visible même si la liste est longue et défilée.
+        toast.push(err.message, 'bad');
+      }
       setError(err instanceof ApiError ? err.message : 'Réservation impossible pour le moment.');
     }
   }
@@ -133,7 +143,7 @@ export function DoctorDetailPage() {
       <Link to="/app/medecins" className="btn btn-link" style={{ alignSelf: 'flex-start' }}>
         <ArrowLeft size={16} /> Retour aux médecins
       </Link>
-      <div className="grid" style={{ gridTemplateColumns: '1fr 1.2fr', alignItems: 'start' }}>
+      <div className="grid grid-detail">
         <Card className="card-pad">
           <div className="stack">
             <div className="row" style={{ alignItems: 'flex-start' }}>
@@ -157,6 +167,7 @@ export function DoctorDetailPage() {
         <Card className="card-pad">
           <div className="stack">
             <h3 style={{ fontSize: 17 }}>Choisir un créneau</h3>
+            {error && !slot ? <Alert variant="danger">{error}</Alert> : null}
             {slots.isLoading ? <Spinner /> : <SlotPicker slots={slots.data ?? []} selected={slot?.startAt} onSelect={openConfirm} />}
           </div>
         </Card>
@@ -165,10 +176,10 @@ export function DoctorDetailPage() {
       <Modal
         open={Boolean(slot)}
         title="Confirmer la demande de rendez-vous"
-        onClose={() => setSlot(null)}
+        onClose={closeConfirm}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setSlot(null)}>Annuler</Button>
+            <Button variant="ghost" onClick={closeConfirm}>Annuler</Button>
             <Button onClick={confirm} loading={booking.isPending}>Confirmer la demande</Button>
           </>
         }
