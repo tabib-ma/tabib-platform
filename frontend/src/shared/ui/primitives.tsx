@@ -1,8 +1,10 @@
+import { cloneElement, isValidElement, useId } from 'react';
 import type {
   ButtonHTMLAttributes,
   CSSProperties,
   InputHTMLAttributes,
   ReactNode,
+  ReactElement,
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from 'react';
@@ -77,10 +79,14 @@ export function Field({
   error?: string;
   children: ReactNode;
 }) {
+  const id = useId();
+  // Relie le libellé au champ ; un groupe de boutons garde un libellé simple.
+  const control = isValidElement(children) && CONTROLS.has(children.type) ? (children as ReactElement<{ id?: string }>) : null;
+  const controlId = control?.props.id ?? id;
   return (
     <div className="field">
-      {label ? <label>{label}</label> : null}
-      {children}
+      {label ? <label htmlFor={control ? controlId : undefined}>{label}</label> : null}
+      {control ? cloneElement(control, { id: controlId }) : children}
       {error ? <span className="err">{error}</span> : hint ? <span className="hint">{hint}</span> : null}
     </div>
   );
@@ -97,6 +103,9 @@ export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
 export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return <textarea className={cn('textarea', props.className)} {...props} />;
 }
+
+/** Champs que Field relie à son libellé. */
+const CONTROLS = new Set<unknown>([Input, Select, Textarea]);
 
 type BadgeVariant = 'neutral' | 'primary' | 'accent' | 'danger' | 'warn';
 
