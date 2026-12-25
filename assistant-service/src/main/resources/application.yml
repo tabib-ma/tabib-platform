@@ -9,6 +9,22 @@ spring:
       fail-fast: ${CONFIG_FAIL_FAST:false}   # true dans Docker Compose et en prod
       username: ${CONFIG_USER:config}
       password: ${CONFIG_PASSWORD:}
+  ai:
+    model:   # AiAssistantConfig construit le modèle de chat ; sans clé, les autres bloquent le démarrage
+      chat: none
+      decision: none
+      embedding: none
+      image: none
+      moderation: none
+      audio: {speech: none, transcription: none}
+logging:
+  level:
+    org.springframework.ai: INFO   # en DEBUG, Spring AI journalise le prompt, donc la question
+tabib:
+  ai:   # LLM compatible OpenAI, lu dans .env ; une variable vide = 503 ASSIST_UNAVAILABLE
+    api-key: ${TABIB_AI_API_KEY:}
+    base-url: ${TABIB_AI_BASE_URL:}
+    model: ${TABIB_AI_MODEL:}
 server:
   port: ${SERVER_PORT:8085}
 

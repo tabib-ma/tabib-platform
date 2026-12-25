@@ -10,7 +10,7 @@ Une VM Ubuntu (4 vCPU, 16 Go) exécute la pile avec Docker Compose. Caddy est la
 identifiants. La VM garde donc le profil `dev`, réservé à une **démo avec des données fictives** :
 
 - **MFA coupée** (`mfa-required: false`), y compris pour les administrateurs ;
-- **Mailpit au lieu d'un vrai SMTP** : aucun email ne sort de la VM ;
+- **emails** : gardés dans Mailpit tant que `SMTP_HOST` est vide dans `.env` (§2, « Vrais emails ») ;
 - journaux applicatifs en `DEBUG`, Kafka sans chiffrement ni compte sur le réseau interne ;
 - Kafka n'a pas de volume : recréer son conteneur perd les événements non traités.
 
@@ -57,6 +57,11 @@ sudo nano /opt/tabib/.env
 
 Les deux clés de chiffrement et `POSTGRES_PASSWORD` ne changent plus après le premier déploiement : les données
 deviendraient illisibles. Ne jamais passer `.env` par `az vm run-command`, qui garde ses paramètres.
+
+**Vrais emails.** Remplir `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USERNAME`, `SMTP_PASSWORD` et `SMTP_FROM`, puis
+redéployer. TLS est exigé. Avec Gmail : `smtp.gmail.com`, l'adresse du compte pour l'utilisateur et l'expéditeur, et
+un **mot de passe d'application** (jamais celui du compte). Les comptes de démo en `@tabib.example` n'existent pas :
+leurs emails seront refusés par le fournisseur.
 
 Les images GHCR sont privées à leur création. Les rendre publiques (page de chaque package), ou exécuter sur la
 VM `sudo docker login <registre> -u <compte>` avec un jeton limité à `read:packages`.

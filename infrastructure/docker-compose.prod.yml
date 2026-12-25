@@ -103,6 +103,19 @@ services:
     environment:
       JAVA_TOOL_OPTIONS: -Xmx512m
       APP_URL: https://${PUBLIC_HOST:?PUBLIC_HOST manquant}
+      # Vrai SMTP si SMTP_HOST est rempli dans .env (TLS exigé), sinon Mailpit.
+      SPRING_MAIL_HOST: ${SMTP_HOST:-mailpit}
+      SPRING_MAIL_PORT: ${SMTP_PORT:-1025}
+      SPRING_MAIL_USERNAME: ${SMTP_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${SMTP_PASSWORD:-}
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "${SMTP_HOST:+true}"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "${SMTP_HOST:+true}"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED: "${SMTP_HOST:+true}"
+      # Un serveur sur Internet répond moins vite que Mailpit.
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_CONNECTIONTIMEOUT: "10000"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_TIMEOUT: "10000"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_WRITETIMEOUT: "10000"
+      TABIB_NOTIFICATION_FROM: ${SMTP_FROM:-ne-pas-repondre@tabib.ma}
 
   assistant-service:
     <<: *java
