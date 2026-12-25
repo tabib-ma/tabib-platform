@@ -1,19 +1,20 @@
 import type { ReactNode } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router';
 import {
-  BarChart3,
-  BadgeCheck,
-  CalendarDays,
+  BarChart,
+  CalendarMonth,
+  ExitToApp,
+  Home,
   Inbox,
-  LogOut,
-  MessageSquare,
+  LocalOffer,
+  PeopleOutline,
+  PersonOutline,
+  QuestionAnswer,
   Search,
   Stethoscope,
-  Tags,
-  UserCircle,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
+  Verified,
+  type IconType,
+} from '../shared/ui/icons';
 import { homeForRole, useAuth } from '../features/auth';
 import { fullName } from '../shared/lib';
 import { Avatar } from '../shared/ui';
@@ -21,14 +22,14 @@ import { Avatar } from '../shared/ui';
 interface NavItem {
   to: string;
   label: string;
-  icon: LucideIcon;
+  icon: IconType;
   end?: boolean;
 }
 
 function Brand() {
   return (
     <NavLink to="/" className="brand" aria-label="tabib, accueil">
-      <img src="/tabib-logo.png" alt="tabib" className="brand-logo" />
+      <img src="/tabib-logo.svg" alt="tabib" className="brand-logo" />
     </NavLink>
   );
 }
@@ -54,17 +55,17 @@ function UserMenu() {
           navigate('/connexion');
         }}
       >
-        <LogOut size={16} /> Déconnexion
+        <ExitToApp size={20} color="var(--danger)" /> Déconnexion
       </button>
     </div>
   );
 }
 
 const PATIENT_NAV: NavItem[] = [
-  { to: '/app', label: 'Accueil', icon: Stethoscope, end: true },
-  { to: '/app/assistant', label: 'Assistant', icon: MessageSquare },
+  { to: '/app', label: 'Accueil', icon: Home, end: true },
+  { to: '/app/assistant', label: 'Assistant', icon: QuestionAnswer },
   { to: '/app/medecins', label: 'Médecins', icon: Search },
-  { to: '/app/rendez-vous', label: 'Mes rendez-vous', icon: CalendarDays },
+  { to: '/app/rendez-vous', label: 'Mes rendez-vous', icon: Stethoscope },
 ];
 
 export function PatientLayout() {
@@ -76,7 +77,7 @@ export function PatientLayout() {
           <nav className="topnav topnav-main">
             {PATIENT_NAV.map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end}>
-                <n.icon size={17} /> {n.label}
+                <n.icon size={20} /> {n.label}
               </NavLink>
             ))}
           </nav>
@@ -110,7 +111,7 @@ function WorkspaceLayout({ title, items }: { title: string; items: NavItem[] }) 
               <nav className="sidenav">
                 {items.map((n) => (
                   <NavLink key={n.to} to={n.to} end={n.end}>
-                    <n.icon size={18} /> {n.label}
+                    <n.icon size={22} /> {n.label}
                   </NavLink>
                 ))}
               </nav>
@@ -127,8 +128,8 @@ function WorkspaceLayout({ title, items }: { title: string; items: NavItem[] }) 
 
 const DOCTOR_NAV: NavItem[] = [
   { to: '/medecin', label: 'Demandes', icon: Inbox, end: true },
-  { to: '/medecin/agenda', label: 'Agenda', icon: CalendarDays },
-  { to: '/medecin/profil', label: 'Mon profil', icon: UserCircle },
+  { to: '/medecin/agenda', label: 'Agenda', icon: CalendarMonth },
+  { to: '/medecin/profil', label: 'Mon profil', icon: PersonOutline },
 ];
 
 export function DoctorLayout() {
@@ -136,10 +137,10 @@ export function DoctorLayout() {
 }
 
 const ADMIN_NAV: NavItem[] = [
-  { to: '/admin', label: 'Indicateurs', icon: BarChart3, end: true },
-  { to: '/admin/verification', label: 'Vérification', icon: BadgeCheck },
-  { to: '/admin/comptes', label: 'Comptes', icon: Users },
-  { to: '/admin/specialites', label: 'Spécialités', icon: Tags },
+  { to: '/admin', label: 'Indicateurs', icon: BarChart, end: true },
+  { to: '/admin/verification', label: 'Vérification', icon: Verified },
+  { to: '/admin/comptes', label: 'Comptes', icon: PeopleOutline },
+  { to: '/admin/specialites', label: 'Spécialités', icon: LocalOffer },
 ];
 
 export function AdminLayout() {

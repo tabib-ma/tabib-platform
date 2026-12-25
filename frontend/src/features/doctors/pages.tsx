@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ArrowLeft, CalendarDays, Clock, Search, SearchX, Stethoscope, Video } from 'lucide-react';
-import { ApiError } from '../../shared/api';
+import { ChevronLeft, EventBusy, Search, SearchOff, Stethoscope, VoiceChat, WatchLater } from '../../shared/ui/icons';
+import { ApiError, isMissing } from '../../shared/api';
 import type { SlotTime } from '../../shared/api/types';
 import { cn, formatDay, formatTime, groupByDay, uuid } from '../../shared/lib';
-import { Alert, Avatar, Badge, Button, Card, EmptyState, Field, Input, Modal, PageHeader, Select, Spinner, Textarea, useToast } from '../../shared/ui';
+import { Alert, Avatar, Badge, Button, Card, EmptyState, Field, Input, LoadError, Modal, PageHeader, Select, Spinner, Textarea, useToast } from '../../shared/ui';
 import { useBookAppointment } from '../appointments/hooks';
 import { DoctorCard, modeLabel, specialtyNames } from './components';
 import { useDoctor, useDoctors, useFreeSlots, useSpecialties } from './hooks';
@@ -25,13 +25,19 @@ export function DoctorsPage() {
     q ? d.displayName.toLowerCase().includes(q.toLowerCase()) : true,
   );
 
+  // Les deux tombent ensemble : sans les spécialités, le filtre resterait vide après la panne.
+  function retry() {
+    void doctors.refetch();
+    void specialties.refetch();
+  }
+
   return (
     <div className="stack">
       <PageHeader title="Trouver un médecin" subtitle="Des praticiens vérifiés, en téléconsultation." />
       <Card className="card-pad">
         <div className="row-wrap">
           <div className="input-icon grow" style={{ minWidth: 240 }}>
-            <Search className="ic" size={18} />
+            <Search className="ic" size={20} />
             <Input className="input" aria-label="Nom du médecin" placeholder="Nom du médecin" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <Select aria-label="Spécialité" value={specialty} onChange={(e) => setSpecialty(e.target.value)} style={{ maxWidth: 260 }}>
@@ -45,6 +51,10 @@ export function DoctorsPage() {
 
       {doctors.isLoading ? (
         <Spinner />
+      ) : !doctors.data ? (
+        <Card className="card-pad">
+          <LoadError title="Les médecins n'ont pas pu être chargés." error={doctors.error} onRetry={retry} />
+        </Card>
       ) : list.length > 0 ? (
         <div className="grid grid-2">
           {list.map((d) => (
@@ -53,7 +63,7 @@ export function DoctorsPage() {
         </div>
       ) : (
         <Card className="card-pad">
-          <EmptyState icon={SearchX} title="Aucun médecin trouvé" hint="Modifiez votre recherche ou changez de spécialité." />
+          <EmptyState icon={SearchOff} title="Aucun médecin trouvé" hint="Modifiez votre recherche ou changez de spécialité." />
         </Card>
       )}
     </div>
@@ -63,7 +73,7 @@ export function DoctorsPage() {
 function SlotPicker({ slots, selected, onSelect }: { slots: SlotTime[]; selected?: string; onSelect: (slot: SlotTime) => void }) {
   const days = useMemo(() => groupByDay(slots), [slots]);
   if (slots.length === 0) {
-    return <EmptyState icon={CalendarDays} title="Aucun créneau disponible" hint="Revenez un peu plus tard." />;
+    return <EmptyState icon={EventBusy} title="Aucun créneau disponible" hint="Revenez un peu plus tard." />;
   }
   return (
     <div className="stack">
@@ -127,11 +137,22 @@ export function DoctorDetailPage() {
     }
   }
 
+  function retry() {
+    void doctor.refetch();
+    void slots.refetch();
+  }
+
   if (doctor.isLoading) return <Spinner />;
-  if (doctor.isError || !doctor.data) {
+  const missing = isMissing(doctor.error);
+  if (missing || !doctor.data) {
+    const back = <Link to="/app/medecins" className="btn btn-soft">Retour à la recherche</Link>;
     return (
       <Card className="card-pad">
-        <EmptyState icon={SearchX} title="Médecin introuvable" action={<Link to="/app/medecins" className="btn btn-soft">Retour à la recherche</Link>} />
+        {missing ? (
+          <EmptyState icon={SearchOff} title="Médecin introuvable" action={back} />
+        ) : (
+          <LoadError title="La fiche du médecin n'a pas pu être chargée." error={doctor.error} onRetry={retry} action={back} />
+        )}
       </Card>
     );
   }
@@ -141,7 +162,7 @@ export function DoctorDetailPage() {
   return (
     <div className="stack">
       <Link to="/app/medecins" className="btn btn-link" style={{ alignSelf: 'flex-start' }}>
-        <ArrowLeft size={16} /> Retour aux médecins
+        <ChevronLeft size={20} /> Retour aux médecins
       </Link>
       <div className="grid grid-detail">
         <Card className="card-pad">
@@ -156,9 +177,9 @@ export function DoctorDetailPage() {
                 <div className="muted">{specialtyNames(d)}</div>
               </div>
             </div>
-            <div className="row muted" style={{ gap: 12, fontSize: 14 }}>
-              <span className="row" style={{ gap: 6 }}><Video size={16} /> {modeLabel(d.consultationMode)}</span>
-              <span className="row" style={{ gap: 6 }}><Clock size={16} /> {d.slotDurationMinutes} min</span>
+            <div className="row-wrap" style={{ gap: 8 }}>
+              <span className="badge"><VoiceChat size={16} /> {modeLabel(d.consultationMode)}</span>
+              <span className="badge"><WatchLater size={16} /> {d.slotDurationMinutes} min</span>
             </div>
             {d.bio ? <><div className="divider" /><p className="soft">{d.bio}</p></> : null}
           </div>
@@ -168,7 +189,13 @@ export function DoctorDetailPage() {
           <div className="stack">
             <h3 style={{ fontSize: 17 }}>Choisir un créneau</h3>
             {error && !slot ? <Alert variant="danger">{error}</Alert> : null}
-            {slots.isLoading ? <Spinner /> : <SlotPicker slots={slots.data ?? []} selected={slot?.startAt} onSelect={openConfirm} />}
+            {slots.isLoading ? (
+              <Spinner />
+            ) : slots.data ? (
+              <SlotPicker slots={slots.data} selected={slot?.startAt} onSelect={openConfirm} />
+            ) : (
+              <LoadError title="Les créneaux n'ont pas pu être chargés." error={slots.error} onRetry={() => void slots.refetch()} />
+            )}
           </div>
         </Card>
       </div>

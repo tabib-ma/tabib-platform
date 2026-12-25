@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- hook/util co-localisé avec des composants */
 import { Link } from 'react-router';
-import { Clock, Video } from 'lucide-react';
+import { VoiceChat, WatchLater } from '../../shared/ui/icons';
 import type { ConsultationMode, DoctorCard as DoctorCardDto } from '../../shared/api/types';
 import { Avatar, Badge, Card } from '../../shared/ui';
 
@@ -17,7 +17,7 @@ export function specialtyNames(doctor: DoctorCardDto): string {
 export function DoctorCard({ doctor }: { doctor: DoctorCardDto }) {
   return (
     <Card className="card-pad card-lift">
-      <div className="stack">
+      <div className="stack" style={{ height: '100%' }}>
         <div className="row" style={{ alignItems: 'flex-start' }}>
           <Avatar name={doctor.displayName} large />
           <div className="grow">
@@ -26,16 +26,13 @@ export function DoctorCard({ doctor }: { doctor: DoctorCardDto }) {
               <Badge variant="accent">Vérifié</Badge>
             </div>
             <div className="muted" style={{ fontSize: 14, marginTop: 2 }}>{specialtyNames(doctor)}</div>
-            <div className="row muted" style={{ fontSize: 13.5, marginTop: 6, gap: 12 }}>
-              <span className="row" style={{ gap: 6 }}><Video size={15} /> {modeLabel(doctor.consultationMode)}</span>
-              <span className="row" style={{ gap: 6 }}><Clock size={15} /> {doctor.slotDurationMinutes} min</span>
+            <div className="row-wrap" style={{ marginTop: 10, gap: 8 }}>
+              <span className="badge"><VoiceChat size={16} /> {modeLabel(doctor.consultationMode)}</span>
+              <span className="badge"><WatchLater size={16} /> {doctor.slotDurationMinutes} min</span>
             </div>
           </div>
         </div>
-        <div className="spread">
-          <span />
-          <Link to={`/app/medecins/${doctor.id}`} className="btn btn-soft btn-sm">Voir les créneaux</Link>
-        </div>
+        <Link to={`/app/medecins/${doctor.id}`} className="btn btn-soft btn-block" style={{ marginTop: 'auto' }}>Voir les créneaux</Link>
       </div>
     </Card>
   );
