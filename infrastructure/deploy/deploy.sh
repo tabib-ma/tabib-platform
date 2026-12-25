@@ -30,6 +30,12 @@ check_env() {
   [ -f "$ENV_FILE" ] || die ".env absent : le créer sur la VM (docs/deploiement.md)."
   chmod 600 "$ENV_FILE"
   local name missing=""
+  # Un SMTP à moitié rempli perdrait les emails sans bruit : tout ou rien.
+  if [ -n "$(env_value SMTP_HOST)" ]; then
+    REQUIRED+=(SMTP_PORT SMTP_USERNAME SMTP_PASSWORD SMTP_FROM)
+  else
+    info "SMTP_HOST vide : les emails restent dans Mailpit."
+  fi
   for name in "${REQUIRED[@]}"; do
     [ -n "$(env_value "$name")" ] || missing+=" $name"
   done
