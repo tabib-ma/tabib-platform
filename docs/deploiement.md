@@ -53,6 +53,7 @@ sudo nano /opt/tabib/.env
 | `TABIB_TAG` | Laisser vide : `deploy.sh` le remplit |
 | `POSTGRES_PASSWORD`, `CONFIG_PASSWORD`, `VALKEY_PASSWORD` | `openssl rand -hex 24`, une valeur différente chacun |
 | `TABIB_SECURITY_PHONEKEY`, `TABIB_APPOINTMENT_REASONKEY` | `openssl rand -base64 32`, une valeur différente chacun |
+| `TABIB_DOCTORSERVICE_BASEURL` | `http://doctor-service:8080` |
 | `TABIB_AI_API_KEY` | Facultative : vide, l'assistant est indisponible |
 
 Les deux clés de chiffrement et `POSTGRES_PASSWORD` ne changent plus après le premier déploiement : les données
