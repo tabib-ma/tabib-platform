@@ -24,6 +24,7 @@ import {
   EmptyState,
   Field,
   Input,
+  LoadError,
   Modal,
   PageHeader,
   Select,
@@ -222,15 +223,34 @@ interface ProfileFormState {
 function ProfileCard() {
   const profile = useMyProfile();
   const specialties = useSpecialties();
+  // Seul ce code veut dire « pas encore de fiche » (contracts/errors/doctor-errors.json).
+  const toCreate = profile.error instanceof ApiError && profile.error.code === 'DOC_PROFILE_NOT_FOUND';
+
+  function retry() {
+    void profile.refetch();
+    void specialties.refetch();
+  }
+
   if (profile.isLoading) return <Card className="card-pad"><Spinner /></Card>;
   const d = profile.data;
+  // Sans la fiche actuelle, pas de formulaire : l'enregistrer remplacerait la vraie.
+  if (!d && !toCreate) {
+    return (
+      <Card className="card-pad">
+        <div className="stack">
+          <h3 style={{ fontSize: 17 }}>Fiche publique</h3>
+          <LoadError title="Votre fiche n'a pas pu être chargée." error={profile.error} onRetry={retry} />
+        </div>
+      </Card>
+    );
+  }
   return (
     <ProfileForm
       key={d?.id ?? 'new'}
       specialties={specialties.data ?? []}
       doctorId={d?.id ?? null}
       verificationStatus={d?.verificationStatus ?? null}
-      isError={profile.isError}
+      toCreate={toCreate}
       initial={{
         displayName: d?.displayName ?? '',
         bio: d?.bio ?? '',
@@ -247,13 +267,13 @@ function ProfileForm({
   specialties,
   doctorId,
   verificationStatus,
-  isError,
+  toCreate,
 }: {
   initial: ProfileFormState;
   specialties: Specialty[];
   doctorId: string | null;
   verificationStatus: VerificationStatus | null;
-  isError: boolean;
+  toCreate: boolean;
 }) {
   const update = useUpdateProfile();
   const toast = useToast();
@@ -289,7 +309,7 @@ function ProfileForm({
           {verificationStatus ? <Badge variant={verificationStatus === 'VERIFIED' ? 'accent' : 'warn'}>{verificationStatus === 'VERIFIED' ? 'Vérifié' : 'En attente de vérification'}</Badge> : null}
         </div>
         {doctorId && verificationStatus !== 'VERIFIED' ? <Alert variant="info">Identifiant à donner à l'administrateur pour la vérification : {doctorId}</Alert> : null}
-        {isError ? <Alert variant="info">Renseignez votre fiche ci dessous puis enregistrez.</Alert> : null}
+        {toCreate ? <Alert variant="info">Renseignez votre fiche ci dessous puis enregistrez.</Alert> : null}
         <form className="stack" onSubmit={submit}>
           <Field label="Nom affiché"><Input value={form.displayName} required minLength={3} onChange={(e) => setForm({ ...form, displayName: e.target.value })} /></Field>
           <Field label="Numéro d'inscription"><Input value={form.licenseNumber} required onChange={(e) => setForm({ ...form, licenseNumber: e.target.value.toUpperCase() })} placeholder="MA-GEN-10294" /></Field>
@@ -326,8 +346,7 @@ function ScheduleCard() {
       <Card className="card-pad">
         <div className="stack">
           <h3 style={{ fontSize: 17 }}>Horaire hebdomadaire</h3>
-          <Alert variant="danger">Votre horaire n'a pas pu être chargé.</Alert>
-          <div><Button type="button" variant="soft" size="sm" loading={schedule.isFetching} onClick={() => void schedule.refetch()}>Réessayer</Button></div>
+          <LoadError title="Votre horaire n'a pas pu être chargé." error={schedule.error} onRetry={() => void schedule.refetch()} />
         </div>
       </Card>
     );
@@ -447,7 +466,11 @@ function AbsencesCard() {
     <Card className="card-pad">
       <div className="stack">
         <h3 style={{ fontSize: 17 }}>Absences</h3>
-        {absences.length > 0 ? (
+        {schedule.isLoading ? (
+          <Spinner />
+        ) : !schedule.data ? (
+          <LoadError title="Vos absences n'ont pas pu être chargées." error={schedule.error} onRetry={() => void schedule.refetch()} />
+        ) : absences.length > 0 ? (
           <div className="stack" style={{ gap: 8 }}>
             {absences.map((a) => (
               <div key={a.id} className="spread" style={{ paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>

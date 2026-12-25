@@ -9,6 +9,7 @@ import { ProtectedRoute } from './ProtectedRoute';
 import { useAuth } from '../features/auth';
 import { ConsultationRoomPage, MyAppointmentsPage, PatientHome } from '../features/appointments/pages';
 import { DoctorDetailPage, DoctorsPage } from '../features/doctors/pages';
+import { DoctorProfilePage } from '../features/doctor-space/pages';
 
 type Reply = { status: number; body?: unknown } | 'coupure';
 const USER = { id: 'u1', email: 'p@example.com', firstName: 'Test', lastName: 'Un', roles: ['PATIENT'], status: 'ACTIVE' };
@@ -195,5 +196,56 @@ describe('vraies réponses du serveur', () => {
     replies[JOIN] = { status: 409, body: { code: 'APPT_OUTSIDE_CONSULTATION_WINDOW' } };
     await show(<ConsultationRoomPage />);
     expect(screen.getByText("La salle n'est pas encore ouverte")).toBeInTheDocument();
+  });
+});
+
+describe('espace du médecin', () => {
+  const [PROFILE, SCHEDULE] = ['GET /api/doctors/me', 'GET /api/doctors/me/schedule'];
+
+  beforeEach(() => {
+    replies[PROFILE] = ok({ ...DOCTOR, displayName: 'Dr Enregistré', licenseNumber: 'MA-GEN-00000', verificationStatus: 'VERIFIED' });
+    replies[SCHEDULE] = ok({ version: 1, timezone: 'Africa/Casablanca', slotDurationMinutes: 30, weeklySlots: [], absences: [] });
+  });
+
+  it("ne fait pas remplir une fiche qui n'a pas été chargée : l'enregistrer remplacerait la vraie", async () => {
+    const healthy = { ...replies };
+    for (const call of [PROFILE, SPECIALTIES]) replies[call] = DOWN;
+    await show(<DoctorProfilePage />);
+    expect(screen.getByText("Votre fiche n'a pas pu être chargée.")).toBeInTheDocument();
+    expect(screen.queryByText('Enregistrer la fiche')).not.toBeInTheDocument();
+    replies = healthy;
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    expect(await screen.findByDisplayValue('Dr Enregistré')).toBeInTheDocument();
+    expect(await screen.findByText('Cardiologie')).toBeInTheDocument();
+  });
+
+  it("garde la saisie si un rechargement échoue, sans inviter à tout remplir", async () => {
+    await show(<DoctorProfilePage />);
+    fireEvent.change(screen.getByLabelText('Nom affiché'), { target: { value: 'Dr Modifié' } });
+    replies[PROFILE] = DOWN;
+    await wait(31_000);
+    act(() => { onlineManager.setOnline(false); onlineManager.setOnline(true); });
+    await wait(5_000);
+    expect(screen.getByDisplayValue('Dr Modifié')).toBeInTheDocument();
+    expect(screen.queryByText(/Renseignez votre fiche/)).not.toBeInTheDocument();
+  });
+
+  it("404 garde le formulaire vide quand la fiche n'existe pas encore", async () => {
+    replies[PROFILE] = { status: 404, body: { code: 'DOC_PROFILE_NOT_FOUND' } };
+    await show(<DoctorProfilePage />);
+    expect(screen.getByText(/Renseignez votre fiche/)).toBeInTheDocument();
+    expect(screen.getByText('Enregistrer la fiche')).toBeInTheDocument();
+  });
+
+  it("ne dit pas « aucune absence » quand elles n'ont pas été chargées", async () => {
+    const healthy = { ...replies };
+    replies[SCHEDULE] = DOWN;
+    await show(<DoctorProfilePage />);
+    expect(screen.getByText("Vos absences n'ont pas pu être chargées.")).toBeInTheDocument();
+    expect(screen.queryByText('Aucune absence déclarée.')).not.toBeInTheDocument();
+    replies = healthy;
+    fireEvent.click(screen.getAllByRole('button', { name: 'Réessayer' })[0] as HTMLElement);
+    expect(await screen.findByText('Aucune absence déclarée.')).toBeInTheDocument();
+    expect(screen.getByText("Enregistrer l'horaire")).toBeInTheDocument();
   });
 });
