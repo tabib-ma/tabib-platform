@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { ExternalLink } from 'lucide-react';
 import {
   CalendarMonth,
   ChevronLeft,
@@ -226,14 +227,20 @@ export function ConsultationRoomPage() {
         </button>
         <PageHeader title="Téléconsultation" subtitle={`${data.doctorName ?? doctor.data?.displayName ?? 'Votre médecin'} · ${formatDateTime(data.startAt)}`} />
         {open && join.data ? (
-          <Card className="card-pad" style={{ padding: 0, overflow: 'hidden' }}>
-            <iframe
-              title="Salle de téléconsultation"
-              src={join.data.roomUrl}
-              allow="camera; microphone; fullscreen; display-capture"
-              style={{ width: '100%', height: '70vh', border: 'none', display: 'block' }}
-            />
-          </Card>
+          <>
+            {/* meet.jit.si limite la durée des salles intégrées : l'onglet séparé n'a pas cette limite. */}
+            <a href={join.data.roomUrl} target="_blank" rel="noopener noreferrer" className="btn btn-soft" style={{ alignSelf: 'flex-start' }}>
+              <ExternalLink size={16} /> Ouvrir la salle dans un nouvel onglet
+            </a>
+            <Card className="card-pad" style={{ padding: 0, overflow: 'hidden' }}>
+              <iframe
+                title="Salle de téléconsultation"
+                src={join.data.roomUrl}
+                allow="camera; microphone; fullscreen; display-capture"
+                style={{ width: '100%', height: '70vh', border: 'none', display: 'block' }}
+              />
+            </Card>
+          </>
         ) : open && join.isLoading ? (
           <Spinner />
         ) : open && !tooEarly ? (

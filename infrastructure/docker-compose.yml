@@ -188,6 +188,8 @@ services:
       SERVER_PORT: "8080"
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       TABIB_AI_API_KEY: ${TABIB_AI_API_KEY:-}
+      TABIB_AI_BASE_URL: ${TABIB_AI_BASE_URL:-}
+      TABIB_AI_MODEL: ${TABIB_AI_MODEL:-}
     depends_on:
       postgres:
         condition: service_healthy
