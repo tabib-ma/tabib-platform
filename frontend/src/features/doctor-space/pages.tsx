@@ -288,7 +288,11 @@ function ProfileForm({
           <h3 style={{ fontSize: 17 }}>Fiche publique</h3>
           {verificationStatus ? <Badge variant={verificationStatus === 'VERIFIED' ? 'accent' : 'warn'}>{verificationStatus === 'VERIFIED' ? 'Vérifié' : 'En attente de vérification'}</Badge> : null}
         </div>
-        {doctorId && verificationStatus !== 'VERIFIED' ? <Alert variant="info">Identifiant à donner à l'administrateur pour la vérification : {doctorId}</Alert> : null}
+        {doctorId && verificationStatus !== 'VERIFIED' ? (
+          <Alert variant="info" title="Les patients ne vous voient pas encore">
+            Un administrateur doit valider votre fiche. En attendant, complétez votre numéro d'inscription, vos spécialités et vos horaires.
+          </Alert>
+        ) : null}
         {isError ? <Alert variant="info">Renseignez votre fiche ci dessous puis enregistrez.</Alert> : null}
         <form className="stack" onSubmit={submit}>
           <Field label="Nom affiché"><Input value={form.displayName} required minLength={3} onChange={(e) => setForm({ ...form, displayName: e.target.value })} /></Field>
