@@ -2,6 +2,9 @@
 
 Monorepo : microservices Spring Boot 4.2, Spring Cloud 2026.0, Kafka, PostgreSQL, React.
 
+En ligne, avec des données fictives : <https://tabib-ma-18207.spaincentral.cloudapp.azure.com>.
+Mise en ligne : [docs/deploiement.md](docs/deploiement.md). Soutenance : [docs/soutenance.md](docs/soutenance.md).
+
 | Dossier | Rôle |
 | --- | --- |
 | `platform-starter/` | Socle technique partagé (ADR-17) |
@@ -35,7 +38,8 @@ cp .env.example .env
 | `POSTGRES_PASSWORD`, `CONFIG_PASSWORD`, `VALKEY_PASSWORD` | `openssl rand -hex 24`, une valeur par variable |
 | `TABIB_SECURITY_PHONEKEY`, `TABIB_APPOINTMENT_REASONKEY` | `openssl rand -base64 32`, une valeur par variable |
 | `DEMO_ADMIN_PASSWORD`, `DEMO_DOCTOR_PASSWORD`, `DEMO_PATIENT_PASSWORD` | `openssl rand -hex 12` (12 caractères minimum) |
-| `TABIB_AI_API_KEY`, `OPENBAO_DEV_TOKEN` | Peuvent rester vides |
+| `TABIB_AI_API_KEY`, `TABIB_AI_BASE_URL`, `TABIB_AI_MODEL` | LLM compatible OpenAI ; vides, l'assistant ne traite que les urgences |
+| `OPENBAO_DEV_TOKEN`, `PUBLIC_HOST`, `TABIB_REGISTRY`, `TABIB_TAG`, `SMTP_*` | Inutiles en local |
 
 `.env` n'est jamais commité. PostgreSQL ne lit `POSTGRES_PASSWORD` qu'à la création de son volume :
 gardez la même valeur ensuite.
@@ -169,7 +173,7 @@ curl -s "$API/api/admin/appointments/stats?from=${DEBUT%T*}&to=${FIN%T*}" -H "Au
 | Constat | Explication ou solution |
 | --- | --- |
 | doctor-service ou appointment-service s'arrête avec « checksum mismatch » | Base créée par une ancienne version : recréer `doctor_db` et `appointment_db`, ce qui efface leurs données |
-| `assistant-service` reste `unhealthy`, `/api/assistant/**` répond 404 | Le service n'est encore qu'un squelette |
+| L'assistant répond « indisponible » | L'une des trois variables `TABIB_AI_*` est vide, ou le LLM ne répond pas |
 | Front `unhealthy` alors que la page s'affiche | Image construite avant la correction du `HEALTHCHECK` : relancer `make up` |
 | Aucun rendez-vous terminé dans la démo | La téléconsultation ne démarre que de 10 minutes avant à 30 minutes après l'heure prévue |
 | D'autres médecins dans la recherche | Fiches de départ des migrations, sans compte de connexion |
@@ -179,3 +183,7 @@ curl -s "$API/api/admin/appointments/stats?from=${DEBUT%T*}&to=${FIN%T*}" -H "Au
 
 Règles de contribution : `CONTRIBUTING.md`. Règles pour les agents IA : `AGENTS.md`.
 
+## Crédits
+
+L'habillage du site et le logo s'inspirent de la maquette Figma « Doctor Line (Community) » d'Afsoon
+Samivash, Sepideh Omrani, Foroozan Bavandpour, Maryam Mohammadi et Ali Ghofrani, sous licence CC BY 4.0.
