@@ -31,6 +31,7 @@ export function AssistantPage() {
     }
   }
 
+  const unavailable = mutation.error instanceof ApiError && mutation.error.code === 'ASSIST_UNAVAILABLE';
   const result = mutation.data;
 
   return (
@@ -56,6 +57,9 @@ export function AssistantPage() {
       </Card>
 
       {error ? <Alert variant="danger">{error}</Alert> : null}
+      {unavailable ? (
+        <div><Link to="/app/medecins" className="btn btn-primary"><Search size={16} /> Chercher par spécialité</Link></div>
+      ) : null}
 
       {result?.emergency === true ? (
         <Card className="card-pad">
