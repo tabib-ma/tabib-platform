@@ -314,6 +314,7 @@ button.slot:hover:not(.selected, :disabled) { background: var(--primary-050); bo
 /* Logo */
 .brand { text-decoration: none; }
 .brand:hover { text-decoration: none; }
-.brand-logo { height: 34px; width: auto; display: block; }
+.brand-logo { height: 40px; width: auto; display: block; }
+@media (max-width: 560px) { .brand-logo { height: 34px; } }
 .brand-chip { width: 36px; height: 36px; border-radius: 10px; background: #fff; display: grid; place-items: center; padding: 3px; }
 .brand-chip img { width: 100%; height: 100%; object-fit: contain; display: block; }

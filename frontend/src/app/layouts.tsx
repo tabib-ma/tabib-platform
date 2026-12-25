@@ -29,7 +29,7 @@ interface NavItem {
 function Brand() {
   return (
     <NavLink to="/" className="brand" aria-label="tabib, accueil">
-      <img src="/tabib-logo.png" alt="tabib" className="brand-logo" />
+      <img src="/tabib-logo.svg" alt="tabib" className="brand-logo" />
     </NavLink>
   );
 }

@@ -28,7 +28,7 @@ function Aside() {
     <div className="auth-aside band">
       <div className="brand" style={{ color: '#fff' }}>
         <span className="brand-chip">
-          <img src="/tabib-icon.png" alt="" />
+          <img src="/tabib-icon.svg" alt="" />
         </span>
         tabib
       </div>
@@ -53,7 +53,7 @@ function AuthShell({ children }: { children: ReactNode }) {
     <div className="auth-wrap">
       <Aside />
       <div className="auth-main">
-        <img src="/tabib-logo.png" alt="tabib" className="auth-logo" />
+        <img src="/tabib-logo.svg" alt="tabib" className="auth-logo" />
         {children}
       </div>
     </div>
