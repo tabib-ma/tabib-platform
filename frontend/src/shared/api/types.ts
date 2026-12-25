@@ -87,6 +87,14 @@ export interface DoctorMe extends DoctorProfile {
   version: number;
 }
 
+/** Contrat : contracts/http/doctor/doctor-verification-page.schema.json */
+export interface DoctorVerificationPage {
+  content: DoctorMe[];
+  page: number;
+  size: number;
+  totalElements: number;
+}
+
 export interface SlotTime {
   startAt: string;
   endAt: string;

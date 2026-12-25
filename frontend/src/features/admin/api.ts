@@ -2,6 +2,7 @@ import { apiFetch } from '../../shared/api';
 import type {
   AppointmentStats,
   DoctorMe,
+  DoctorVerificationPage,
   Role,
   Specialty,
   SpecialtyRequest,
@@ -19,6 +20,10 @@ export function listUsers(params: { role?: Role; status?: UserStatus; page?: num
 
 export function changeUserStatus(id: string, status: UserStatus): Promise<UserProfile> {
   return apiFetch<UserProfile>(`/admin/users/${id}/status`, { method: 'PATCH', body: { status } });
+}
+
+export function listDoctors(params: { status: VerificationStatus; page: number }): Promise<DoctorVerificationPage> {
+  return apiFetch<DoctorVerificationPage>('/admin/doctors', { query: { status: params.status, page: params.page, size: 20 } });
 }
 
 export function verifyDoctor(id: string, status: Extract<VerificationStatus, 'VERIFIED' | 'REJECTED'>, comment?: string): Promise<DoctorMe> {
