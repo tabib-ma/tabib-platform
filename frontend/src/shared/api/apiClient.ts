@@ -20,6 +20,14 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Adresse invalide, accès refusé ou ressource absente (contracts/errors/) : recommencer n'y changerait rien.
+ * Toute autre erreur est une panne, à ne jamais présenter comme « introuvable ».
+ */
+export function isMissing(error: unknown): boolean {
+  return error instanceof ApiError && [400, 403, 404].includes(error.status);
+}
+
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;

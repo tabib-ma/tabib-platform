@@ -1,45 +1,52 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ArrowLeft, CalendarDays, CalendarPlus, CalendarX2, ExternalLink, MessageSquare, Search, Video } from 'lucide-react';
-import { ApiError } from '../../shared/api';
+import { ExternalLink } from 'lucide-react';
+import {
+  CalendarMonth,
+  ChevronLeft,
+  EventBusy,
+  QuestionAnswer,
+  Search,
+  Stethoscope,
+  VoiceChat,
+} from '../../shared/ui/icons';
+import { ApiError, isMissing } from '../../shared/api';
 import type { AppointmentView } from '../../shared/api/types';
 import { formatDateTime } from '../../shared/lib';
 import { useAuth } from '../auth';
 import { useDoctor } from '../doctors/hooks';
-import { Alert, Avatar, Button, Card, EmptyState, Field, Modal, PageHeader, Spinner, StatusBadge, Textarea, useToast } from '../../shared/ui';
+import { Alert, Avatar, Button, Card, EmptyState, Field, LoadError, Modal, PageHeader, Spinner, StatusBadge, Textarea, useToast } from '../../shared/ui';
 import { useAppointment, useAppointmentActions, useConsultationJoin, useMyAppointments } from './hooks';
 
 const UPCOMING = new Set(['PENDING', 'CONFIRMED', 'IN_PROGRESS']);
 
 export function PatientHome() {
   const { user } = useAuth();
-  const { data, isLoading } = useMyAppointments();
+  const { data, isLoading, isError } = useMyAppointments();
   const next = useMemo(
     () => (data?.content ?? []).filter((a) => UPCOMING.has(a.status)).sort((a, b) => a.startAt.localeCompare(b.startAt))[0],
     [data],
   );
 
   const actions = [
-    { to: '/app/assistant', icon: MessageSquare, title: 'Décrire mon besoin', text: "L'assistant vous oriente vers la bonne spécialité." },
+    { to: '/app/assistant', icon: QuestionAnswer, title: 'Décrire mon besoin', text: "L'assistant vous oriente vers la bonne spécialité." },
     { to: '/app/medecins', icon: Search, title: 'Trouver un médecin', text: 'Parcourez les praticiens vérifiés et leurs créneaux.' },
-    { to: '/app/rendez-vous', icon: CalendarDays, title: 'Mes rendez-vous', text: 'Suivez vos demandes et rejoignez vos consultations.' },
+    { to: '/app/rendez-vous', icon: Stethoscope, title: 'Mes rendez-vous', text: 'Suivez vos demandes et rejoignez vos consultations.' },
   ];
 
   return (
     <div className="stack">
-      <div className="hero">
+      <div className="hero band">
         <h1>Bonjour {user?.firstName}, comment pouvons nous vous aider ?</h1>
         <p>Orientation, prise de rendez-vous et téléconsultation, au même endroit.</p>
       </div>
 
       <div className="grid grid-3">
         {actions.map((a) => (
-          <Link key={a.to} to={a.to} style={{ textDecoration: 'none' }}>
+          <Link key={a.to} to={a.to} style={{ textDecoration: 'none', display: 'grid' }}>
             <Card className="card-pad card-lift">
               <div className="stack">
-                <span className="avatar" style={{ background: 'var(--primary-050)' }}>
-                  <a.icon size={20} color="var(--primary-700)" />
-                </span>
+                <span className="avatar"><a.icon size={24} /></span>
                 <h3 style={{ fontSize: 17 }}>{a.title}</h3>
                 <p className="muted" style={{ fontSize: 14 }}>{a.text}</p>
               </div>
@@ -51,13 +58,16 @@ export function PatientHome() {
       <h3 style={{ fontSize: 17, marginTop: 8 }}>Votre prochain rendez-vous</h3>
       {isLoading ? (
         <Spinner />
-      ) : next ? (
+      ) : isError || !data ? (
+        <Alert variant="danger">Vos rendez-vous n'ont pas pu être chargés. Réessayez.</Alert>
+      ) : null}
+      {next ? (
         <PatientAppointmentRow appointment={next} />
-      ) : (
+      ) : data && !isError ? (
         <Card className="card-pad">
-          <EmptyState icon={CalendarPlus} title="Aucun rendez-vous à venir" hint="Commencez par décrire votre besoin ou cherchez un médecin." action={<Link to="/app/assistant" className="btn btn-primary">Décrire mon besoin</Link>} />
+          <EmptyState icon={CalendarMonth} title="Aucun rendez-vous à venir" hint="Commencez par décrire votre besoin ou cherchez un médecin." action={<Link to="/app/assistant" className="btn btn-primary">Décrire mon besoin</Link>} />
         </Card>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -88,18 +98,18 @@ export function PatientAppointmentRow({ appointment }: { appointment: Appointmen
         <div className="row" style={{ alignItems: 'flex-start' }}>
           <Avatar name={name} large />
           <div>
-            <div className="row" style={{ gap: 10 }}>
+            <div className="row-wrap" style={{ gap: 10, alignItems: 'center' }}>
               <h3 style={{ fontSize: 16 }}>{name}</h3>
               <StatusBadge status={appointment.status} />
             </div>
             <div className="row" style={{ gap: 6, marginTop: 8, color: 'var(--ink-soft)', fontSize: 14 }}>
-              <CalendarDays size={16} /> {formatDateTime(appointment.startAt)}
+              <CalendarMonth size={18} /> {formatDateTime(appointment.startAt)}
             </div>
           </div>
         </div>
         <div className="row-wrap" style={{ justifyContent: 'flex-end' }}>
           {appointment.status === 'IN_PROGRESS' ? (
-            <Link to={`/consultation/${appointment.id}`} className="btn btn-accent btn-sm"><Video size={16} /> Rejoindre</Link>
+            <Link to={`/consultation/${appointment.id}`} className="btn btn-accent btn-sm"><VoiceChat size={20} /> Rejoindre</Link>
           ) : null}
           {appointment.status === 'PENDING' || appointment.status === 'CONFIRMED' ? (
             <Button variant="danger-soft" size="sm" onClick={() => setCancelOpen(true)}>Annuler</Button>
@@ -138,6 +148,8 @@ export function PatientAppointmentRow({ appointment }: { appointment: Appointmen
 
 export function MyAppointmentsPage() {
   const { data, isLoading, isError } = useMyAppointments();
+  // Hors ligne, la requête attend le réseau : ni erreur ni données, mais pas une liste vide pour autant.
+  const failed = isError || !data;
   const items = data?.content ?? [];
   const upcoming = items.filter((a) => UPCOMING.has(a.status)).sort((a, b) => a.startAt.localeCompare(b.startAt));
   const past = items.filter((a) => !UPCOMING.has(a.status)).sort((a, b) => b.startAt.localeCompare(a.startAt));
@@ -146,13 +158,13 @@ export function MyAppointmentsPage() {
 
   return (
     <div className="stack">
-      <PageHeader title="Mes rendez-vous" subtitle="Vos demandes, confirmations et consultations." actions={<Link to="/app/medecins" className="btn btn-primary btn-sm"><CalendarPlus size={16} /> Nouveau rendez-vous</Link>} />
+      <PageHeader title="Mes rendez-vous" subtitle="Vos demandes, confirmations et consultations." actions={<Link to="/app/medecins" className="btn btn-primary btn-sm"><CalendarMonth size={20} /> Nouveau rendez-vous</Link>} />
 
-      {isError ? <Alert variant="danger">Vos rendez-vous n'ont pas pu être chargés. Réessayez.</Alert> : null}
+      {failed ? <Alert variant="danger">Vos rendez-vous n'ont pas pu être chargés. Réessayez.</Alert> : null}
 
-      {items.length === 0 && !isError ? (
+      {items.length === 0 && !failed ? (
         <Card className="card-pad">
-          <EmptyState icon={CalendarX2} title="Vous n'avez pas encore de rendez-vous" action={<Link to="/app/medecins" className="btn btn-primary">Trouver un médecin</Link>} />
+          <EmptyState icon={EventBusy} title="Vous n'avez pas encore de rendez-vous" action={<Link to="/app/medecins" className="btn btn-primary">Trouver un médecin</Link>} />
         </Card>
       ) : null}
 
@@ -180,17 +192,28 @@ export function MyAppointmentsPage() {
 export function ConsultationRoomPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
-  const { data, isLoading } = useAppointment(id);
+  const { data, isLoading, error, refetch } = useAppointment(id);
   const open = data?.status === 'IN_PROGRESS';
   const join = useConsultationJoin(id, Boolean(open));
   const doctor = useDoctor(data && !data.doctorName ? data.doctorId : '');
+  // Seul ce code veut dire « pas encore » ; sans lui, une salle absente est une panne.
+  const tooEarly = join.error instanceof ApiError && join.error.code === 'APPT_OUTSIDE_CONSULTATION_WINDOW';
 
   if (isLoading) return <Spinner />;
   if (!data) {
     return (
       <div className="container main-area">
         <Card className="card-pad">
-          <EmptyState icon={CalendarX2} title="Consultation introuvable" action={<Button onClick={() => navigate('/app/rendez-vous')}>Mes rendez-vous</Button>} />
+          {isMissing(error) ? (
+            <EmptyState icon={EventBusy} title="Consultation introuvable" action={<Button onClick={() => navigate('/app/rendez-vous')}>Mes rendez-vous</Button>} />
+          ) : (
+            <LoadError
+              title="La consultation n'a pas pu être chargée."
+              error={error}
+              onRetry={() => void refetch()}
+              action={<Button variant="soft" onClick={() => navigate('/app/rendez-vous')}>Mes rendez-vous</Button>}
+            />
+          )}
         </Card>
       </div>
     );
@@ -200,7 +223,7 @@ export function ConsultationRoomPage() {
     <div className="container main-area">
       <div className="stack">
         <button className="btn btn-link" style={{ alignSelf: 'flex-start' }} onClick={() => navigate(-1)}>
-          <ArrowLeft size={16} /> Retour
+          <ChevronLeft size={20} /> Retour
         </button>
         <PageHeader title="Téléconsultation" subtitle={`${data.doctorName ?? doctor.data?.displayName ?? 'Votre médecin'} · ${formatDateTime(data.startAt)}`} />
         {open && join.data ? (
@@ -220,6 +243,10 @@ export function ConsultationRoomPage() {
           </>
         ) : open && join.isLoading ? (
           <Spinner />
+        ) : open && !tooEarly ? (
+          <Card className="card-pad">
+            <LoadError title="La salle n'a pas pu être ouverte." error={join.error} onRetry={() => void join.refetch()} />
+          </Card>
         ) : (
           <Alert variant="info" title="La salle n'est pas encore ouverte">
             La téléconsultation s'ouvrira lorsque le médecin l'aura démarrée. Vous pourrez alors rejoindre depuis cette page.
