@@ -8,13 +8,8 @@ import type {
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from 'react';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Info,
-  XCircle,
-  type LucideIcon,
-} from 'lucide-react';
+import { ErrorOutline, Info, TaskAlt, WarningAmber, type IconType } from './icons';
+import { ApiError } from '../api';
 import { cn, initials } from '../lib';
 import type { AppointmentStatus } from '../api/types';
 
@@ -34,7 +29,7 @@ export function Button({
   variant?: ButtonVariant;
   size?: 'sm' | 'lg';
   loading?: boolean;
-  icon?: LucideIcon;
+  icon?: IconType;
   block?: boolean;
 }) {
   return (
@@ -50,7 +45,7 @@ export function Button({
       disabled={disabled || loading}
       {...rest}
     >
-      {loading ? <span className="spinner" style={{ width: 16, height: 16 }} /> : Icon ? <Icon size={17} /> : null}
+      {loading ? <span className="spinner" style={{ width: 16, height: 16 }} /> : Icon ? <Icon size={20} /> : null}
       {children}
     </button>
   );
@@ -140,11 +135,11 @@ export function Spinner() {
   );
 }
 
-const ALERT_ICON: Record<string, LucideIcon> = {
+const ALERT_ICON: Record<string, IconType> = {
   info: Info,
-  success: CheckCircle2,
-  warn: AlertTriangle,
-  danger: XCircle,
+  success: TaskAlt,
+  warn: WarningAmber,
+  danger: ErrorOutline,
 };
 
 export function Alert({
@@ -174,7 +169,7 @@ export function EmptyState({
   hint,
   action,
 }: {
-  icon: LucideIcon;
+  icon: IconType;
   title: string;
   hint?: string;
   action?: ReactNode;
@@ -185,6 +180,29 @@ export function EmptyState({
       <h3>{title}</h3>
       {hint ? <p className="muted" style={{ marginTop: 6 }}>{hint}</p> : null}
       {action ? <div style={{ marginTop: 16 }}>{action}</div> : null}
+    </div>
+  );
+}
+
+/** Chargement impossible : dit ce qui manque et pourquoi, et permet de recommencer. Une vraie liste vide, c'est EmptyState. */
+export function LoadError({
+  title,
+  error,
+  onRetry,
+  action,
+}: {
+  title: string;
+  error: unknown;
+  onRetry: () => void;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="stack">
+      <Alert variant="danger" title={title}>{error instanceof ApiError ? error.message : null}</Alert>
+      <div className="row-wrap">
+        <Button type="button" onClick={onRetry}>Réessayer</Button>
+        {action}
+      </div>
     </div>
   );
 }
@@ -209,7 +227,7 @@ export function PageHeader({
   );
 }
 
-export function Stat({ label, value, icon: Icon }: { label: string; value: ReactNode; icon?: LucideIcon }) {
+export function Stat({ label, value, icon: Icon }: { label: string; value: ReactNode; icon?: IconType }) {
   return (
     <Card className="stat">
       <div className="spread">
@@ -217,11 +235,7 @@ export function Stat({ label, value, icon: Icon }: { label: string; value: React
           <div className="stat-val">{value}</div>
           <div className="stat-lbl">{label}</div>
         </div>
-        {Icon ? (
-          <span className="avatar" style={{ background: 'var(--primary-050)' }}>
-            <Icon size={20} color="var(--primary-700)" />
-          </span>
-        ) : null}
+        {Icon ? <span className="avatar"><Icon size={20} /></span> : null}
       </div>
     </Card>
   );

@@ -1,32 +1,26 @@
 import { Link } from 'react-router';
-import {
-  CalendarCheck,
-  MessageSquare,
-  ShieldCheck,
-  Stethoscope,
-  Video,
-} from 'lucide-react';
+import { CalendarMonth, QuestionAnswer, Stethoscope, Verified, VerifiedUser, VoiceChat } from '../shared/ui/icons';
 import { homeForRole, useAuth } from '../features/auth';
 import { Card } from '../shared/ui';
 
 const STEPS = [
-  { icon: MessageSquare, title: 'Décrivez votre besoin', text: "L'assistant vous oriente vers la bonne spécialité, sans poser de diagnostic." },
-  { icon: CalendarCheck, title: 'Choisissez un créneau', text: 'Parcourez des médecins vérifiés et réservez en quelques secondes.' },
-  { icon: Video, title: 'Consultez en vidéo', text: 'Rejoignez votre téléconsultation depuis le navigateur, sans installation.' },
+  { icon: QuestionAnswer, title: 'Décrivez votre besoin', text: "L'assistant vous oriente vers la bonne spécialité, sans poser de diagnostic." },
+  { icon: CalendarMonth, title: 'Choisissez un créneau', text: 'Parcourez des médecins vérifiés et réservez en quelques secondes.' },
+  { icon: VoiceChat, title: 'Consultez en vidéo', text: 'Rejoignez votre téléconsultation depuis le navigateur, sans installation.' },
 ];
 
 const TRUST = [
-  { icon: ShieldCheck, title: 'Médecins vérifiés', text: 'Chaque praticien est validé par notre équipe avant sa mise en ligne.' },
-  { icon: Stethoscope, title: 'Confidentialité', text: 'Le motif de consultation reste privé et ne circule jamais dans les notifications.' },
+  { icon: Verified, title: 'Médecins vérifiés', text: 'Chaque praticien est validé par notre équipe avant sa mise en ligne.' },
+  { icon: VerifiedUser, title: 'Confidentialité', text: 'Le motif de consultation reste privé et ne circule jamais dans les notifications.' },
 ];
 
 export function LandingPage() {
   const { user } = useAuth();
   return (
     <div className="landing">
-      <section className="landing-hero">
+      <section className="landing-hero band">
         <div className="stack" style={{ maxWidth: 560 }}>
-          <span className="badge badge-accent" style={{ alignSelf: 'flex-start' }}>Téléconsultation au Maroc</span>
+          <span className="badge badge-primary" style={{ alignSelf: 'flex-start' }}>Téléconsultation au Maroc</span>
           <h1>Votre médecin, en ligne, en quelques minutes</h1>
           <p className="lead">
             Tabib vous oriente, vous met en relation avec des médecins vérifiés et ouvre la
@@ -43,11 +37,11 @@ export function LandingPage() {
             )}
           </div>
         </div>
-        <div className="landing-hero-card">
+        <div>
           <Card className="card-pad">
             <div className="stack">
               <div className="row">
-                <span className="brand-mark"><Stethoscope size={20} /></span>
+                <span className="avatar"><Stethoscope size={24} /></span>
                 <div>
                   <div style={{ fontWeight: 700 }}>Prochaine consultation</div>
                   <div className="muted" style={{ fontSize: 13 }}>Médecine générale</div>
@@ -74,10 +68,10 @@ export function LandingPage() {
           {STEPS.map((s, i) => (
             <Card key={s.title} className="card-pad">
               <div className="stack">
-                <span className="step-num">{i + 1}</span>
-                <span className="avatar" style={{ background: 'var(--primary-050)' }}>
-                  <s.icon size={20} color="var(--primary-700)" />
-                </span>
+                <div className="spread">
+                  <span className="avatar"><s.icon size={24} /></span>
+                  <span className="step-num">{i + 1}</span>
+                </div>
                 <h3 style={{ fontSize: 17 }}>{s.title}</h3>
                 <p className="muted" style={{ fontSize: 14 }}>{s.text}</p>
               </div>
@@ -91,9 +85,7 @@ export function LandingPage() {
           {TRUST.map((t) => (
             <Card key={t.title} className="card-pad">
               <div className="row" style={{ alignItems: 'flex-start' }}>
-                <span className="avatar" style={{ background: 'var(--accent-050)' }}>
-                  <t.icon size={20} color="var(--accent-700)" />
-                </span>
+                <span className="avatar"><t.icon size={24} /></span>
                 <div>
                   <h3 style={{ fontSize: 16 }}>{t.title}</h3>
                   <p className="muted" style={{ fontSize: 14, marginTop: 4 }}>{t.text}</p>
@@ -104,7 +96,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {user ? null : <section className="landing-cta">
+      {user ? null : <section className="landing-cta band">
         <div className="stack" style={{ alignItems: 'center', textAlign: 'center' }}>
           <h2>Prêt à consulter autrement ?</h2>
           <p className="muted">Créez votre compte gratuitement et prenez votre premier rendez-vous.</p>
