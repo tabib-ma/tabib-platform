@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { MessageSquare, Phone, Search, SendHorizontal } from 'lucide-react';
+import { PhoneEnabled, QuestionAnswer, Search, Send } from '../../shared/ui/icons';
 import { ApiError } from '../../shared/api';
 import type { OrientationResponse } from '../../shared/api/types';
 import { Alert, Button, Card, Field, PageHeader, Textarea } from '../../shared/ui';
@@ -51,25 +51,25 @@ export function AssistantPage() {
             ))}
           </div>
           <div>
-            <Button type="submit" icon={SendHorizontal} loading={mutation.isPending} disabled={question.trim().length < 10}>Obtenir une orientation</Button>
+            <Button type="submit" icon={Send} loading={mutation.isPending} disabled={question.trim().length < 10}>Obtenir une orientation</Button>
           </div>
         </form>
       </Card>
 
       {error ? <Alert variant="danger">{error}</Alert> : null}
       {unavailable ? (
-        <div><Link to="/app/medecins" className="btn btn-primary"><Search size={16} /> Chercher par spécialité</Link></div>
+        <div><Link to="/app/medecins" className="btn btn-primary"><Search size={20} /> Chercher par spécialité</Link></div>
       ) : null}
 
       {result?.emergency === true ? (
         <Card className="card-pad">
           <div className="alert alert-danger">
-            <Phone className="alert-ic" size={22} />
+            <PhoneEnabled className="alert-ic" size={22} />
             <div>
               <strong>Situation possiblement urgente</strong>
               <span>{result.message}</span>
               <div style={{ marginTop: 10 }}>
-                <a className="btn btn-danger" href={`tel:${result.emergencyNumber}`}><Phone size={16} /> Appeler le {result.emergencyNumber}</a>
+                <a className="btn btn-danger" href={`tel:${result.emergencyNumber}`}><PhoneEnabled size={20} /> Appeler le {result.emergencyNumber}</a>
               </div>
             </div>
           </div>
@@ -85,8 +85,8 @@ export function AssistantPage() {
           </div>
           <Card className="card-pad">
             <div className="spread">
-              <div className="row"><MessageSquare size={18} color="var(--muted)" /><span className="muted">Vous préférez chercher par vous même ?</span></div>
-              <Link to="/app/medecins" className="btn btn-soft btn-sm"><Search size={16} /> Voir tous les médecins</Link>
+              <div className="row"><QuestionAnswer size={20} color="var(--muted)" /><span className="muted">Vous préférez chercher par vous même ?</span></div>
+              <Link to="/app/medecins" className="btn btn-soft btn-sm"><Search size={20} /> Voir tous les médecins</Link>
             </div>
           </Card>
           <p className="muted" style={{ fontSize: 13 }}>{result.disclaimer}</p>

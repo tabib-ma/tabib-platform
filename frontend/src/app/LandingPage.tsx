@@ -1,23 +1,17 @@
 import { Link } from 'react-router';
-import {
-  CalendarCheck,
-  MessageSquare,
-  ShieldCheck,
-  Stethoscope,
-  Video,
-} from 'lucide-react';
+import { CalendarMonth, QuestionAnswer, Stethoscope, Verified, VerifiedUser, VoiceChat } from '../shared/ui/icons';
 import { homeForRole, useAuth } from '../features/auth';
 import { Card } from '../shared/ui';
 
 const STEPS = [
-  { icon: MessageSquare, title: 'Décrivez votre besoin', text: "L'assistant vous oriente vers la bonne spécialité, sans poser de diagnostic." },
-  { icon: CalendarCheck, title: 'Choisissez un créneau', text: 'Parcourez des médecins vérifiés et réservez en quelques secondes.' },
-  { icon: Video, title: 'Consultez en vidéo', text: 'Rejoignez votre téléconsultation depuis le navigateur, sans installation.' },
+  { icon: QuestionAnswer, title: 'Décrivez votre besoin', text: "L'assistant vous oriente vers la bonne spécialité, sans poser de diagnostic." },
+  { icon: CalendarMonth, title: 'Choisissez un créneau', text: 'Parcourez des médecins vérifiés et réservez en quelques secondes.' },
+  { icon: VoiceChat, title: 'Consultez en vidéo', text: 'Rejoignez votre téléconsultation depuis le navigateur, sans installation.' },
 ];
 
 const TRUST = [
-  { icon: ShieldCheck, title: 'Médecins vérifiés', text: 'Chaque praticien est validé par notre équipe avant sa mise en ligne.' },
-  { icon: Stethoscope, title: 'Confidentialité', text: 'Le motif de consultation reste privé et ne circule jamais dans les notifications.' },
+  { icon: Verified, title: 'Médecins vérifiés', text: 'Chaque praticien est validé par notre équipe avant sa mise en ligne.' },
+  { icon: VerifiedUser, title: 'Confidentialité', text: 'Le motif de consultation reste privé et ne circule jamais dans les notifications.' },
 ];
 
 export function LandingPage() {
@@ -47,7 +41,7 @@ export function LandingPage() {
           <Card className="card-pad">
             <div className="stack">
               <div className="row">
-                <span className="avatar"><Stethoscope size={20} /></span>
+                <span className="avatar"><Stethoscope size={24} /></span>
                 <div>
                   <div style={{ fontWeight: 700 }}>Prochaine consultation</div>
                   <div className="muted" style={{ fontSize: 13 }}>Médecine générale</div>
@@ -75,7 +69,7 @@ export function LandingPage() {
             <Card key={s.title} className="card-pad">
               <div className="stack">
                 <div className="spread">
-                  <span className="avatar"><s.icon size={20} /></span>
+                  <span className="avatar"><s.icon size={24} /></span>
                   <span className="step-num">{i + 1}</span>
                 </div>
                 <h3 style={{ fontSize: 17 }}>{s.title}</h3>
@@ -91,7 +85,7 @@ export function LandingPage() {
           {TRUST.map((t) => (
             <Card key={t.title} className="card-pad">
               <div className="row" style={{ alignItems: 'flex-start' }}>
-                <span className="avatar"><t.icon size={20} /></span>
+                <span className="avatar"><t.icon size={24} /></span>
                 <div>
                   <h3 style={{ fontSize: 16 }}>{t.title}</h3>
                   <p className="muted" style={{ fontSize: 14, marginTop: 4 }}>{t.text}</p>

@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components -- hook/util co-localisé avec des composants */
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { CalendarCheck, ShieldCheck, Stethoscope, Video } from 'lucide-react';
+import { CalendarMonth, Stethoscope, VerifiedUser, VoiceChat } from '../../shared/ui/icons';
 import { ApiError, messageForCode } from '../../shared/api';
 import type { Role } from '../../shared/api/types';
 import { Alert, Button, Card, Field, Input, Select } from '../../shared/ui';
@@ -20,9 +20,9 @@ function messageOf(err: unknown, fallback: string): string {
 function Aside() {
   const points = [
     { icon: Stethoscope, text: 'Des médecins vérifiés, orientés selon votre besoin.' },
-    { icon: CalendarCheck, text: 'Un créneau réservé en quelques secondes.' },
-    { icon: Video, text: 'La téléconsultation depuis chez vous, en toute simplicité.' },
-    { icon: ShieldCheck, text: 'Vos échanges et vos données restent protégés.' },
+    { icon: CalendarMonth, text: 'Un créneau réservé en quelques secondes.' },
+    { icon: VoiceChat, text: 'La téléconsultation depuis chez vous, en toute simplicité.' },
+    { icon: VerifiedUser, text: 'Vos échanges et vos données restent protégés.' },
   ];
   return (
     <div className="auth-aside band">
@@ -37,7 +37,7 @@ function Aside() {
         {points.map((p) => (
           <div className="point" key={p.text}>
             <span className="pic">
-              <p.icon size={18} />
+              <p.icon size={20} />
             </span>
             <span>{p.text}</span>
           </div>

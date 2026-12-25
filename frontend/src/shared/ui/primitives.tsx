@@ -8,13 +8,7 @@ import type {
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from 'react';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Info,
-  XCircle,
-  type LucideIcon,
-} from 'lucide-react';
+import { ErrorOutline, Info, TaskAlt, WarningAmber, type IconType } from './icons';
 import { ApiError } from '../api';
 import { cn, initials } from '../lib';
 import type { AppointmentStatus } from '../api/types';
@@ -35,7 +29,7 @@ export function Button({
   variant?: ButtonVariant;
   size?: 'sm' | 'lg';
   loading?: boolean;
-  icon?: LucideIcon;
+  icon?: IconType;
   block?: boolean;
 }) {
   return (
@@ -51,7 +45,7 @@ export function Button({
       disabled={disabled || loading}
       {...rest}
     >
-      {loading ? <span className="spinner" style={{ width: 16, height: 16 }} /> : Icon ? <Icon size={17} /> : null}
+      {loading ? <span className="spinner" style={{ width: 16, height: 16 }} /> : Icon ? <Icon size={20} /> : null}
       {children}
     </button>
   );
@@ -141,11 +135,11 @@ export function Spinner() {
   );
 }
 
-const ALERT_ICON: Record<string, LucideIcon> = {
+const ALERT_ICON: Record<string, IconType> = {
   info: Info,
-  success: CheckCircle2,
-  warn: AlertTriangle,
-  danger: XCircle,
+  success: TaskAlt,
+  warn: WarningAmber,
+  danger: ErrorOutline,
 };
 
 export function Alert({
@@ -175,7 +169,7 @@ export function EmptyState({
   hint,
   action,
 }: {
-  icon: LucideIcon;
+  icon: IconType;
   title: string;
   hint?: string;
   action?: ReactNode;
@@ -233,7 +227,7 @@ export function PageHeader({
   );
 }
 
-export function Stat({ label, value, icon: Icon }: { label: string; value: ReactNode; icon?: LucideIcon }) {
+export function Stat({ label, value, icon: Icon }: { label: string; value: ReactNode; icon?: IconType }) {
   return (
     <Card className="stat">
       <div className="spread">

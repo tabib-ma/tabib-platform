@@ -1,6 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ArrowLeft, CalendarDays, CalendarPlus, CalendarX2, MessageSquare, Search, Video } from 'lucide-react';
+import {
+  CalendarMonth,
+  ChevronLeft,
+  EventBusy,
+  QuestionAnswer,
+  Search,
+  Stethoscope,
+  VoiceChat,
+} from '../../shared/ui/icons';
 import { ApiError, isMissing } from '../../shared/api';
 import type { AppointmentView } from '../../shared/api/types';
 import { formatDateTime } from '../../shared/lib';
@@ -20,9 +28,9 @@ export function PatientHome() {
   );
 
   const actions = [
-    { to: '/app/assistant', icon: MessageSquare, title: 'Décrire mon besoin', text: "L'assistant vous oriente vers la bonne spécialité." },
+    { to: '/app/assistant', icon: QuestionAnswer, title: 'Décrire mon besoin', text: "L'assistant vous oriente vers la bonne spécialité." },
     { to: '/app/medecins', icon: Search, title: 'Trouver un médecin', text: 'Parcourez les praticiens vérifiés et leurs créneaux.' },
-    { to: '/app/rendez-vous', icon: CalendarDays, title: 'Mes rendez-vous', text: 'Suivez vos demandes et rejoignez vos consultations.' },
+    { to: '/app/rendez-vous', icon: Stethoscope, title: 'Mes rendez-vous', text: 'Suivez vos demandes et rejoignez vos consultations.' },
   ];
 
   return (
@@ -37,7 +45,7 @@ export function PatientHome() {
           <Link key={a.to} to={a.to} style={{ textDecoration: 'none', display: 'grid' }}>
             <Card className="card-pad card-lift">
               <div className="stack">
-                <span className="avatar"><a.icon size={20} /></span>
+                <span className="avatar"><a.icon size={24} /></span>
                 <h3 style={{ fontSize: 17 }}>{a.title}</h3>
                 <p className="muted" style={{ fontSize: 14 }}>{a.text}</p>
               </div>
@@ -56,7 +64,7 @@ export function PatientHome() {
         <PatientAppointmentRow appointment={next} />
       ) : data && !isError ? (
         <Card className="card-pad">
-          <EmptyState icon={CalendarPlus} title="Aucun rendez-vous à venir" hint="Commencez par décrire votre besoin ou cherchez un médecin." action={<Link to="/app/assistant" className="btn btn-primary">Décrire mon besoin</Link>} />
+          <EmptyState icon={CalendarMonth} title="Aucun rendez-vous à venir" hint="Commencez par décrire votre besoin ou cherchez un médecin." action={<Link to="/app/assistant" className="btn btn-primary">Décrire mon besoin</Link>} />
         </Card>
       ) : null}
     </div>
@@ -94,13 +102,13 @@ export function PatientAppointmentRow({ appointment }: { appointment: Appointmen
               <StatusBadge status={appointment.status} />
             </div>
             <div className="row" style={{ gap: 6, marginTop: 8, color: 'var(--ink-soft)', fontSize: 14 }}>
-              <CalendarDays size={16} /> {formatDateTime(appointment.startAt)}
+              <CalendarMonth size={18} /> {formatDateTime(appointment.startAt)}
             </div>
           </div>
         </div>
         <div className="row-wrap" style={{ justifyContent: 'flex-end' }}>
           {appointment.status === 'IN_PROGRESS' ? (
-            <Link to={`/consultation/${appointment.id}`} className="btn btn-accent btn-sm"><Video size={16} /> Rejoindre</Link>
+            <Link to={`/consultation/${appointment.id}`} className="btn btn-accent btn-sm"><VoiceChat size={20} /> Rejoindre</Link>
           ) : null}
           {appointment.status === 'PENDING' || appointment.status === 'CONFIRMED' ? (
             <Button variant="danger-soft" size="sm" onClick={() => setCancelOpen(true)}>Annuler</Button>
@@ -149,13 +157,13 @@ export function MyAppointmentsPage() {
 
   return (
     <div className="stack">
-      <PageHeader title="Mes rendez-vous" subtitle="Vos demandes, confirmations et consultations." actions={<Link to="/app/medecins" className="btn btn-primary btn-sm"><CalendarPlus size={16} /> Nouveau rendez-vous</Link>} />
+      <PageHeader title="Mes rendez-vous" subtitle="Vos demandes, confirmations et consultations." actions={<Link to="/app/medecins" className="btn btn-primary btn-sm"><CalendarMonth size={20} /> Nouveau rendez-vous</Link>} />
 
       {failed ? <Alert variant="danger">Vos rendez-vous n'ont pas pu être chargés. Réessayez.</Alert> : null}
 
       {items.length === 0 && !failed ? (
         <Card className="card-pad">
-          <EmptyState icon={CalendarX2} title="Vous n'avez pas encore de rendez-vous" action={<Link to="/app/medecins" className="btn btn-primary">Trouver un médecin</Link>} />
+          <EmptyState icon={EventBusy} title="Vous n'avez pas encore de rendez-vous" action={<Link to="/app/medecins" className="btn btn-primary">Trouver un médecin</Link>} />
         </Card>
       ) : null}
 
@@ -196,7 +204,7 @@ export function ConsultationRoomPage() {
       <div className="container main-area">
         <Card className="card-pad">
           {isMissing(error) ? (
-            <EmptyState icon={CalendarX2} title="Consultation introuvable" action={<Button onClick={() => navigate('/app/rendez-vous')}>Mes rendez-vous</Button>} />
+            <EmptyState icon={EventBusy} title="Consultation introuvable" action={<Button onClick={() => navigate('/app/rendez-vous')}>Mes rendez-vous</Button>} />
           ) : (
             <LoadError
               title="La consultation n'a pas pu être chargée."
@@ -214,7 +222,7 @@ export function ConsultationRoomPage() {
     <div className="container main-area">
       <div className="stack">
         <button className="btn btn-link" style={{ alignSelf: 'flex-start' }} onClick={() => navigate(-1)}>
-          <ArrowLeft size={16} /> Retour
+          <ChevronLeft size={20} /> Retour
         </button>
         <PageHeader title="Téléconsultation" subtitle={`${data.doctorName ?? doctor.data?.displayName ?? 'Votre médecin'} · ${formatDateTime(data.startAt)}`} />
         {open && join.data ? (

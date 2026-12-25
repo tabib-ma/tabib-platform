@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- hook/util co-localisé avec des composants */
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
-import { Check, CircleAlert } from 'lucide-react';
+import { Check, ErrorOutline } from './icons';
 import { cn } from '../lib';
 
 type ToastKind = 'ok' | 'bad' | 'plain';
@@ -31,7 +31,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div className="toast-host">
         {items.map((t) => (
           <div key={t.id} className={cn('toast', t.kind !== 'plain' && t.kind)}>
-            {t.kind === 'ok' ? <Check size={18} /> : t.kind === 'bad' ? <CircleAlert size={18} /> : null}
+            {t.kind === 'ok' ? <Check size={20} /> : t.kind === 'bad' ? <ErrorOutline size={20} /> : null}
             <span>{t.message}</span>
           </div>
         ))}

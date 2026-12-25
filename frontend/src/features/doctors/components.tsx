@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- hook/util co-localisé avec des composants */
 import { Link } from 'react-router';
-import { Clock, Video } from 'lucide-react';
+import { VoiceChat, WatchLater } from '../../shared/ui/icons';
 import type { ConsultationMode, DoctorCard as DoctorCardDto } from '../../shared/api/types';
 import { Avatar, Badge, Card } from '../../shared/ui';
 
@@ -27,8 +27,8 @@ export function DoctorCard({ doctor }: { doctor: DoctorCardDto }) {
             </div>
             <div className="muted" style={{ fontSize: 14, marginTop: 2 }}>{specialtyNames(doctor)}</div>
             <div className="row-wrap" style={{ marginTop: 10, gap: 8 }}>
-              <span className="badge"><Video size={15} /> {modeLabel(doctor.consultationMode)}</span>
-              <span className="badge"><Clock size={15} /> {doctor.slotDurationMinutes} min</span>
+              <span className="badge"><VoiceChat size={16} /> {modeLabel(doctor.consultationMode)}</span>
+              <span className="badge"><WatchLater size={16} /> {doctor.slotDurationMinutes} min</span>
             </div>
           </div>
         </div>

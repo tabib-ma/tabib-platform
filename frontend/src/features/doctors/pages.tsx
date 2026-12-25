@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ArrowLeft, CalendarDays, Clock, Search, SearchX, Stethoscope, Video } from 'lucide-react';
+import { ChevronLeft, EventBusy, Search, SearchOff, Stethoscope, VoiceChat, WatchLater } from '../../shared/ui/icons';
 import { ApiError, isMissing } from '../../shared/api';
 import type { SlotTime } from '../../shared/api/types';
 import { cn, formatDay, formatTime, groupByDay, uuid } from '../../shared/lib';
@@ -37,7 +37,7 @@ export function DoctorsPage() {
       <Card className="card-pad">
         <div className="row-wrap">
           <div className="input-icon grow" style={{ minWidth: 240 }}>
-            <Search className="ic" size={18} />
+            <Search className="ic" size={20} />
             <Input className="input" aria-label="Nom du médecin" placeholder="Nom du médecin" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <Select aria-label="Spécialité" value={specialty} onChange={(e) => setSpecialty(e.target.value)} style={{ maxWidth: 260 }}>
@@ -63,7 +63,7 @@ export function DoctorsPage() {
         </div>
       ) : (
         <Card className="card-pad">
-          <EmptyState icon={SearchX} title="Aucun médecin trouvé" hint="Modifiez votre recherche ou changez de spécialité." />
+          <EmptyState icon={SearchOff} title="Aucun médecin trouvé" hint="Modifiez votre recherche ou changez de spécialité." />
         </Card>
       )}
     </div>
@@ -73,7 +73,7 @@ export function DoctorsPage() {
 function SlotPicker({ slots, selected, onSelect }: { slots: SlotTime[]; selected?: string; onSelect: (slot: SlotTime) => void }) {
   const days = useMemo(() => groupByDay(slots), [slots]);
   if (slots.length === 0) {
-    return <EmptyState icon={CalendarDays} title="Aucun créneau disponible" hint="Revenez un peu plus tard." />;
+    return <EmptyState icon={EventBusy} title="Aucun créneau disponible" hint="Revenez un peu plus tard." />;
   }
   return (
     <div className="stack">
@@ -149,7 +149,7 @@ export function DoctorDetailPage() {
     return (
       <Card className="card-pad">
         {missing ? (
-          <EmptyState icon={SearchX} title="Médecin introuvable" action={back} />
+          <EmptyState icon={SearchOff} title="Médecin introuvable" action={back} />
         ) : (
           <LoadError title="La fiche du médecin n'a pas pu être chargée." error={doctor.error} onRetry={retry} action={back} />
         )}
@@ -162,7 +162,7 @@ export function DoctorDetailPage() {
   return (
     <div className="stack">
       <Link to="/app/medecins" className="btn btn-link" style={{ alignSelf: 'flex-start' }}>
-        <ArrowLeft size={16} /> Retour aux médecins
+        <ChevronLeft size={20} /> Retour aux médecins
       </Link>
       <div className="grid grid-detail">
         <Card className="card-pad">
@@ -178,8 +178,8 @@ export function DoctorDetailPage() {
               </div>
             </div>
             <div className="row-wrap" style={{ gap: 8 }}>
-              <span className="badge"><Video size={15} /> {modeLabel(d.consultationMode)}</span>
-              <span className="badge"><Clock size={15} /> {d.slotDurationMinutes} min</span>
+              <span className="badge"><VoiceChat size={16} /> {modeLabel(d.consultationMode)}</span>
+              <span className="badge"><WatchLater size={16} /> {d.slotDurationMinutes} min</span>
             </div>
             {d.bio ? <><div className="divider" /><p className="soft">{d.bio}</p></> : null}
           </div>

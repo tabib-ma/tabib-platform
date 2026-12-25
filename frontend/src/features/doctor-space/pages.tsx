@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import {
-  CalendarCheck,
-  CalendarClock,
-  CheckCircle2,
-  Clock,
+  Add,
+  CalendarMonth,
+  Check,
+  Close,
+  DeleteOutline,
   Inbox,
-  PlayCircle,
-  Plus,
-  Trash2,
-  Video,
-  XCircle,
-} from 'lucide-react';
+  PlayCircleOutline,
+  TaskAlt,
+  VoiceChat,
+  WatchLater,
+} from '../../shared/ui/icons';
 import { ApiError } from '../../shared/api';
 import type { AppointmentView, ConsultationMode, DayOfWeek, Specialty, VerificationStatus, WeeklySlot } from '../../shared/api/types';
 import { formatDateTime, formatShortDate, moroccoToIso } from '../../shared/lib';
@@ -94,13 +94,13 @@ function RequestRow({ appointment }: { appointment: AppointmentView }) {
           <div>
             <h3 style={{ fontSize: 16 }}>Demande de rendez-vous</h3>
             <div className="row" style={{ gap: 6, marginTop: 6, color: 'var(--ink-soft)', fontSize: 14 }}>
-              <CalendarClock size={16} /> {formatDateTime(appointment.startAt)}
+              <CalendarMonth size={18} /> {formatDateTime(appointment.startAt)}
             </div>
           </div>
         </div>
         <div className="row-wrap" style={{ justifyContent: 'flex-end' }}>
-          <Button variant="accent" size="sm" icon={CheckCircle2} loading={actions.confirm.isPending} onClick={() => run(() => actions.confirm.mutateAsync(appointment.id), 'Rendez-vous confirmé.')}>Accepter</Button>
-          <Button variant="danger-soft" size="sm" icon={XCircle} onClick={() => setRejectOpen(true)}>Refuser</Button>
+          <Button variant="accent" size="sm" icon={Check} loading={actions.confirm.isPending} onClick={() => run(() => actions.confirm.mutateAsync(appointment.id), 'Rendez-vous confirmé.')}>Accepter</Button>
+          <Button variant="danger-soft" size="sm" icon={Close} onClick={() => setRejectOpen(true)}>Refuser</Button>
         </div>
       </div>
       {error ? <div style={{ marginTop: 12 }}><Alert variant="danger">{error}</Alert></div> : null}
@@ -142,7 +142,7 @@ export function DoctorAgendaPage() {
       ) : null}
       {!data ? null : items.length === 0 ? (
         <Card className="card-pad">
-          <EmptyState icon={CalendarCheck} title="Aucune consultation prévue" hint="Les rendez-vous acceptés apparaîtront ici." action={<Link to="/medecin" className="btn btn-soft">Voir les demandes</Link>} />
+          <EmptyState icon={CalendarMonth} title="Aucune consultation prévue" hint="Les rendez-vous acceptés apparaîtront ici." action={<Link to="/medecin" className="btn btn-soft">Voir les demandes</Link>} />
         </Card>
       ) : (
         <div className="stack">{items.map((a) => <AgendaRow key={a.id} appointment={a} />)}</div>
@@ -177,18 +177,18 @@ function AgendaRow({ appointment }: { appointment: AppointmentView }) {
               <StatusBadge status={appointment.status} />
             </div>
             <div className="row" style={{ gap: 6, marginTop: 6, color: 'var(--ink-soft)', fontSize: 14 }}>
-              <Clock size={16} /> {formatDateTime(appointment.startAt)}
+              <WatchLater size={18} /> {formatDateTime(appointment.startAt)}
             </div>
           </div>
         </div>
         <div className="row-wrap" style={{ justifyContent: 'flex-end' }}>
           {appointment.status === 'CONFIRMED' ? (
-            <Button variant="accent" size="sm" icon={PlayCircle} loading={actions.start.isPending} onClick={() => run(() => actions.start.mutateAsync(appointment.id), 'Consultation démarrée.')}>Démarrer</Button>
+            <Button variant="accent" size="sm" icon={PlayCircleOutline} loading={actions.start.isPending} onClick={() => run(() => actions.start.mutateAsync(appointment.id), 'Consultation démarrée.')}>Démarrer</Button>
           ) : null}
           {appointment.status === 'IN_PROGRESS' ? (
             <>
-              <Link to={`/consultation/${appointment.id}`} className="btn btn-accent btn-sm"><Video size={16} /> Salle</Link>
-              <Button variant="soft" size="sm" icon={CheckCircle2} loading={actions.end.isPending} onClick={() => run(() => actions.end.mutateAsync(appointment.id), 'Consultation terminée.')}>Terminer</Button>
+              <Link to={`/consultation/${appointment.id}`} className="btn btn-accent btn-sm"><VoiceChat size={20} /> Salle</Link>
+              <Button variant="soft" size="sm" icon={TaskAlt} loading={actions.end.isPending} onClick={() => run(() => actions.end.mutateAsync(appointment.id), 'Consultation terminée.')}>Terminer</Button>
             </>
           ) : null}
         </div>
@@ -414,10 +414,10 @@ function ScheduleForm({
               </Select>
               <Input type="time" value={slot.start} onChange={(e) => update(i, { start: e.target.value })} style={{ maxWidth: 130 }} />
               <Input type="time" value={slot.end} onChange={(e) => update(i, { end: e.target.value })} style={{ maxWidth: 130 }} />
-              <Button type="button" variant="danger-soft" size="sm" icon={Trash2} onClick={() => remove(i)}>Retirer</Button>
+              <Button type="button" variant="danger-soft" size="sm" icon={DeleteOutline} onClick={() => remove(i)}>Retirer</Button>
             </div>
           ))}
-          <div><Button type="button" variant="soft" size="sm" icon={Plus} onClick={addSlot}>Ajouter une plage</Button></div>
+          <div><Button type="button" variant="soft" size="sm" icon={Add} onClick={addSlot}>Ajouter une plage</Button></div>
         </div>
         {error ? <Alert variant="danger">{error}</Alert> : null}
         <div><Button type="submit" loading={replace.isPending}>Enregistrer l'horaire</Button></div>
@@ -475,7 +475,7 @@ function AbsencesCard() {
             {absences.map((a) => (
               <div key={a.id} className="spread" style={{ paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>
                 <span>{formatShortDate(a.from)} au {formatShortDate(a.to)}{a.reason ? ` · ${a.reason}` : ''}</span>
-                <Button variant="danger-soft" size="sm" icon={Trash2} loading={remove.isPending} onClick={() => removeOne(a.id)}>Retirer</Button>
+                <Button variant="danger-soft" size="sm" icon={DeleteOutline} loading={remove.isPending} onClick={() => removeOne(a.id)}>Retirer</Button>
               </div>
             ))}
           </div>
@@ -487,7 +487,7 @@ function AbsencesCard() {
           </div>
           <Field label="Motif (privé, facultatif)"><Input value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} /></Field>
           {error ? <Alert variant="danger">{error}</Alert> : null}
-          <div><Button type="submit" icon={Plus} loading={add.isPending} disabled={!from || !to}>Déclarer une absence</Button></div>
+          <div><Button type="submit" icon={Add} loading={add.isPending} disabled={!from || !to}>Déclarer une absence</Button></div>
         </form>
       </div>
     </Card>
