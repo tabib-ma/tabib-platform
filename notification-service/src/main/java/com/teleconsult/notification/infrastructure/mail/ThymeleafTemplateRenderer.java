@@ -26,7 +26,9 @@ class ThymeleafTemplateRenderer implements TemplateRenderer {
 
   @Override
   public RenderedEmail render(EmailContext email) {
+    String subject = subject(email.template());
     var variables = new Context(Locale.FRENCH);
+    variables.setVariable("title", subject);
     variables.setVariable("name", email.recipient().displayName());
     variables.setVariable("url", email.appUrl());
     if (email instanceof EmailContext.AppointmentContext context) {
@@ -35,8 +37,7 @@ class ThymeleafTemplateRenderer implements TemplateRenderer {
       variables.setVariable(
           "date", DATE.format(appointment.startAt().atZone(ZoneId.of(appointment.timezone()))));
     }
-    return new RenderedEmail(
-        subject(email.template()), engine.process(email.template().toString(), variables));
+    return new RenderedEmail(subject, engine.process(email.template().toString(), variables));
   }
 
   private static String subject(TemplateName template) {

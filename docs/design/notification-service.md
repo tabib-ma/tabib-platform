@@ -129,3 +129,5 @@ classDiagram
 - Une seule ligne `notifications` par (eventId, destinataire) : un événement rejoué n'envoie pas deux emails.
 - Échec SMTP : 3 tentatives avec backoff, puis `FAILED`. L'événement part en DLQ seulement si le traitement lui-même échoue (destinataire introuvable, message illisible), comme au §8.4 du document.
 - `EmailContext` ne contient jamais le motif (contre-exemple `motif-dans-email`).
+- Les images d'un email partent avec lui : un modèle cite `cid:nom`, `SmtpNotificationSender` joint
+  `mail/nom.png`. Aucune image externe, aucun SVG : Gmail et Outlook ne les affichent pas toujours.
