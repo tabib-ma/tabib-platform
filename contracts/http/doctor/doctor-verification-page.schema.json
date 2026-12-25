@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tabib.ma/contracts/http/doctor/doctor-verification-page.schema.json",
+  "title": "DoctorVerificationPage",
+  "description": "GET /api/admin/doctors?status=&page=&size= (ADMIN, mfa=true).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["content", "page", "size", "totalElements"],
+  "properties": {
+    "content": {"type": "array", "items": {"$ref": "doctor-me.schema.json"}},
+    "page": {"type": "integer", "minimum": 0},
+    "size": {"type": "integer", "minimum": 1, "maximum": 100},
+    "totalElements": {"type": "integer", "minimum": 0}
+  }
+}

@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components -- hook/util co-localisé avec des composants */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { refreshSession, tokenStore } from '../../shared/api';
+import { onSessionExpired, refreshSession, tokenStore } from '../../shared/api';
 import type { Role, UserProfile } from '../../shared/api/types';
 import * as authApi from './api';
 import type { LoginInput } from './api';
@@ -12,6 +12,8 @@ interface AuthContextValue {
   user: UserProfile | null;
   /** Vrai tant que la session n'a pas été cherchée au chargement de la page. */
   restoring: boolean;
+  /** Vrai quand la session a pris fin sans que l'utilisateur se déconnecte. */
+  expired: boolean;
   login: (input: LoginInput) => Promise<LoginOutcome>;
   completeMfa: (mfaToken: string, code: string) => Promise<UserProfile>;
   register: (input: {
@@ -32,6 +34,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [restoring, setRestoring] = useState(true);
+  const [expired, setExpired] = useState(false);
+
+  useEffect(
+    () =>
+      onSessionExpired(() => {
+        setUser(null);
+        setExpired(true);
+        queryClient.clear();
+      }),
+    [queryClient],
+  );
 
   // Le jeton d'accès vit en mémoire : après un rechargement, le cookie de rafraîchissement le redonne.
   useEffect(() => {
@@ -57,6 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokenStore.set(accessToken);
     const profile = await authApi.me();
     setUser(profile);
+    setExpired(false);
     return profile;
   }, []);
 
@@ -96,6 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await authApi.logout();
     tokenStore.clear();
     setUser(null);
+    setExpired(false);
     // Les données du compte précédent ne doivent pas rester pour le suivant.
     queryClient.clear();
   }, [queryClient]);
@@ -108,8 +123,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const hasRole = useCallback((roles: Role[]) => (user ? user.roles.some((r) => roles.includes(r)) : false), [user]);
 
   const value = useMemo(
-    () => ({ user, restoring, login, completeMfa, register, logout, refreshMe, hasRole }),
-    [user, restoring, login, completeMfa, register, logout, refreshMe, hasRole],
+    () => ({ user, restoring, expired, login, completeMfa, register, logout, refreshMe, hasRole }),
+    [user, restoring, expired, login, completeMfa, register, logout, refreshMe, hasRole],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

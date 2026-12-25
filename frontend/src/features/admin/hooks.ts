@@ -5,6 +5,7 @@ import {
   createSpecialty,
   deleteSpecialty,
   getStats,
+  listDoctors,
   listSpecialties,
   listUsers,
   verifyDoctor,
@@ -22,10 +23,17 @@ export function useChangeUserStatus() {
   });
 }
 
+export function usePendingDoctors(page: number) {
+  return useQuery({ queryKey: ['admin-doctors', page], queryFn: () => listDoctors({ status: 'PENDING_REVIEW', page }) });
+}
+
 export function useVerifyDoctor() {
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: (v: { id: string; status: Extract<VerificationStatus, 'VERIFIED' | 'REJECTED'>; comment?: string }) =>
       verifyDoctor(v.id, v.status, v.comment),
+    // Même après un échec : un autre administrateur a pu traiter la fiche entre temps.
+    onSettled: () => qc.invalidateQueries({ queryKey: ['admin-doctors'] }),
   });
 }
 
