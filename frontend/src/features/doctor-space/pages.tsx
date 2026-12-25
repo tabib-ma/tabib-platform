@@ -171,7 +171,7 @@ function AgendaRow({ appointment }: { appointment: AppointmentView }) {
         <div className="row" style={{ alignItems: 'flex-start' }}>
           <Avatar name="Patient" large />
           <div>
-            <div className="row" style={{ gap: 10 }}>
+            <div className="row-wrap" style={{ gap: 10, alignItems: 'center' }}>
               <h3 style={{ fontSize: 16 }}>Consultation</h3>
               <StatusBadge status={appointment.status} />
             </div>
@@ -387,9 +387,9 @@ function ScheduleForm({
           <Field label="Fuseau horaire"><Input value={timezone} onChange={(e) => setTimezone(e.target.value)} /></Field>
           <Field label="Durée d'un créneau (min)"><Input type="number" min={10} max={120} step={5} value={duration} onChange={(e) => setDuration(Number(e.target.value))} /></Field>
         </div>
-        <div className="stack" style={{ gap: 10 }}>
+        <div className="stack" style={{ gap: 16 }}>
           {slots.map((slot, i) => (
-            <div key={i} className="row" style={{ gap: 8 }}>
+            <div key={i} className="row-wrap" style={{ gap: 8 }}>
               <Select value={slot.dayOfWeek} onChange={(e) => update(i, { dayOfWeek: e.target.value as DayOfWeek })} style={{ maxWidth: 150 }}>
                 {DAYS.map((d) => <option key={d.code} value={d.code}>{d.label}</option>)}
               </Select>

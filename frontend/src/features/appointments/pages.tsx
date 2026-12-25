@@ -27,19 +27,17 @@ export function PatientHome() {
 
   return (
     <div className="stack">
-      <div className="hero">
+      <div className="hero band">
         <h1>Bonjour {user?.firstName}, comment pouvons nous vous aider ?</h1>
         <p>Orientation, prise de rendez-vous et téléconsultation, au même endroit.</p>
       </div>
 
       <div className="grid grid-3">
         {actions.map((a) => (
-          <Link key={a.to} to={a.to} style={{ textDecoration: 'none' }}>
+          <Link key={a.to} to={a.to} style={{ textDecoration: 'none', display: 'grid' }}>
             <Card className="card-pad card-lift">
               <div className="stack">
-                <span className="avatar" style={{ background: 'var(--primary-050)' }}>
-                  <a.icon size={20} color="var(--primary-700)" />
-                </span>
+                <span className="avatar"><a.icon size={20} /></span>
                 <h3 style={{ fontSize: 17 }}>{a.title}</h3>
                 <p className="muted" style={{ fontSize: 14 }}>{a.text}</p>
               </div>
@@ -88,7 +86,7 @@ export function PatientAppointmentRow({ appointment }: { appointment: Appointmen
         <div className="row" style={{ alignItems: 'flex-start' }}>
           <Avatar name={name} large />
           <div>
-            <div className="row" style={{ gap: 10 }}>
+            <div className="row-wrap" style={{ gap: 10, alignItems: 'center' }}>
               <h3 style={{ fontSize: 16 }}>{name}</h3>
               <StatusBadge status={appointment.status} />
             </div>

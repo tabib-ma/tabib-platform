@@ -156,9 +156,9 @@ export function DoctorDetailPage() {
                 <div className="muted">{specialtyNames(d)}</div>
               </div>
             </div>
-            <div className="row muted" style={{ gap: 12, fontSize: 14 }}>
-              <span className="row" style={{ gap: 6 }}><Video size={16} /> {modeLabel(d.consultationMode)}</span>
-              <span className="row" style={{ gap: 6 }}><Clock size={16} /> {d.slotDurationMinutes} min</span>
+            <div className="row-wrap" style={{ gap: 8 }}>
+              <span className="badge"><Video size={15} /> {modeLabel(d.consultationMode)}</span>
+              <span className="badge"><Clock size={15} /> {d.slotDurationMinutes} min</span>
             </div>
             {d.bio ? <><div className="divider" /><p className="soft">{d.bio}</p></> : null}
           </div>

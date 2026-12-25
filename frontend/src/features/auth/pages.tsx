@@ -25,7 +25,7 @@ function Aside() {
     { icon: ShieldCheck, text: 'Vos échanges et vos données restent protégés.' },
   ];
   return (
-    <div className="auth-aside">
+    <div className="auth-aside band">
       <div className="brand" style={{ color: '#fff' }}>
         <span className="brand-chip">
           <img src="/tabib-icon.png" alt="" />
@@ -43,7 +43,7 @@ function Aside() {
           </div>
         ))}
       </div>
-      <div style={{ marginTop: 'auto', opacity: 0.8, fontSize: 14 }}>Plateforme tabib.</div>
+      <div style={{ marginTop: 'auto', fontSize: 14 }}>Plateforme tabib.</div>
     </div>
   );
 }

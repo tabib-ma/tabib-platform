@@ -217,11 +217,7 @@ export function Stat({ label, value, icon: Icon }: { label: string; value: React
           <div className="stat-val">{value}</div>
           <div className="stat-lbl">{label}</div>
         </div>
-        {Icon ? (
-          <span className="avatar" style={{ background: 'var(--primary-050)' }}>
-            <Icon size={20} color="var(--primary-700)" />
-          </span>
-        ) : null}
+        {Icon ? <span className="avatar"><Icon size={20} /></span> : null}
       </div>
     </Card>
   );
