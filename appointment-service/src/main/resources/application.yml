@@ -9,6 +9,11 @@ spring:
       fail-fast: ${CONFIG_FAIL_FAST:false}   # true dans Docker Compose et en prod
       username: ${CONFIG_USER:config}
       password: ${CONFIG_PASSWORD:}
+  datasource:
+    hikari:
+      data-source-properties:
+        # Le détail d'une erreur SQL recopie la ligne refusée, donc des identifiants, dans les logs.
+        logServerErrorDetail: false
 server:
   port: ${SERVER_PORT:8083}
 

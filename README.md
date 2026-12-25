@@ -37,6 +37,7 @@ cp .env.example .env
 | --- | --- |
 | `POSTGRES_PASSWORD`, `CONFIG_PASSWORD`, `VALKEY_PASSWORD` | `openssl rand -hex 24`, une valeur par variable |
 | `TABIB_SECURITY_PHONEKEY`, `TABIB_APPOINTMENT_REASONKEY` | `openssl rand -base64 32`, une valeur par variable |
+| `TABIB_DOCTORSERVICE_BASEURL` | `http://<nom>:<port>`, avec le nom et le `SERVER_PORT` de doctor-service dans `infrastructure/docker-compose.yml` |
 | `DEMO_ADMIN_PASSWORD`, `DEMO_DOCTOR_PASSWORD`, `DEMO_PATIENT_PASSWORD` | `openssl rand -hex 12` (12 caractères minimum) |
 | `TABIB_AI_API_KEY`, `TABIB_AI_BASE_URL`, `TABIB_AI_MODEL` | LLM compatible OpenAI ; vides, l'assistant ne traite que les urgences |
 | `OPENBAO_DEV_TOKEN`, `PUBLIC_HOST`, `TABIB_REGISTRY`, `TABIB_TAG`, `SMTP_*` | Inutiles en local |

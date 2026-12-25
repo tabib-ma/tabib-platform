@@ -2,14 +2,11 @@ package com.teleconsult.appointment.infrastructure.doctor;
 
 import com.teleconsult.appointment.domain.model.TimeSlot;
 import com.teleconsult.appointment.domain.port.DoctorAvailabilityPort;
-import java.net.http.HttpClient;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
@@ -26,18 +23,10 @@ class DoctorAvailabilityAdapter implements DoctorAvailabilityPort {
   /** Durée maximale d'un créneau au contrat : doctor-service ne rend que les créneaux entiers. */
   private static final Duration LONGEST_SLOT = Duration.ofMinutes(120);
 
-  private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(2);
-  private static final Duration READ_TIMEOUT = Duration.ofSeconds(3);
-
   private final RestClient client;
 
-  DoctorAvailabilityAdapter(
-      @Value("${tabib.doctor-service.base-url:http://doctor-service:8080}") String baseUrl) {
-    JdkClientHttpRequestFactory requests =
-        new JdkClientHttpRequestFactory(
-            HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build());
-    requests.setReadTimeout(READ_TIMEOUT);
-    this.client = RestClient.builder().baseUrl(baseUrl).requestFactory(requests).build();
+  DoctorAvailabilityAdapter(RestClient doctorServiceClient) {
+    this.client = doctorServiceClient;
   }
 
   @Override
