@@ -1,19 +1,19 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, CalendarDays, CalendarPlus, CalendarX2, MessageSquare, Search, Video } from 'lucide-react';
-import { ApiError } from '../../shared/api';
+import { ApiError, isMissing } from '../../shared/api';
 import type { AppointmentView } from '../../shared/api/types';
 import { formatDateTime } from '../../shared/lib';
 import { useAuth } from '../auth';
 import { useDoctor } from '../doctors/hooks';
-import { Alert, Avatar, Button, Card, EmptyState, Field, Modal, PageHeader, Spinner, StatusBadge, Textarea, useToast } from '../../shared/ui';
+import { Alert, Avatar, Button, Card, EmptyState, Field, LoadError, Modal, PageHeader, Spinner, StatusBadge, Textarea, useToast } from '../../shared/ui';
 import { useAppointment, useAppointmentActions, useConsultationJoin, useMyAppointments } from './hooks';
 
 const UPCOMING = new Set(['PENDING', 'CONFIRMED', 'IN_PROGRESS']);
 
 export function PatientHome() {
   const { user } = useAuth();
-  const { data, isLoading } = useMyAppointments();
+  const { data, isLoading, isError } = useMyAppointments();
   const next = useMemo(
     () => (data?.content ?? []).filter((a) => UPCOMING.has(a.status)).sort((a, b) => a.startAt.localeCompare(b.startAt))[0],
     [data],
@@ -49,13 +49,16 @@ export function PatientHome() {
       <h3 style={{ fontSize: 17, marginTop: 8 }}>Votre prochain rendez-vous</h3>
       {isLoading ? (
         <Spinner />
-      ) : next ? (
+      ) : isError || !data ? (
+        <Alert variant="danger">Vos rendez-vous n'ont pas pu être chargés. Réessayez.</Alert>
+      ) : null}
+      {next ? (
         <PatientAppointmentRow appointment={next} />
-      ) : (
+      ) : data && !isError ? (
         <Card className="card-pad">
           <EmptyState icon={CalendarPlus} title="Aucun rendez-vous à venir" hint="Commencez par décrire votre besoin ou cherchez un médecin." action={<Link to="/app/assistant" className="btn btn-primary">Décrire mon besoin</Link>} />
         </Card>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -136,6 +139,8 @@ export function PatientAppointmentRow({ appointment }: { appointment: Appointmen
 
 export function MyAppointmentsPage() {
   const { data, isLoading, isError } = useMyAppointments();
+  // Hors ligne, la requête attend le réseau : ni erreur ni données, mais pas une liste vide pour autant.
+  const failed = isError || !data;
   const items = data?.content ?? [];
   const upcoming = items.filter((a) => UPCOMING.has(a.status)).sort((a, b) => a.startAt.localeCompare(b.startAt));
   const past = items.filter((a) => !UPCOMING.has(a.status)).sort((a, b) => b.startAt.localeCompare(a.startAt));
@@ -146,9 +151,9 @@ export function MyAppointmentsPage() {
     <div className="stack">
       <PageHeader title="Mes rendez-vous" subtitle="Vos demandes, confirmations et consultations." actions={<Link to="/app/medecins" className="btn btn-primary btn-sm"><CalendarPlus size={16} /> Nouveau rendez-vous</Link>} />
 
-      {isError ? <Alert variant="danger">Vos rendez-vous n'ont pas pu être chargés. Réessayez.</Alert> : null}
+      {failed ? <Alert variant="danger">Vos rendez-vous n'ont pas pu être chargés. Réessayez.</Alert> : null}
 
-      {items.length === 0 && !isError ? (
+      {items.length === 0 && !failed ? (
         <Card className="card-pad">
           <EmptyState icon={CalendarX2} title="Vous n'avez pas encore de rendez-vous" action={<Link to="/app/medecins" className="btn btn-primary">Trouver un médecin</Link>} />
         </Card>
@@ -178,17 +183,28 @@ export function MyAppointmentsPage() {
 export function ConsultationRoomPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
-  const { data, isLoading } = useAppointment(id);
+  const { data, isLoading, error, refetch } = useAppointment(id);
   const open = data?.status === 'IN_PROGRESS';
   const join = useConsultationJoin(id, Boolean(open));
   const doctor = useDoctor(data && !data.doctorName ? data.doctorId : '');
+  // Seul ce code veut dire « pas encore » ; sans lui, une salle absente est une panne.
+  const tooEarly = join.error instanceof ApiError && join.error.code === 'APPT_OUTSIDE_CONSULTATION_WINDOW';
 
   if (isLoading) return <Spinner />;
   if (!data) {
     return (
       <div className="container main-area">
         <Card className="card-pad">
-          <EmptyState icon={CalendarX2} title="Consultation introuvable" action={<Button onClick={() => navigate('/app/rendez-vous')}>Mes rendez-vous</Button>} />
+          {isMissing(error) ? (
+            <EmptyState icon={CalendarX2} title="Consultation introuvable" action={<Button onClick={() => navigate('/app/rendez-vous')}>Mes rendez-vous</Button>} />
+          ) : (
+            <LoadError
+              title="La consultation n'a pas pu être chargée."
+              error={error}
+              onRetry={() => void refetch()}
+              action={<Button variant="soft" onClick={() => navigate('/app/rendez-vous')}>Mes rendez-vous</Button>}
+            />
+          )}
         </Card>
       </div>
     );
@@ -212,6 +228,10 @@ export function ConsultationRoomPage() {
           </Card>
         ) : open && join.isLoading ? (
           <Spinner />
+        ) : open && !tooEarly ? (
+          <Card className="card-pad">
+            <LoadError title="La salle n'a pas pu être ouverte." error={join.error} onRetry={() => void join.refetch()} />
+          </Card>
         ) : (
           <Alert variant="info" title="La salle n'est pas encore ouverte">
             La téléconsultation s'ouvrira lorsque le médecin l'aura démarrée. Vous pourrez alors rejoindre depuis cette page.

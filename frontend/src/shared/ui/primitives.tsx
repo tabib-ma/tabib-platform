@@ -15,6 +15,7 @@ import {
   XCircle,
   type LucideIcon,
 } from 'lucide-react';
+import { ApiError } from '../api';
 import { cn, initials } from '../lib';
 import type { AppointmentStatus } from '../api/types';
 
@@ -185,6 +186,29 @@ export function EmptyState({
       <h3>{title}</h3>
       {hint ? <p className="muted" style={{ marginTop: 6 }}>{hint}</p> : null}
       {action ? <div style={{ marginTop: 16 }}>{action}</div> : null}
+    </div>
+  );
+}
+
+/** Chargement impossible : dit ce qui manque et pourquoi, et permet de recommencer. Une vraie liste vide, c'est EmptyState. */
+export function LoadError({
+  title,
+  error,
+  onRetry,
+  action,
+}: {
+  title: string;
+  error: unknown;
+  onRetry: () => void;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="stack">
+      <Alert variant="danger" title={title}>{error instanceof ApiError ? error.message : null}</Alert>
+      <div className="row-wrap">
+        <Button type="button" onClick={onRetry}>Réessayer</Button>
+        {action}
+      </div>
     </div>
   );
 }

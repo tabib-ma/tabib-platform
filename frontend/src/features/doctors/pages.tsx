@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, CalendarDays, Clock, Search, SearchX, Stethoscope, Video } from 'lucide-react';
-import { ApiError } from '../../shared/api';
+import { ApiError, isMissing } from '../../shared/api';
 import type { SlotTime } from '../../shared/api/types';
 import { cn, formatDay, formatTime, groupByDay, uuid } from '../../shared/lib';
-import { Alert, Avatar, Badge, Button, Card, EmptyState, Field, Input, Modal, PageHeader, Select, Spinner, Textarea, useToast } from '../../shared/ui';
+import { Alert, Avatar, Badge, Button, Card, EmptyState, Field, Input, LoadError, Modal, PageHeader, Select, Spinner, Textarea, useToast } from '../../shared/ui';
 import { useBookAppointment } from '../appointments/hooks';
 import { DoctorCard, modeLabel, specialtyNames } from './components';
 import { useDoctor, useDoctors, useFreeSlots, useSpecialties } from './hooks';
@@ -24,6 +24,12 @@ export function DoctorsPage() {
   const list = (doctors.data?.content ?? []).filter((d) =>
     q ? d.displayName.toLowerCase().includes(q.toLowerCase()) : true,
   );
+
+  // Les deux tombent ensemble : sans les spécialités, le filtre resterait vide après la panne.
+  function retry() {
+    void doctors.refetch();
+    void specialties.refetch();
+  }
 
   return (
     <div className="stack">
@@ -45,6 +51,10 @@ export function DoctorsPage() {
 
       {doctors.isLoading ? (
         <Spinner />
+      ) : !doctors.data ? (
+        <Card className="card-pad">
+          <LoadError title="Les médecins n'ont pas pu être chargés." error={doctors.error} onRetry={retry} />
+        </Card>
       ) : list.length > 0 ? (
         <div className="grid grid-2">
           {list.map((d) => (
@@ -127,11 +137,22 @@ export function DoctorDetailPage() {
     }
   }
 
+  function retry() {
+    void doctor.refetch();
+    void slots.refetch();
+  }
+
   if (doctor.isLoading) return <Spinner />;
-  if (doctor.isError || !doctor.data) {
+  const missing = isMissing(doctor.error);
+  if (missing || !doctor.data) {
+    const back = <Link to="/app/medecins" className="btn btn-soft">Retour à la recherche</Link>;
     return (
       <Card className="card-pad">
-        <EmptyState icon={SearchX} title="Médecin introuvable" action={<Link to="/app/medecins" className="btn btn-soft">Retour à la recherche</Link>} />
+        {missing ? (
+          <EmptyState icon={SearchX} title="Médecin introuvable" action={back} />
+        ) : (
+          <LoadError title="La fiche du médecin n'a pas pu être chargée." error={doctor.error} onRetry={retry} action={back} />
+        )}
       </Card>
     );
   }
@@ -168,7 +189,13 @@ export function DoctorDetailPage() {
           <div className="stack">
             <h3 style={{ fontSize: 17 }}>Choisir un créneau</h3>
             {error && !slot ? <Alert variant="danger">{error}</Alert> : null}
-            {slots.isLoading ? <Spinner /> : <SlotPicker slots={slots.data ?? []} selected={slot?.startAt} onSelect={openConfirm} />}
+            {slots.isLoading ? (
+              <Spinner />
+            ) : slots.data ? (
+              <SlotPicker slots={slots.data} selected={slot?.startAt} onSelect={openConfirm} />
+            ) : (
+              <LoadError title="Les créneaux n'ont pas pu être chargés." error={slots.error} onRetry={() => void slots.refetch()} />
+            )}
           </div>
         </Card>
       </div>
