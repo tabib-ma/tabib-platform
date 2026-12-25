@@ -87,7 +87,7 @@ button { font-family: inherit; }
 
 /* Topbar */
 .topbar { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 30; }
-.topbar .container { height: 64px; display: flex; align-items: center; gap: 18px; }
+.topbar .container { height: 80px; display: flex; align-items: center; gap: 18px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; color: var(--ink); }
 .topnav { display: flex; align-items: center; gap: 4px; margin-left: 10px; }
 .topnav a {
@@ -109,11 +109,11 @@ button { font-family: inherit; }
 
 /* Sidebar layout for workspaces */
 .workspace { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 36px; align-items: start; padding: 36px 0 72px; }
-.sidebar { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 16px 12px 16px 0; position: sticky; top: 88px; }
+.sidebar { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 16px 12px 16px 0; position: sticky; top: 104px; }
 .sidebar .side-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 8px 16px 6px; }
 .sidenav { display: flex; flex-direction: column; gap: 2px; }
 .sidenav a {
-  display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-left: 4px solid transparent; border-radius: 0 var(--radius) var(--radius) 0;
+  display: flex; align-items: center; gap: 11px; min-height: 64px; padding: 10px 12px; border-left: 4px solid transparent; border-radius: 0 var(--radius) var(--radius) 0;
   color: var(--ink-soft); font-weight: 600; font-size: 15px;
 }
 .sidenav a svg { color: var(--primary-400); }
@@ -122,6 +122,7 @@ button { font-family: inherit; }
 @media (max-width: 920px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; }
+  .sidenav a { min-height: 48px; }
 }
 
 /* Card */
@@ -137,10 +138,10 @@ button { font-family: inherit; }
 .page-head h1 { font-size: 27px; }
 .page-head .sub { color: var(--muted); margin-top: 4px; font-size: 15px; }
 
-/* Buttons */
+/* Buttons : hauteurs de la maquette, 40, 48 et 56 px. */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-  border: 1px solid transparent; border-radius: var(--radius); padding: 10px 16px;
+  border: 1px solid transparent; border-radius: var(--radius); min-height: 48px; padding: 10px 16px;
   font-weight: 700; font-size: 15px; cursor: pointer; white-space: nowrap;
   transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease; background: transparent;
 }
@@ -158,10 +159,10 @@ button { font-family: inherit; }
 .btn-danger:hover:not(:disabled) { background: var(--danger-700); }
 .btn-danger-soft { background: var(--surface); color: var(--danger); border-color: var(--danger); }
 .btn-danger-soft:hover:not(:disabled) { background: var(--danger-050); }
-.btn-sm { padding: 7px 12px; font-size: 14px; }
-.btn-lg { padding: 13px 22px; font-size: 16px; }
+.btn-sm { min-height: 40px; padding: 7px 12px; font-size: 14px; }
+.btn-lg { min-height: 56px; padding: 13px 22px; font-size: 16px; }
 .btn-block { width: 100%; }
-.btn-link { background: transparent; color: var(--primary); padding: 6px 2px; }
+.btn-link { background: transparent; color: var(--primary); min-height: 0; padding: 6px 2px; }
 
 /* Form */
 .field { display: flex; flex-direction: column; gap: 9px; }
@@ -169,7 +170,7 @@ button { font-family: inherit; }
 .field .hint { font-size: 13px; color: var(--muted); }
 .field .err { font-size: 13px; color: var(--danger); }
 .input, .select, .textarea {
-  width: 100%; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 11px 13px;
+  width: 100%; min-height: 48px; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 11px 13px;
   font-size: 15px; font-family: inherit; color: var(--ink); background: var(--surface);
   transition: border-color 0.14s ease;
 }
