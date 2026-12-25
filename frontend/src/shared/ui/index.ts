@@ -13,6 +13,7 @@ export {
   Spinner,
   Alert,
   EmptyState,
+  LoadError,
   PageHeader,
   Stat,
 } from './primitives';

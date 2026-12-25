@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from 'react';
-import { TriangleAlert } from 'lucide-react';
+import { WarningAmber } from '../shared/ui/icons';
 import { Button } from '../shared/ui';
 
 interface State {
@@ -22,7 +22,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     if (this.state.hasError) {
       return (
         <div className="empty">
-          <TriangleAlert className="empty-ic" size={40} />
+          <WarningAmber className="empty-ic" size={40} />
           <h3>Une erreur est survenue sur cet écran</h3>
           <p className="muted" style={{ marginTop: 6 }}>Vous pouvez réessayer sans perdre votre session.</p>
           <div style={{ marginTop: 16 }}>
