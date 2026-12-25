@@ -57,7 +57,7 @@ final class EmergencyKeywords {
     return EMERGENCY.matcher(normalize(question)).find();
   }
 
-  private static String normalize(String text) {
+  static String normalize(String text) {
     String decomposed = Normalizer.normalize(text, Normalizer.Form.NFKD);
     String plain = MARKS.matcher(decomposed).replaceAll("").toLowerCase(Locale.ROOT);
     return SEPARATORS.matcher(plain).replaceAll(" ");

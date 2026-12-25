@@ -48,5 +48,12 @@ public sealed interface OrientationResponse {
       String explanation,
       List<DoctorCard> doctors,
       String disclaimer)
-      implements OrientationResponse {}
+      implements OrientationResponse {
+
+    /** Spring journalise le corps écrit au niveau DEBUG : l'explication ne doit pas y paraître. */
+    @Override
+    public String toString() {
+      return "Suggestion[masquée]";
+    }
+  }
 }
